@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="个人学习成果档案：AI 自动化实践与 MLP 学习参数可视化。">
+  <meta name="description" content="个人学习成果档案：AI 自动化实践、MLP 学习参数可视化与围棋 AI 搜索实验。">
   <title>学习成果档案 · agent.workbench</title>
 
   <style>
@@ -222,6 +222,7 @@
         <div class="links">
           <a href="#ai">AI 使用成果</a>
           <a href="#mlp">MLP 学习成果</a>
+          <a href="#go">围棋 AI 成果</a>
         </div>
       </nav>
 
@@ -229,7 +230,7 @@
         <div>
           <span class="hero-badge">LEARNING ARCHIVE</span>
           <h1>学习成果<br><em>档案</em></h1>
-          <p class="lead">按每次学习任务分块归档。第一块：用 AI 完成的自动化实践；第二块：人工智能概论 MLP 学习参数的实现与可视化。</p>
+          <p class="lead">按每次学习任务分块归档。第一块：用 AI 完成的自动化实践；第二块：人工智能概论 MLP 学习参数的实现与可视化；第三块：第三篇第 32 章「围棋国手」的搜索与评估实验。</p>
         </div>
         <div class="hero-visual">
           <img src="assets/hero_2560x1440.jpg" alt="学习成果档案视觉图：自动化流程与神经网络可视化">
@@ -237,9 +238,9 @@
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="num">2</div><div class="label">大成果板块</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">大成果板块</div></div>
         <div class="stat"><div class="num">4</div><div class="label">项 AI 自动化实践</div></div>
-        <div class="stat"><div class="num">1</div><div class="label">个 MLP 可视化成果</div></div>
+        <div class="stat"><div class="num">2</div><div class="label">个课程可视化成果</div></div>
       </div>
     </div>
   </header>
@@ -321,12 +322,56 @@
       </div>
     </section>
 
+    <!-- ============ 03 · 围棋 AI 成果 ============ -->
+    <section id="go">
+      <span class="kicker">03 · 应用成果</span>
+      <h2>人工智能概论 · 围棋国手</h2>
+      <p class="section-lead">第三篇第 32 章作业：在 5×5 棋盘上实现可对弈的围棋 AI，并把搜索与评价过程完整可视化。</p>
+
+      <div class="feature">
+        <div class="feature-head">
+          <h3>5×5 → 19×19 围棋 AI · 搜索 + 评价实验室</h3>
+        </div>
+        <div class="feature-sub">SCENE / 5×5 → 19×19 围棋 · 你执黑 vs AI 执白 · 中国规则数子</div>
+
+        <p>棋盘可从 5×5 逐级升到 19×19 现实棋盘，机制完整：AI 会判断合法落子、提子、自杀与全局同形再现；极小极大 + αβ 剪枝向前推演并剪掉无关分支；MCTS 用数百次随机模拟把计算集中到有希望的落点。13×13 以上只预判两步——AI 落子后推演对手最佳回应，并把候选限制在棋子附近；19×19 提供示例棋局，不模拟整盘。</p>
+
+        <div class="feature-cols">
+          <div>
+            <h4>实现要点</h4>
+            <ul>
+              <li><b>规则引擎</b>：气、提子、禁止自杀与全局同形再现，中国规则数子</li>
+              <li><b>棋盘阶数</b>：5×5 → 7×7 → 9×9 → 13×13 → 19×19，可升可降</li>
+              <li><b>极小极大 + αβ</b>：白方最大化、黑方最小化，剪掉不可能改变结论的分支</li>
+              <li><b>MCTS</b>：选择 → 扩展 → 模拟 → 回传；13×13 以上因成本过高自动停用</li>
+              <li><b>两步预判</b>：显示 AI 落子与对手最佳回应，不展开整盘</li>
+            </ul>
+          </div>
+          <div>
+            <h4>可调参数</h4>
+            <ul>
+              <li><b>算法切换</b>：极小极大 + αβ / MCTS（9×9 及以下）</li>
+              <li><b>搜索深度</b>：1 ~ 4 层；13×13 以上上限为 2 层</li>
+              <li><b>模拟次数</b>：100 ~ 1000 次，观察胜率估计的变化</li>
+              <li><b>对局控制</b>：AI 自战、悔棋、停一手与候选热图开关</li>
+              <li><b>现实棋盘</b>：19×19 示例棋局，只分析局部两步</li>
+            </ul>
+          </div>
+        </div>
+
+        <a class="cta" href="go-master.html">
+          进入围棋 AI 实验室
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+
   </article>
 
   <footer>
     <div class="container">
       <p><span class="foot-brand">agent<em>.workbench</em></span> — 学习成果档案</p>
-      <p>由 <strong style="color:var(--accent)">TRAE</strong> 与底层大模型协作完成 · 数据截至 2026-11-18 · 部署于 GitHub Pages</p>
+      <p>由 <strong style="color:var(--accent)">TRAE</strong> 与底层大模型协作完成 · 数据截至 2026-12-09 · 部署于 GitHub Pages</p>
     </div>
   </footer>
 
