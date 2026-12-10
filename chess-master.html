@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>国际象棋 · 搜索与评估实验室 · agent.workbench</title>
+<style>
+  :root{
+    --bg:#070a12;--bg2:#0f1420;--bg3:#141b2b;--rule:#232c42;
+    --fg:#e8eaf2;--muted:#8892b0;
+    --accent:#7c5cff;--accent-soft:rgba(124,92,255,.18);
+    --accent2:#22d3ee;--good:#3ddc97;--bad:#ef8b7f;--gold:#e9b96e;
+    --light:#eed8b3;--dark:#a87c55;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--fg);
+    font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7;
+    background-image:
+      radial-gradient(circle at 12% 0%,rgba(124,92,255,.16),transparent 32rem),
+      radial-gradient(circle at 92% 8%,rgba(34,211,238,.1),transparent 28rem);
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  .container{width:min(1200px,calc(100% - 2rem));margin:0 auto}
+  header{position:sticky;top:0;z-index:20;background:rgba(7,10,18,.82);backdrop-filter:blur(12px);border-bottom:1px solid rgba(35,44,66,.7)}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0}
+  .brand{font-weight:700;font-size:1.05rem;white-space:nowrap}
+  .brand em{color:var(--accent);font-style:normal}
+  .top-actions{display:flex;align-items:center;gap:.75rem}
+  .top a.back{color:var(--muted);font-size:.88rem}
+  .top a.back:hover{color:var(--accent2)}
+  .help-btn{background:transparent;border:1px solid var(--rule);color:var(--fg);border-radius:999px;padding:.28rem .72rem;font-size:.78rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+  .help-btn:hover{color:var(--accent2);border-color:var(--accent2);background:rgba(34,211,238,.06)}
+  .top .chip{font-family:"JetBrains Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.08em;color:var(--accent2);border:1px solid rgba(34,211,238,.35);background:rgba(34,211,238,.08);border-radius:999px;padding:.2rem .7rem}
+  main{padding:2.4rem 0 4rem}
+  .intro{padding:1.2rem 0 1.6rem;max-width:860px}
+  .kicker{display:inline-block;font-family:"JetBrains Mono",Consolas,monospace;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+  h1{font-size:clamp(1.9rem,4vw,2.8rem);line-height:1.15;letter-spacing:-.025em;margin:.55rem 0 .8rem}
+  h1 em{color:var(--accent);font-style:normal}
+  .lead{color:var(--muted);font-size:.96rem;margin:0 0 1rem}
+  .lead b{color:var(--fg)}
+  .doc-nav{display:flex;flex-wrap:wrap;gap:.45rem}
+  .doc-nav a{font-size:.76rem;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:.24rem .7rem;transition:.15s}
+  .doc-nav a:hover{color:var(--accent2);border-color:var(--accent2)}
+  .lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(310px,.85fr);gap:1.2rem;align-items:start;margin:1rem 0 2rem}
+  .stage,.panel{background:var(--bg2);border:1px solid var(--rule);border-radius:16px;padding:1rem}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.7rem;font-size:.8rem;color:var(--muted)}
+  .turn-pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--rule);border-radius:999px;padding:.24rem .7rem;font-size:.76rem;font-weight:700}
+  .turn-pill.white{color:#f4efe2;background:rgba(244,239,226,.08)}
+  .turn-pill.black{color:var(--accent2);background:rgba(34,211,238,.08);border-color:rgba(34,211,238,.3)}
+  .board-wrap{max-width:680px;margin:0 auto}
+  .board-shell{background:linear-gradient(135deg,#2c2117,#17120c);border:1px solid #3b2c1d;border-radius:14px;padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.38)}
+  .chessboard{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .sq{position:relative;border:0;padding:0;margin:0;display:flex;align-items:center;justify-content:center;cursor:pointer;aspect-ratio:1;appearance:none;transition:box-shadow .12s,filter .12s}
+  .sq.light{background:var(--light)}
+  .sq.dark{background:var(--dark)}
+  .sq:disabled{cursor:default}
+  .sq .piece{position:relative;z-index:2;font-size:clamp(30px,5.3vw,54px);line-height:1;transform:translateY(-2px);transition:transform .1s}
+  .piece.w{color:#fbf8ef;text-shadow:0 1px 0 #6d563b,0 0 2px #2e2418,0 2px 4px rgba(0,0,0,.45)}
+  .piece.b{color:#161a22;text-shadow:0 1px 0 rgba(255,255,255,.22),0 2px 4px rgba(0,0,0,.35)}
+  .sq:hover .piece{transform:translateY(-3px) scale(1.03)}
+  .sq.last{box-shadow:inset 0 0 0 100px rgba(233,185,110,.32)}
+  .sq.selected{box-shadow:inset 0 0 0 4px var(--accent)}
+  .sq.check{box-shadow:inset 0 0 0 4px #ef5a4f,inset 0 0 0 100px rgba(239,90,79,.2)}
+  .sq.legal .dot{position:absolute;z-index:3;width:24%;height:24%;border-radius:50%;background:rgba(34,211,238,.75);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+  .sq.legal-capture::before{content:"";position:absolute;z-index:3;inset:8%;border:4px solid rgba(34,211,238,.78);border-radius:50%}
+  .sq.prediction::after{content:"";position:absolute;z-index:4;inset:10%;border:2px dashed #ef8b7f;border-radius:50%;pointer-events:none}
+  .sq .coord{position:absolute;z-index:1;font-family:"JetBrains Mono",Consolas,monospace;font-size:9px;font-weight:700;color:rgba(40,25,10,.5);pointer-events:none}
+  .sq .coord.file{right:3px;bottom:2px}
+  .sq .coord.rank{left:3px;top:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:center;font-size:.72rem;color:var(--muted);margin:.75rem 0 .35rem}
+  .legend span{display:inline-flex;align-items:center;gap:.35rem}
+  .sw{width:.7rem;height:.7rem;border-radius:50%;display:inline-block}
+  .ring{width:.65rem;height:.65rem;border-radius:50%;display:inline-block;border:2px solid var(--accent2)}
+  .caption{text-align:center;font-size:.72rem;color:#6d7795;margin:.25rem 0 0}
+  .result-banner{display:none;margin:.7rem auto 0;max-width:680px;text-align:center;font-weight:700;font-size:.9rem;padding:.55rem .8rem;border-radius:9px;background:rgba(61,220,151,.1);border:1px solid rgba(61,220,151,.35);color:var(--good)}
+  .result-banner.show{display:block}
+  .panel h3{display:flex;align-items:center;gap:.45rem;font-size:.92rem;margin:0 0 .8rem}
+  .panel h3 small{font-family:"JetBrains Mono",Consolas,monospace;font-size:.62rem;color:var(--accent2);letter-spacing:.08em;margin-left:auto}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(34,211,238,.1)}
+  .ctrl{margin-bottom:.85rem}
+  .ctrl label{display:flex;justify-content:space-between;gap:.5rem;font-size:.78rem;color:var(--muted);margin-bottom:.35rem}
+  .ctrl .val{color:var(--accent2);font-family:"JetBrains Mono",Consolas,monospace;font-size:.76rem}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .note{font-size:.72rem;color:#6d7795;margin:.3rem 0 0;line-height:1.55}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem}
+  .stat{background:var(--bg3);border:1px solid var(--rule);border-radius:9px;padding:.5rem .6rem}
+  .stat .k{font-family:"JetBrains Mono",Consolas,monospace;font-size:.62rem;color:#6d7795;letter-spacing:.05em}
+  .stat .v{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9rem;font-weight:700;margin-top:.1rem}
+  .predict{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.6rem .7rem;margin-bottom:.8rem}
+  .predict-head{font-family:"JetBrains Mono",Consolas,monospace;font-size:.62rem;letter-spacing:.08em;color:#6d7795;margin-bottom:.35rem}
+  .predict-row{display:flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+  .predict-row b{color:var(--accent2);font-family:"JetBrains Mono",Consolas,monospace;font-size:.84rem}
+  .predict-row .arrow{color:#59637f}
+  .predict-note{font-size:.68rem;color:#6d7795;margin-top:.3rem;line-height:1.45}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:9px;padding:.58rem .7rem;font-size:.8rem;font-weight:700;cursor:pointer;transition:.15s}
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.ghost{background:var(--bg3);color:var(--fg);border-color:var(--rule)}
+  .btn.ghost:hover{border-color:var(--accent2);color:var(--accent2)}
+  .btn.danger{background:rgba(239,90,79,.15);border-color:rgba(239,90,79,.5);color:var(--bad)}
+  .btn.wide{grid-column:1/-1}
+  .log-head{font-family:"JetBrains Mono",Consolas,monospace;font-size:.64rem;letter-spacing:.1em;color:#6d7795;margin-bottom:.3rem}
+  .move-log{list-style:none;padding:0;margin:0;max-height:155px;overflow-y:auto;font-family:"JetBrains Mono",Consolas,monospace;font-size:.72rem;color:var(--muted)}
+  .move-log li{display:flex;gap:.5rem;padding:.22rem .25rem;border-bottom:1px solid rgba(35,44,66,.55)}
+  .move-log .no{width:1.6rem;color:#59637f;text-align:right}
+  .move-log b{width:1.1rem;color:var(--accent2);font-weight:700}
+  .move-log .cap{color:var(--bad)}
+  .doc{margin-top:2.2rem;scroll-margin-top:84px}
+  .doc h2{font-size:clamp(1.3rem,2.5vw,1.7rem);letter-spacing:-.02em;margin:.35rem 0 .5rem}
+  .doc-lead{color:var(--muted);font-size:.9rem;max-width:850px;margin:0 0 1rem}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+  .info-box{background:var(--bg2);border:1px solid var(--rule);border-radius:13px;padding:.9rem .95rem}
+  .info-box h3{font-size:.9rem;margin:0 0 .4rem;display:flex;align-items:center;gap:.4rem}
+  .info-box p{font-size:.8rem;color:var(--muted);margin:.3rem 0}
+  .tag{font-family:"JetBrains Mono",Consolas,monospace;font-size:.6rem;letter-spacing:.08em;color:var(--accent2);border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);border-radius:999px;padding:.1rem .45rem}
+  .case-card{background:var(--bg2);border:1px solid var(--rule);border-radius:16px;padding:1.1rem 1.2rem}
+  .case-grid{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center}
+  .case-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .case-facts div{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.55rem .65rem}
+  .case-facts span{display:block;font-family:"JetBrains Mono",Consolas,monospace;font-size:.64rem;letter-spacing:.08em;color:#6d7795;margin-bottom:.2rem}
+  .case-facts b{display:block;font-size:.82rem;line-height:1.4}
+  .case-facts small{display:block;font-size:.7rem;color:var(--muted);margin-top:.15rem}
+  .case-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
+  .case-actions p{font-size:.7rem;color:#6d7795;max-width:230px;text-align:right;line-height:1.5}
+  .case-explain{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.9rem}
+  .case-explain div{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.6rem .7rem}
+  .case-explain b{display:block;color:var(--accent2);font-size:.78rem;margin-bottom:.2rem}
+  .case-explain span{font-size:.77rem;line-height:1.55;color:var(--muted)}
+  .compact-note{font-size:.86rem;line-height:1.7;color:var(--muted);background:var(--bg2);border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:.8rem 1rem}
+  .compact-note b{color:var(--fg)}
+  .ref{font-size:.74rem;color:#6d7795;margin-top:.9rem}
+  .ref a{color:var(--accent2)}
+  footer{border-top:1px solid var(--rule);padding:1.6rem 0 2rem;text-align:center;color:#6d7795;font-size:.78rem}
+  .foot-brand{color:var(--fg);font-weight:700}
+  .foot-brand em{color:var(--accent);font-style:normal}
+  .modal-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:rgba(4,7,14,.74);backdrop-filter:blur(7px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}
+  .modal-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
+  .modal{width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--bg2);border:1px solid #2a3552;border-radius:18px;box-shadow:0 28px 90px rgba(0,0,0,.6);transform:translateY(14px) scale(.985);opacity:0;transition:.2s}
+  .modal-backdrop.show .modal{transform:none;opacity:1}
+  .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1.2rem 1.4rem .9rem;border-bottom:1px solid var(--rule)}
+  .modal-head .kicker{font-size:.66rem}
+  .modal-head h2{font-size:1.2rem;margin:.18rem 0 0;letter-spacing:-.01em}
+  .modal-close{width:32px;height:32px;flex:none;border-radius:9px;border:1px solid var(--rule);background:var(--bg3);color:var(--muted);font-size:1.25rem;line-height:1;cursor:pointer}
+  .modal-close:hover{color:var(--fg);border-color:var(--accent2)}
+  .modal-body{padding:1.05rem 1.4rem 1.2rem;overflow-y:auto}
+  .modal-body section{margin-bottom:1rem}
+  .modal-body h3{font-size:.92rem;margin:0 0 .35rem;display:flex;gap:.45rem;align-items:center}
+  .modal-body h3 span{width:1.4rem;height:1.4rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft);border:1px solid var(--accent);color:#b7a8ff;font-family:"JetBrains Mono",Consolas,monospace;font-size:.65rem;font-weight:700}
+  .modal-body p,.modal-body li{font-size:.82rem;color:var(--muted)}
+  .modal-body ul{margin:.2rem 0 0 1rem;padding:0;display:flex;flex-direction:column;gap:.25rem}
+  .modal-body b{color:var(--fg)}
+  .modal-note{font-size:.77rem;line-height:1.6;color:#8b95b2;background:var(--bg3);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:.55rem .75rem}
+  .modal-foot{padding:.85rem 1.4rem 1.1rem;border-top:1px solid var(--rule);display:flex;justify-content:flex-end}
+  .db-modal{width:min(1000px,100%)}
+  .db-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:1rem;padding:1rem 1.4rem;overflow-y:auto}
+  .db-board{background:linear-gradient(135deg,#2c2117,#17120c);border:1px solid #3b2c1d;border-radius:12px;padding:10px}
+  .db-board .chessboard{border-radius:5px}
+  .db-board .piece{font-size:clamp(24px,3.6vw,42px)}
+  .db-caption{text-align:center;font-size:.68rem;color:#6d7795;margin:.4rem 0 0}
+  .db-facts{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.6rem}
+  .db-facts span{font-family:"JetBrains Mono",Consolas,monospace;font-size:.65rem;color:var(--accent2);border:1px solid rgba(34,211,238,.3);background:rgba(34,211,238,.07);border-radius:999px;padding:.15rem .5rem}
+  .db-controls{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;margin-bottom:.5rem}
+  .db-controls .btn{width:100%;padding:.4rem .4rem;font-size:.72rem}
+  .db-controls .wide{grid-column:1/-1}
+  .db-meta{display:flex;justify-content:space-between;gap:.5rem;font-family:"JetBrains Mono",Consolas,monospace;font-size:.68rem;color:#8b95b2;margin:.2rem 0}
+  .db-progress{height:4px;background:var(--bg3);border-radius:999px;overflow:hidden;margin-bottom:.6rem}
+  .db-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .12s}
+  .db-comment{font-size:.78rem;line-height:1.6;color:var(--muted);background:var(--bg3);border:1px solid var(--rule);border-radius:9px;padding:.55rem .65rem;min-height:4.6em;margin-bottom:.6rem}
+  .db-steps{display:flex;flex-direction:column;gap:.3rem;margin-bottom:.55rem}
+  .db-steps div{display:flex;gap:.45rem;font-size:.72rem;line-height:1.5;color:var(--muted)}
+  .db-steps b{flex:none;color:var(--accent2);font-family:"JetBrains Mono",Consolas,monospace;font-size:.65rem}
+  .db-source{font-size:.65rem;line-height:1.5;color:#6d7795}
+  .db-source a{color:var(--accent2)}
+  @media(max-width:980px){
+    .lab{grid-template-columns:1fr}
+    .three-col{grid-template-columns:1fr}
+    .db-body{grid-template-columns:1fr}
+  }
+  @media(max-width:840px){
+    .case-grid{grid-template-columns:1fr}
+    .case-actions{align-items:flex-start}
+    .case-actions p{text-align:left}
+  }
+  @media(max-width:680px){
+    h1{font-size:1.6rem}
+    .top .chip{display:none}
+    .top-actions{gap:.45rem}
+    .help-btn{padding:.26rem .58rem;font-size:.74rem}
+    .case-facts{grid-template-columns:1fr}
+    .case-explain{grid-template-columns:1fr}
+    .modal-backdrop{padding:.6rem}
+    .modal{max-height:94vh;border-radius:14px}
+    .modal-head,.modal-body,.modal-foot,.db-body{padding-left:1rem;padding-right:1rem}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <div class="top">
+      <span class="brand">agent<em>.workbench</em> / 国际象棋</span>
+      <div class="top-actions">
+        <a class="back" href="index.html">← 返回主页</a>
+        <a class="back" href="go-master.html">围棋实验室</a>
+        <button class="help-btn" id="helpBtn" type="button" aria-haspopup="dialog" aria-controls="helpModal">使用说明</button>
+        <span class="chip">第三篇 · 搜索与评估</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="intro">
+    <span class="kicker">AI 概论作业 · 国际象棋实验室</span>
+    <h1>从围棋到国际象棋，<em>把搜索算深</em></h1>
+    <p class="lead">围棋靠缩小范围，国际象棋靠把搜索算深。这个实验室用简化规则和<b>极小极大 + αβ 剪枝</b>，让你执白与 AI 对弈，看到它怎样评估局面、预判两步；也可以复盘 1997 年 Deep Blue 对 Kasparov 的第六局。</p>
+    <div class="doc-nav">
+      <a href="#basics">基本思路</a>
+      <a href="#deepblue">Deep Blue</a>
+      <a href="#limits">边界说明</a>
+    </div>
+  </section>
+
+  <section class="lab">
+    <div class="stage">
+      <div class="stage-head">
+        <span class="turn-pill white" id="turnPill"><span id="turnText">轮到你 · 白方</span></span>
+        <span id="status">点击白棋，再点绿点落子</span>
+      </div>
+      <div class="board-wrap">
+        <div class="board-shell">
+          <div class="chessboard" id="board" aria-label="国际象棋棋盘"></div>
+        </div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--light)"></i>白格</span>
+          <span><i class="sw" style="background:var(--dark)"></i>黑格</span>
+          <span><i class="sw" style="background:#e9b96e"></i>最近一步</span>
+          <span><i class="ring"></i>合法落点 / 预判回应</span>
+        </div>
+        <p class="caption">8×8 · 简化规则 · 你执白 · AI 执黑 · 不含易位与吃过路兵</p>
+        <div class="result-banner" id="resultBanner"></div>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <h3><span class="dot"></span>AI 思考设置 <small id="engineLabel">MINIMAX · αβ</small></h3>
+      <div class="ctrl">
+        <label>搜索深度 <span class="val" id="depthVal">2 层</span></label>
+        <input type="range" id="depth" min="1" max="3" step="1" value="2">
+        <p class="note">2 层 = AI 落子 + 对手回应；3 层会明显变慢。</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">访问节点</div><div class="v" id="s1v">—</div></div>
+        <div class="stat"><div class="k">αβ 剪枝</div><div class="v" id="s2v">—</div></div>
+        <div class="stat"><div class="k">搜索用时</div><div class="v" id="s3v">—</div></div>
+        <div class="stat"><div class="k">最佳评分</div><div class="v" id="s4v">—</div></div>
+      </div>
+
+      <div class="predict">
+        <div class="predict-head">TWO-PLY PREDICTION</div>
+        <div class="predict-row">
+          <span>AI 落子</span><b id="predAi">—</b>
+          <span class="arrow">→</span>
+          <span>预计回应</span><b id="predReply">—</b>
+        </div>
+        <p class="predict-note" id="predNote">AI 落子后，只推演对手最可能的下一手；不展开整盘。</p>
+      </div>
+
+      <div class="btns">
+        <button class="btn" id="newBtn" type="button">新对局</button>
+        <button class="btn ghost" id="undoBtn" type="button">悔棋</button>
+        <button class="btn ghost wide" id="autoBtn" type="button">AI 自战</button>
+      </div>
+
+      <div class="log">
+        <div class="log-head">MOVE LOG</div>
+        <ol class="move-log" id="moveLog"></ol>
+      </div>
+    </aside>
+  </section>
+
+  <section class="doc" id="basics">
+    <span class="kicker">01 · 基本思路</span>
+    <h2>国际象棋为什么能靠“算”变强</h2>
+    <p class="doc-lead">和围棋相比，国际象棋的分支少得多，局面好坏也更容易用子力和位置来估计。所以“搜索 + 评估”这条路，在 1997 年就跑通了。</p>
+    <div class="three-col">
+      <div class="info-box">
+        <h3><span class="tag">范围</span>分支还是很多</h3>
+        <p>每一步大约有 30 种合法走法，往前多看一层，搜索量就乘 30。AI 不可能无限算，只能用 αβ 剪枝砍掉无关分支。</p>
+      </div>
+      <div class="info-box">
+        <h3><span class="tag">评估</span>局面好坏比较好判断</h3>
+        <p>兵、马、象、车、后各有价值，再加上位置分数，就能给局面打分。评估稳定，深搜才有意义。</p>
+      </div>
+      <div class="info-box">
+        <h3><span class="tag">预判</span>只看两步，也能落子</h3>
+        <p>本页默认 AI 向前看两层：先选自己的一手，再推演白方最可能的回应；搜索越深，用时增长越快。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" id="deepblue">
+    <span class="kicker">02 · 经典对局</span>
+    <h2>Deep Blue vs Kasparov：机器第一次赢下世界冠军</h2>
+    <p class="doc-lead">1997 年 5 月 11 日，纽约。第六局 Deep Blue 执白，Kasparov 执黑。只下了 19 回合，Kasparov 就认负；Deep Blue 以 3.5:2.5 赢下六局对抗赛。</p>
+    <div class="case-card">
+      <div class="case-grid">
+        <div class="case-facts">
+          <div><span>时间 / 地点</span><b>1997-05-11</b><small>纽约 · 第六局</small></div>
+          <div><span>对局结果</span><b>Deep Blue 胜</b><small>执白 · 19 回合 · Kasparov 认负</small></div>
+          <div><span>对抗赛</span><b>3.5 : 2.5</b><small>Deep Blue 获胜</small></div>
+        </div>
+        <div class="case-actions">
+          <button class="btn" id="dbBtn" type="button">▶ 模拟这盘棋</button>
+          <p>真实棋谱逐手回放，并看看 Deep Blue 的搜索方式。</p>
+        </div>
+      </div>
+      <div class="case-explain">
+        <div><b>01 · 搜索</b><span>αβ 剪枝 + 专用芯片，Deep Blue 每秒能检查约 2 亿个局面。</span></div>
+        <div><b>02 · 评估</b><span>子力价值、兵形、王安全等人工规则，给叶节点局面打分。</span></div>
+        <div><b>03 · 对比</b><span>国际象棋分支少、评估可靠，深搜可行；围棋则要靠策略/价值网络 + MCTS。</span></div>
+      </div>
+      <p class="note" style="margin-top:.9rem">这盘棋里，Deep Blue 在第 8 手弃马抢攻，随后不断扩大优势。Kasparov 在第 19 手后认负。它证明的是“搜索 + 评估 + 硬件”的威力，而不是神经网络。</p>
+    </div>
+  </section>
+
+  <section class="doc" id="limits">
+    <div class="compact-note">
+      <b>一句话边界：</b>本页用简化规则：不含王车易位、吃过路兵、三次重复与 50 回合和棋；兵到底线自动升后。AI 只搜 1–3 层，棋力远低于 Deep Blue，更不是完整国际象棋引擎。Deep Blue 对局是真实棋谱回放。
+    </div>
+    <p class="ref">棋谱与比分来源：<a href="https://www.latimes.com/archives/la-xpm-1997-05-12-mn-57996-story.html" target="_blank" rel="noopener">Los Angeles Times（1997-05-12）</a> · <a href="https://www.ibm.com/history/deep-blue" target="_blank" rel="noopener">IBM Deep Blue</a>。页面实现为纯 JavaScript。</p>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <p><span class="foot-brand">agent<em>.workbench</em></span> — 第三篇 · 搜索与评估</p>
+    <p>8×8 国际象棋 AI 与 Deep Blue 复盘 · 纯 JavaScript 实现 · 归档于 2026-12-10</p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="helpModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
+    <div class="modal-head">
+      <div><span class="kicker">QUICK GUIDE</span><h2 id="helpTitle">怎么玩这个国际象棋实验室</h2></div>
+      <button class="modal-close" id="helpClose" type="button" aria-label="关闭使用说明">×</button>
+    </div>
+    <div class="modal-body">
+      <section>
+        <h3><span>01</span>落子</h3>
+        <p>你执白，AI 执黑。点击自己的棋子，棋盘上会出现绿点；点击绿点落子。带蓝圈的目标表示可以吃子。</p>
+      </section>
+      <section>
+        <h3><span>02</span>简化规则</h3>
+        <ul>
+          <li>暂不支持王车易位、吃过路兵。</li>
+          <li>兵到达底线会自动升后；暂不处理三次重复和 50 回合和棋。</li>
+          <li>系统会判断将军、将死和逼和。</li>
+        </ul>
+      </section>
+      <section>
+        <h3><span>03</span>两步预判与统计</h3>
+        <ul>
+          <li>AI 落子后，预判框会显示「AI 落子 → 预计回应」，棋盘上的红色虚线圆圈就是预计回应点。</li>
+          <li>访问节点、αβ 剪枝、搜索用时和最佳评分展示 AI 为这一步花了多少计算。</li>
+          <li>「悔棋」会退回你和 AI 各一手；「AI 自战」让双方都由 AI 落子。</li>
+        </ul>
+      </section>
+      <section>
+        <h3><span>04</span>Deep Blue 复盘</h3>
+        <p>页面下方「模拟这盘棋」会打开 1997 年第六局的真实棋谱，可以播放、暂停、上一步/下一步或直接看终局。</p>
+      </section>
+    </div>
+    <div class="modal-foot"><button class="btn" id="helpOk" type="button">开始使用</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dbModal" aria-hidden="true">
+  <div class="modal db-modal" role="dialog" aria-modal="true" aria-labelledby="dbTitle" tabindex="-1">
+    <div class="modal-head">
+      <div><span class="kicker">CASE STUDY · 1997-05-11</span><h2 id="dbTitle">Deep Blue vs Kasparov · 第六局复盘</h2></div>
+      <button class="modal-close" id="dbClose" type="button" aria-label="关闭复盘">×</button>
+    </div>
+    <div class="db-body">
+      <div>
+        <div class="db-board"><div class="chessboard" id="dbBoard" aria-label="Deep Blue 对 Kasparov 第六局棋盘"></div></div>
+        <p class="db-caption">真实棋谱 · 19 回合 · Deep Blue 执白 · Kasparov 执黑</p>
+      </div>
+      <div>
+        <div class="db-facts"><span>New York</span><span>Game 6</span><span>1-0</span><span>19 回合</span></div>
+        <div class="db-controls">
+          <button class="btn ghost" id="dbPrev" type="button">◀ 上一步</button>
+          <button class="btn ghost" id="dbNext" type="button">下一步 ▶</button>
+          <button class="btn wide" id="dbPlay" type="button">▶ 播放棋谱</button>
+          <button class="btn ghost" id="dbStart" type="button">回到开局</button>
+          <button class="btn ghost" id="dbEnd" type="button">直接看终局</button>
+        </div>
+        <div class="db-meta"><span id="dbMoveLabel">第 0 / 37 步</span><span id="dbLast">尚未落子</span></div>
+        <div class="db-progress"><i id="dbProgressBar"></i></div>
+        <p class="db-comment" id="dbComment">点击「播放棋谱」，逐手看 Deep Blue 怎样在 19 回合内结束比赛。</p>
+        <div class="db-steps">
+          <div><b>01 搜索</b><span>用 αβ 剪枝把搜索集中到有希望的分支，专用硬件每秒检查约 2 亿个局面。</span></div>
+          <div><b>02 评估</b><span>子力、兵形、王安全等人工规则，给每个叶节点打分。</span></div>
+          <div><b>03 对照</b><span>围棋分支更大、评估更难，所以 AlphaGo 转向神经网络 + MCTS。</span></div>
+        </div>
+        <p class="db-source">棋谱：<a href="https://www.latimes.com/archives/la-xpm-1997-05-12-mn-57996-story.html" target="_blank" rel="noopener">Los Angeles Times</a> · 背景：<a href="https://www.ibm.com/history/deep-blue" target="_blank" rel="noopener">IBM Deep Blue</a></p>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" id="dbClose2" type="button">关闭复盘</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const FILES = 'abcdefgh';
+  const START = [
+    'br','bn','bb','bq','bk','bb','bn','br',
+    'bp','bp','bp','bp','bp','bp','bp','bp',
+    ...Array(32).fill(null),
+    'wp','wp','wp','wp','wp','wp','wp','wp',
+    'wr','wn','wb','wq','wk','wb','wn','wr'
+  ];
+  const GLYPH = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+  const VAL = { p:100, n:320, b:330, r:500, q:900, k:0 };
+  const PST = {
+    p:[
+      0,0,0,0,0,0,0,0,
+      50,50,50,50,50,50,50,50,
+      10,10,20,30,30,20,10,10,
+      5,5,10,25,25,10,5,5,
+      0,0,0,20,20,0,0,0,
+      5,-5,-10,0,0,-10,-5,5,
+      5,10,10,-20,-20,10,10,5,
+      0,0,0,0,0,0,0,0
+    ],
+    n:[
+      -50,-40,-30,-30,-30,-30,-40,-50,
+      -40,-20,0,0,0,0,-20,-40,
+      -30,0,10,15,15,10,0,-30,
+      -30,5,15,20,20,15,5,-30,
+      -30,0,15,20,20,15,0,-30,
+      -30,5,10,15,15,10,5,-30,
+      -40,-20,0,5,5,0,-20,-40,
+      -50,-40,-30,-30,-30,-30,-40,-50
+    ],
+    b:[
+      -20,-10,-10,-10,-10,-10,-10,-20,
+      -10,0,0,0,0,0,0,-10,
+      -10,0,5,10,10,5,0,-10,
+      -10,5,5,10,10,5,5,-10,
+      -10,0,10,10,10,10,0,-10,
+      -10,10,10,10,10,10,10,-10,
+      -10,5,0,0,0,0,5,-10,
+      -20,-10,-10,-10,-10,-10,-10,-20
+    ],
+    r:[
+      0,0,0,0,0,0,0,0,
+      5,10,10,10,10,10,10,5,
+      -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5,
+      -5,0,0,0,0,0,0,-5,
+      0,0,0,5,5,0,0,0
+    ],
+    q:[
+      -20,-10,-10,-5,-5,-10,-10,-20,
+      -10,0,0,0,0,0,0,-10,
+      -10,0,5,5,5,5,0,-10,
+      -5,0,5,5,5,5,0,-5,
+      0,0,5,5,5,5,0,-5,
+      -10,5,5,5,5,5,0,-10,
+      -10,0,5,0,0,0,0,-10,
+      -20,-10,-10,-5,-5,-10,-10,-20
+    ],
+    k:[
+      -30,-40,-40,-50,-50,-40,-40,-30,
+      -30,-40,-40,-50,-50,-40,-40,-30,
+      -30,-40,-40,-50,-50,-40,-40,-30,
+      -30,-40,-40,-50,-50,-40,-40,-30,
+      -20,-30,-30,-40,-40,-30,-30,-20,
+      -10,-20,-20,-20,-20,-20,-20,-10,
+      20,20,0,0,0,0,20,20,
+      20,30,10,0,0,10,30,20
+    ]
+  };
+
+  const other = c => (c === 'w' ? 'b' : 'w');
+  const sqName = i => FILES[i % 8] + (8 - Math.floor(i / 8));
+  const nameToSq = s => (8 - Number(s[1])) * 8 + FILES.indexOf(s[0]);
+  const at = (b, r, c) => (r >= 0 && r < 8 && c >= 0 && c < 8 ? b[r * 8 + c] : null);
+
+  const dom = {
+    board: $('board'), turnPill: $('turnPill'), turnText: $('turnText'), status: $('status'),
+    resultBanner: $('resultBanner'), depth: $('depth'), depthVal: $('depthVal'),
+    s1v: $('s1v'), s2v: $('s2v'), s3v: $('s3v'), s4v: $('s4v'),
+    predAi: $('predAi'), predReply: $('predReply'), predNote: $('predNote'),
+    newBtn: $('newBtn'), undoBtn: $('undoBtn'), autoBtn: $('autoBtn'), moveLog: $('moveLog'),
+    helpBtn: $('helpBtn'), helpModal: $('helpModal'), helpClose: $('helpClose'), helpOk: $('helpOk'),
+    dbBtn: $('dbBtn'), dbModal: $('dbModal'), dbClose: $('dbClose'), dbClose2: $('dbClose2'),
+    dbBoard: $('dbBoard'), dbPrev: $('dbPrev'), dbNext: $('dbNext'), dbPlay: $('dbPlay'),
+    dbStart: $('dbStart'), dbEnd: $('dbEnd'), dbMoveLabel: $('dbMoveLabel'),
+    dbLast: $('dbLast'), dbProgressBar: $('dbProgressBar'), dbComment: $('dbComment')
+  };
+
+  let state;
+  function freshState() {
+    return {
+      board: START.slice(),
+      turn: 'w',
+      selected: null,
+      legal: [],
+      history: [],
+      moveLog: [],
+      lastMove: null,
+      thinking: false,
+      auto: false,
+      gameOver: false,
+      result: '',
+      check: false,
+      prediction: null,
+      depth: 2,
+      stats: null
+    };
+  }
+
+  function makeMove(b, from, to, promotion = null) {
+    const p = b[from];
+    return {
+      from, to, piece: p, capture: b[to] ? b[to][1] : null,
+      capturedPiece: b[to] || null, promotion
+    };
+  }
+
+  function genPseudo(b, color, onlyFrom = null) {
+    const moves = [];
+    const add = (from, to, promotion = null) => {
+      const target = b[to];
+      if (target && target[0] === color) return;
+      if (target && target[1] === 'k') return;
+      moves.push(makeMove(b, from, to, promotion));
+    };
+    for (let i = 0; i < 64; i++) {
+      if (onlyFrom !== null && i !== onlyFrom) continue;
+      const p = b[i];
+      if (!p || p[0] !== color) continue;
+      const r = Math.floor(i / 8), c = i % 8, t = p[1];
+      if (t === 'p') {
+        const dir = color === 'w' ? -1 : 1;
+        const start = color === 'w' ? 6 : 1;
+        const promo = color === 'w' ? 0 : 7;
+        const r1 = r + dir;
+        if (r1 >= 0 && r1 < 8) {
+          const one = r1 * 8 + c;
+          if (!b[one]) {
+            add(i, one, r1 === promo ? 'q' : null);
+            const r2 = r + 2 * dir;
+            if (r === start && !b[r2 * 8 + c]) add(i, r2 * 8 + c);
+          }
+          for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            if (nc < 0 || nc > 7) continue;
+            const target = b[r1 * 8 + nc];
+            if (target && target[0] !== color && target[1] !== 'k') {
+              add(i, r1 * 8 + nc, r1 === promo ? 'q' : null);
+            }
+          }
+        }
+      } else if (t === 'n') {
+        const offs = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of offs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+          add(i, nr * 8 + nc);
+        }
+      } else if (t === 'k') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+            add(i, nr * 8 + nc);
+          }
+        }
+      } else {
+        const dirs = t === 'b'
+          ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+          : t === 'r'
+            ? [[-1,0],[1,0],[0,-1],[0,1]]
+            : [[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            const target = b[nr * 8 + nc];
+            if (!target) {
+              add(i, nr * 8 + nc);
+            } else {
+              if (target[0] !== color && target[1] !== 'k') add(i, nr * 8 + nc);
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      }
+    }
+    return moves;
+  }
+
+  function applyMove(b, m) {
+    const nb = b.slice();
+    const p = nb[m.from];
+    nb[m.from] = null;
+    nb[m.to] = m.promotion ? p[0] + m.promotion : p;
+    return nb;
+  }
+
+  function kingSquare(b, color) {
+    return b.indexOf(color + 'k');
+  }
+
+  function isAttacked(b, sq, by) {
+    const r = Math.floor(sq / 8), c = sq % 8;
+    const pawnRow = by === 'w' ? r + 1 : r - 1;
+    for (const dc of [-1, 1]) {
+      const pc = c + dc;
+      if (pawnRow >= 0 && pawnRow < 8 && pc >= 0 && pc < 8 && b[pawnRow * 8 + pc] === by + 'p') return true;
+    }
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr * 8 + nc] === by + 'n') return true;
+    }
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (!dr && !dc) continue;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr * 8 + nc] === by + 'k') return true;
+      }
+    }
+    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+        const p = b[nr * 8 + nc];
+        if (p) {
+          if (p[0] === by && (p[1] === 'r' || p[1] === 'q')) return true;
+          break;
+        }
+        nr += dr;
+        nc += dc;
+      }
+    }
+    for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+      let nr = r + dr, nc = c + dc;
+      while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+        const p = b[nr * 8 + nc];
+        if (p) {
+          if (p[0] === by && (p[1] === 'b' || p[1] === 'q')) return true;
+          break;
+        }
+        nr += dr;
+        nc += dc;
+      }
+    }
+    return false;
+  }
+
+  function inCheck(b, color) {
+    const k = kingSquare(b, color);
+    return k >= 0 && isAttacked(b, k, other(color));
+  }
+
+  function legalMoves(b, color, onlyFrom = null) {
+    const out = [];
+    for (const m of genPseudo(b, color, onlyFrom)) {
+      if (!inCheck(applyMove(b, m), color)) out.push(m);
+    }
+    return out;
+  }
+
+  function evaluate(b) {
+    let score = 0;
+    for (let i = 0; i < 64; i++) {
+      const p = b[i];
+      if (!p) continue;
+      const color = p[0], type = p[1];
+      const idx = color === 'w' ? i : (7 - Math.floor(i / 8)) * 8 + (i % 8);
+      const v = VAL[type] + (type === 'k' ? 0 : PST[type][idx]);
+      score += color === 'w' ? v : -v;
+    }
+    return score;
+  }
+
+  let nodes = 0, pruned = 0;
+
+  function moveScore(m) {
+    let s = 0;
+    if (m.capture) s += 10 * VAL[m.capture] - VAL[m.piece[1]];
+    if (m.promotion) s += 800;
+    return s;
+  }
+
+  function orderMoves(moves) {
+    moves.sort((a, b) => moveScore(b) - moveScore(a));
+  }
+
+  function minimax(b, color, depth, alpha, beta) {
+    nodes++;
+    if (depth <= 0) return evaluate(b);
+    const moves = legalMoves(b, color);
+    if (!moves.length) {
+      return inCheck(b, color)
+        ? (color === 'w' ? -100000 - depth : 100000 + depth)
+        : 0;
+    }
+    orderMoves(moves);
+    if (color === 'w') {
+      let best = -Infinity;
+      for (const m of moves) {
+        best = Math.max(best, minimax(applyMove(b, m), 'b', depth - 1, alpha, beta));
+        alpha = Math.max(alpha, best);
+        if (alpha >= beta) { pruned++; break; }
+      }
+      return best;
+    }
+    let best = Infinity;
+    for (const m of moves) {
+      best = Math.min(best, minimax(applyMove(b, m), 'w', depth - 1, alpha, beta));
+      beta = Math.min(beta, best);
+      if (alpha >= beta) { pruned++; break; }
+    }
+    return best;
+  }
+
+  function findBestMove(b, color, depth) {
+    nodes = 0;
+    pruned = 0;
+    const t0 = performance.now();
+    const moves = legalMoves(b, color);
+    if (!moves.length) return null;
+    orderMoves(moves);
+    let bestVal = color === 'w' ? -Infinity : Infinity;
+    let bestMoves = [];
+    let alpha = -Infinity, beta = Infinity;
+    for (const m of moves) {
+      const v = minimax(applyMove(b, m), other(color), depth - 1, alpha, beta);
+      if (color === 'w') {
+        if (v > bestVal) {
+          bestVal = v;
+          bestMoves = [m];
+        } else if (v === bestVal) {
+          bestMoves.push(m);
+        }
+        alpha = Math.max(alpha, bestVal);
+      } else {
+        if (v < bestVal) {
+          bestVal = v;
+          bestMoves = [m];
+        } else if (v === bestVal) {
+          bestMoves.push(m);
+        }
+        beta = Math.min(beta, bestVal);
+      }
+    }
+    const move = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    return { move, value: bestVal, nodes, pruned, ms: performance.now() - t0 };
+  }
+
+  function bestReply(b, color) {
+    const moves = legalMoves(b, color);
+    if (!moves.length) return null;
+    let best = null;
+    let bestVal = color === 'w' ? -Infinity : Infinity;
+    for (const m of moves) {
+      const v = evaluate(applyMove(b, m));
+      if (color === 'w' ? v > bestVal : v < bestVal) {
+        bestVal = v;
+        best = m;
+      }
+    }
+    return best;
+  }
+
+  function updateGameState() {
+    const moves = legalMoves(state.board, state.turn);
+    state.check = inCheck(state.board, state.turn);
+    if (!moves.length) {
+      state.gameOver = true;
+      state.auto = false;
+      state.result = state.check
+        ? `${state.turn === 'w' ? '黑方' : '白方'}将死${state.turn === 'w' ? '白方' : '黑方'}`
+        : '和棋 · 逼和';
+    }
+  }
+
+  function moveText(m, before, check) {
+    return sqName(m.from) + (m.capture ? 'x' : '-') + sqName(m.to) +
+      (m.promotion ? '=Q' : '') + (check ? '+' : '');
+  }
+
+  function snapshot() {
+    return {
+      board: state.board.slice(),
+      turn: state.turn,
+      lastMove: state.lastMove ? { ...state.lastMove } : null,
+      moveLog: state.moveLog.map(x => ({ ...x })),
+      gameOver: state.gameOver,
+      result: state.result,
+      check: state.check
+    };
+  }
+
+  function restore(s) {
+    state.board = s.board;
+    state.turn = s.turn;
+    state.lastMove = s.lastMove;
+    state.moveLog = s.moveLog;
+    state.gameOver = s.gameOver;
+    state.result = s.result;
+    state.check = s.check;
+    state.selected = null;
+    state.legal = [];
+    state.prediction = null;
+    state.thinking = false;
+    state.stats = null;
+  }
+
+  function commitMove(m, color, stats = null) {
+    const before = state.board;
+    state.history.push(snapshot());
+    state.board = applyMove(before, m);
+    const givesCheck = inCheck(state.board, other(color));
+    state.lastMove = { from: m.from, to: m.to };
+    state.turn = other(color);
+    state.selected = null;
+    state.legal = [];
+    state.prediction = null;
+    state.moveLog.push({
+      no: state.moveLog.length + 1,
+      color,
+      text: moveText(m, before, givesCheck),
+      capture: !!m.capture
+    });
+    updateGameState();
+    if (stats) state.stats = stats;
+    updateUI();
+    renderBoard();
+  }
+
+  function aiTurn() {
+    if (state.gameOver || state.thinking) return;
+    if (!state.auto && state.turn !== 'b') return;
+    const color = state.turn;
+    state.thinking = true;
+    updateUI();
+    setTimeout(() => {
+      const res = findBestMove(state.board, color, state.depth);
+      state.thinking = false;
+      if (!res) {
+        updateGameState();
+        updateUI();
+        renderBoard();
+        return;
+      }
+      commitMove(res.move, color, res);
+      if (!state.gameOver) {
+        const reply = bestReply(state.board, state.turn);
+        state.prediction = { aiMove: res.move, reply, color };
+        updateUI();
+        renderBoard();
+      }
+      if (state.auto && !state.gameOver) setTimeout(aiTurn, 420);
+      else if (state.gameOver) state.auto = false;
+      updateUI();
+    }, 30);
+  }
+
+  function onSquare(i) {
+    if (state.thinking || state.gameOver || state.auto || state.turn !== 'w') return;
+    const target = state.legal.find(m => m.to === i);
+    if (state.selected !== null && target) {
+      commitMove(target, 'w');
+      if (!state.gameOver) setTimeout(aiTurn, 180);
+      return;
+    }
+    const p = state.board[i];
+    if (p && p[0] === 'w') {
+      state.selected = i;
+      state.legal = legalMoves(state.board, 'w', i);
+    } else {
+      state.selected = null;
+      state.legal = [];
+    }
+    renderBoard();
+    updateUI();
+  }
+
+  function undo() {
+    if (state.thinking || !state.history.length) return;
+    state.auto = false;
+    restore(state.history.pop());
+    if (!state.auto && state.turn === 'b' && state.history.length) {
+      restore(state.history.pop());
+    }
+    state.selected = null;
+    state.legal = [];
+    state.prediction = null;
+    state.stats = null;
+    updateUI();
+    renderBoard();
+  }
+
+  function toggleAuto() {
+    if (state.auto) {
+      state.auto = false;
+      updateUI();
+      return;
+    }
+    if (state.thinking) return;
+    if (state.gameOver) resetGame();
+    state.auto = true;
+    state.selected = null;
+    state.legal = [];
+    updateUI();
+    aiTurn();
+  }
+
+  function resetGame() {
+    const depth = state ? state.depth : 2;
+    state = freshState();
+    state.depth = depth;
+    dom.resultBanner.classList.remove('show');
+    updateUI();
+    renderBoard();
+  }
+
+  function fmtEval(v) {
+    if (!Number.isFinite(v) || Math.abs(v) >= 90000) return '—';
+    const n = v / 100;
+    return (n > 0 ? '+' : '') + n.toFixed(2);
+  }
+
+  function renderBoard() {
+    for (let i = 0; i < 64; i++) {
+      const el = dom.board.children[i];
+      const r = Math.floor(i / 8), c = i % 8;
+      el.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+      el.innerHTML = '';
+      if (state.lastMove && (i === state.lastMove.from || i === state.lastMove.to)) el.classList.add('last');
+      if (state.check && state.board[i] === state.turn + 'k') el.classList.add('check');
+      if (i === state.selected) el.classList.add('selected');
+      const legal = state.legal.find(m => m.to === i);
+      if (legal) el.classList.add(legal.capture ? 'legal-capture' : 'legal');
+      if (state.prediction && state.prediction.reply && state.prediction.reply.to === i) el.classList.add('prediction');
+      const p = state.board[i];
+      if (p) {
+        const span = document.createElement('span');
+        span.className = 'piece ' + p[0];
+        span.textContent = GLYPH[p[1]];
+        el.append(span);
+      }
+      if (r === 7) {
+        const f = document.createElement('span');
+        f.className = 'coord file';
+        f.textContent = FILES[c];
+        el.append(f);
+      }
+      if (c === 0) {
+        const rank = document.createElement('span');
+        rank.className = 'coord rank';
+        rank.textContent = String(8 - r);
+        el.append(rank);
+      }
+      if (legal && !legal.capture) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        el.append(dot);
+      }
+      el.setAttribute('aria-label', sqName(i) + (p ? ' ' + (p[0] === 'w' ? '白' : '黑') + p[1] : ' 空'));
+    }
+  }
+
+  function updateUI() {
+    dom.turnPill.className = 'turn-pill ' + (state.turn === 'w' ? 'white' : 'black');
+    dom.turnText.textContent = state.gameOver
+      ? state.result
+      : state.thinking
+        ? 'AI 思考中…'
+        : state.check
+          ? '将军！'
+          : state.auto
+            ? (state.turn === 'w' ? 'AI 自战 · 白方' : 'AI 自战 · 黑方')
+            : state.turn === 'w'
+              ? '轮到你 · 白方'
+              : 'AI 行棋 · 黑方';
+    dom.status.textContent = state.gameOver
+      ? state.result
+      : state.thinking
+        ? '正在搜索候选走法…'
+        : state.auto
+          ? '双方都由 AI 落子'
+          : state.turn === 'w'
+            ? '点击白棋，再点绿点落子'
+            : 'AI 正在行棋';
+    dom.resultBanner.classList.toggle('show', state.gameOver);
+    if (state.gameOver) dom.resultBanner.textContent = state.result;
+    dom.depth.disabled = state.thinking || state.auto;
+    dom.depthVal.textContent = state.depth + ' 层';
+    dom.newBtn.disabled = state.thinking;
+    dom.undoBtn.disabled = state.thinking || state.auto || !state.history.length;
+    dom.autoBtn.textContent = state.auto ? '停止自战' : 'AI 自战';
+    dom.autoBtn.classList.toggle('danger', state.auto);
+    if (state.stats) {
+      dom.s1v.textContent = state.stats.nodes.toLocaleString();
+      dom.s2v.textContent = state.stats.pruned.toLocaleString();
+      dom.s3v.textContent = Math.round(state.stats.ms) + ' ms';
+      dom.s4v.textContent = fmtEval(state.stats.value);
+    } else {
+      dom.s1v.textContent = '—';
+      dom.s2v.textContent = '—';
+      dom.s3v.textContent = '—';
+      dom.s4v.textContent = '—';
+    }
+    const p = state.prediction;
+    if (p) {
+      dom.predAi.textContent = sqName(p.aiMove.from) + '→' + sqName(p.aiMove.to);
+      dom.predReply.textContent = p.reply ? sqName(p.reply.from) + '→' + sqName(p.reply.to) : '无合法回应';
+      dom.predNote.textContent = `AI 已选 ${sqName(p.aiMove.from)}→${sqName(p.aiMove.to)}，预计对手最佳回应为 ${p.reply ? sqName(p.reply.from) + '→' + sqName(p.reply.to) : '停一手'}。只预判两步。`;
+    } else {
+      dom.predAi.textContent = '—';
+      dom.predReply.textContent = '—';
+      dom.predNote.textContent = 'AI 落子后，只推演对手最可能的下一手；不展开整盘。';
+    }
+    dom.moveLog.innerHTML = '';
+    for (const L of state.moveLog.slice(-18)) {
+      const li = document.createElement('li');
+      const no = document.createElement('span'); no.className = 'no'; no.textContent = L.no;
+      const who = document.createElement('b'); who.textContent = L.color === 'w' ? '白' : '黑';
+      const tx = document.createElement('span'); tx.textContent = L.text;
+      li.append(no, who, tx);
+      if (L.capture) {
+        const cap = document.createElement('span'); cap.className = 'cap'; cap.textContent = '吃子';
+        li.append(cap);
+      }
+      dom.moveLog.append(li);
+    }
+  }
+
+  /* ================= Deep Blue 第六局复盘 ================= */
+  const DB_MOVES = [
+    { from:'e2', to:'e4', san:'e4' }, { from:'c7', to:'c6', san:'c6' },
+    { from:'d2', to:'d4', san:'d4' }, { from:'d7', to:'d5', san:'d5' },
+    { from:'b1', to:'c3', san:'Nc3' }, { from:'d5', to:'e4', san:'dxe4' },
+    { from:'c3', to:'e4', san:'Nxe4' }, { from:'b8', to:'d7', san:'Nd7' },
+    { from:'e4', to:'g5', san:'Ng5' }, { from:'g8', to:'f6', san:'Ngf6' },
+    { from:'f1', to:'d3', san:'Bd3' }, { from:'e7', to:'e6', san:'e6' },
+    { from:'g1', to:'f3', san:'N1f3' }, { from:'h7', to:'h6', san:'h6' },
+    { from:'g5', to:'e6', san:'Nxe6' }, { from:'d8', to:'e7', san:'Qe7' },
+    { from:'e1', to:'g1', san:'O-O', castle:true }, { from:'f7', to:'e6', san:'fxe6' },
+    { from:'d3', to:'g6', san:'Bg6+' }, { from:'e8', to:'d8', san:'Kd8' },
+    { from:'c1', to:'f4', san:'Bf4' }, { from:'b7', to:'b5', san:'b5' },
+    { from:'a2', to:'a4', san:'a4' }, { from:'c8', to:'b7', san:'Bb7' },
+    { from:'f1', to:'e1', san:'Re1' }, { from:'f6', to:'d5', san:'Nd5' },
+    { from:'f4', to:'g3', san:'Bg3' }, { from:'d8', to:'c8', san:'Kc8' },
+    { from:'a4', to:'b5', san:'axb5' }, { from:'c6', to:'b5', san:'cxb5' },
+    { from:'d1', to:'d3', san:'Qd3' }, { from:'b7', to:'c6', san:'Bc6' },
+    { from:'g6', to:'f5', san:'Bf5' }, { from:'e6', to:'f5', san:'exf5' },
+    { from:'e1', to:'e7', san:'Rxe7' }, { from:'f8', to:'e7', san:'Bxe7' },
+    { from:'c2', to:'c4', san:'c4' }
+  ];
+
+  function dbApply(b, m) {
+    const nb = b.slice();
+    const from = nameToSq(m.from), to = nameToSq(m.to);
+    const p = nb[from];
+    nb[from] = null;
+    nb[to] = p;
+    if (m.castle || (p && p[1] === 'k' && Math.abs((to % 8) - (from % 8)) === 2)) {
+      const row = Math.floor(from / 8);
+      if (to % 8 === 6) {
+        nb[row * 8 + 5] = nb[row * 8 + 7];
+        nb[row * 8 + 7] = null;
+      } else if (to % 8 === 2) {
+        nb[row * 8 + 3] = nb[row * 8 + 0];
+        nb[row * 8 + 0] = null;
+      }
+    }
+    return nb;
+  }
+
+  const DB_STATES = (() => {
+    let b = START.slice();
+    const states = [{ board: b, last: null }];
+    for (const m of DB_MOVES) {
+      const from = nameToSq(m.from), to = nameToSq(m.to);
+      b = dbApply(b, m);
+      states.push({ board: b, last: { from, to } });
+    }
+    return states;
+  })();
+
+  let dbIndex = 0;
+  let dbTimer = null;
+  let dbReturnFocus = null;
+
+  function dbCommentFor(i) {
+    if (i === 0) return '1997 年 5 月 11 日，纽约。Deep Blue 执白，Kasparov 执黑。点击「播放棋谱」开始。';
+    if (i <= 4) return '白方 e4 开局，Kasparov 以卡罗·康防御应对。';
+    if (i <= 10) return '白方马跳 c3、吃回 e4，黑方正常展开子力。';
+    if (i <= 16) return '白方王车易位，随后 Bg6+ 将军，黑王被迫走到 d8。';
+    if (i <= 24) return '白方持续施压，黑方空间被压缩。';
+    if (i <= 30) return '白方在后翼交换兵，随后 Qd3、Bf5 连续施压。';
+    if (i < 37) return '白方 Rxe7 吃后，黑方 Bxe7 吃回，但防线已经崩溃。';
+    return '白方第 19 回合 c4 后，Kasparov 认负。Deep Blue 赢下第六局，以 3.5:2.5 赢得对抗赛。';
+  }
+
+  function dbStop() {
+    if (dbTimer) {
+      clearInterval(dbTimer);
+      dbTimer = null;
+    }
+  }
+
+  function dbRender() {
+    const st = DB_STATES[dbIndex];
+    for (let i = 0; i < 64; i++) {
+      const el = dom.dbBoard.children[i];
+      const r = Math.floor(i / 8), c = i % 8;
+      el.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+      el.innerHTML = '';
+      if (st.last && (i === st.last.from || i === st.last.to)) el.classList.add('last');
+      const p = st.board[i];
+      if (p) {
+        const span = document.createElement('span');
+        span.className = 'piece ' + p[0];
+        span.textContent = GLYPH[p[1]];
+        el.append(span);
+      }
+      if (r === 7) {
+        const f = document.createElement('span'); f.className = 'coord file'; f.textContent = FILES[c]; el.append(f);
+      }
+      if (c === 0) {
+        const rank = document.createElement('span'); rank.className = 'coord rank'; rank.textContent = String(8 - r); el.append(rank);
+      }
+    }
+    dom.dbMoveLabel.textContent = `第 ${dbIndex} / ${DB_MOVES.length} 步`;
+    dom.dbLast.textContent = dbIndex === 0 ? '尚未落子' : (dbIndex % 2 === 1 ? '白 ' : '黑 ') + DB_MOVES[dbIndex - 1].san;
+    dom.dbProgressBar.style.width = (dbIndex / DB_MOVES.length * 100).toFixed(1) + '%';
+    dom.dbComment.textContent = dbCommentFor(dbIndex);
+    dom.dbPrev.disabled = dbIndex === 0;
+    dom.dbNext.disabled = dbIndex === DB_MOVES.length;
+    dom.dbPlay.textContent = dbTimer ? '⏸ 暂停' : '▶ 播放棋谱';
+  }
+
+  function dbSet(i) {
+    dbIndex = Math.max(0, Math.min(DB_MOVES.length, i));
+    if (dbIndex === DB_MOVES.length) dbStop();
+    dbRender();
+  }
+
+  function dbToggle() {
+    if (dbTimer) {
+      dbStop();
+      dbRender();
+      return;
+    }
+    if (dbIndex >= DB_MOVES.length) dbIndex = 0;
+    dbTimer = setInterval(() => {
+      if (dbIndex >= DB_MOVES.length) {
+        dbStop();
+        dbRender();
+        return;
+      }
+      dbIndex++;
+      dbRender();
+      if (dbIndex >= DB_MOVES.length) {
+        dbStop();
+        dbRender();
+      }
+    }, 420);
+    dbRender();
+  }
+
+  function openDb() {
+    dbReturnFocus = document.activeElement;
+    dbStop();
+    dbIndex = 0;
+    dbRender();
+    dom.dbModal.classList.add('show');
+    dom.dbModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => dom.dbClose.focus(), 40);
+  }
+
+  function closeDb() {
+    dbStop();
+    dom.dbModal.classList.remove('show');
+    dom.dbModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (dbReturnFocus && typeof dbReturnFocus.focus === 'function') dbReturnFocus.focus();
+  }
+
+  /* ================= 帮助弹窗 ================= */
+  let helpReturnFocus = null;
+  function openHelp() {
+    helpReturnFocus = document.activeElement;
+    dom.helpModal.classList.add('show');
+    dom.helpModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => dom.helpClose.focus(), 40);
+  }
+  function closeHelp() {
+    dom.helpModal.classList.remove('show');
+    dom.helpModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (helpReturnFocus && typeof helpReturnFocus.focus === 'function') helpReturnFocus.focus();
+  }
+
+  /* ================= 初始化 ================= */
+  const boardEls = [];
+  for (let i = 0; i < 64; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sq ' + ((Math.floor(i / 8) + i % 8) % 2 === 0 ? 'light' : 'dark');
+    b.addEventListener('click', () => onSquare(i));
+    dom.board.append(b);
+    boardEls.push(b);
+  }
+  for (let i = 0; i < 64; i++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sq ' + ((Math.floor(i / 8) + i % 8) % 2 === 0 ? 'light' : 'dark');
+    dom.dbBoard.append(b);
+  }
+
+  dom.depth.addEventListener('input', () => {
+    state.depth = +dom.depth.value;
+    updateUI();
+  });
+  dom.newBtn.addEventListener('click', resetGame);
+  dom.undoBtn.addEventListener('click', undo);
+  dom.autoBtn.addEventListener('click', toggleAuto);
+
+  dom.helpBtn.addEventListener('click', openHelp);
+  dom.helpClose.addEventListener('click', closeHelp);
+  dom.helpOk.addEventListener('click', closeHelp);
+  dom.helpModal.addEventListener('click', e => { if (e.target === dom.helpModal) closeHelp(); });
+
+  dom.dbBtn.addEventListener('click', openDb);
+  dom.dbClose.addEventListener('click', closeDb);
+  dom.dbClose2.addEventListener('click', closeDb);
+  dom.dbModal.addEventListener('click', e => { if (e.target === dom.dbModal) closeDb(); });
+  dom.dbPrev.addEventListener('click', () => dbSet(dbIndex - 1));
+  dom.dbNext.addEventListener('click', () => dbSet(dbIndex + 1));
+  dom.dbStart.addEventListener('click', () => dbSet(0));
+  dom.dbEnd.addEventListener('click', () => dbSet(DB_MOVES.length));
+  dom.dbPlay.addEventListener('click', dbToggle);
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (dom.helpModal.classList.contains('show')) closeHelp();
+    if (dom.dbModal.classList.contains('show')) closeDb();
+  });
+
+  state = freshState();
+  dom.depth.value = state.depth;
+  updateUI();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
