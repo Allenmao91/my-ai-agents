@@ -296,9 +296,9 @@
   <section class="intro">
     <span class="kicker">AI 概论作业 · 搜索与评估可视化</span>
     <h1>让 AI 从 5×5 下到<em>19×19</em></h1>
-    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三个动作：<b>凭直觉挑几个方向、判断局势好坏、再往前推演两步</b>。你可以从 5×5 一路升到现实棋盘，也可以点开柯洁对 AlphaGo 的经典一局，看看机器怎样把计算花在刀刃上。</p>
+    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后往前推演两步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。</p>
     <div class="doc-nav">
-      <a href="#basics">三个比喻</a>
+      <a href="#basics">基本思路</a>
       <a href="#kejie">柯洁 vs AlphaGo</a>
       <a href="#limits">边界说明</a>
     </div>
@@ -393,26 +393,23 @@
       </div>
     </div>
   </section>
-  <!-- ============ 三个比喻 ============ -->
+  <!-- ============ 基本思路 ============ -->
   <section class="doc" id="basics">
-    <span class="kicker">01 · 三个比喻</span>
-    <h2>不用记术语，先记住三个画面</h2>
-    <p class="doc-lead">围棋 AI 做的事，和生活里做决定很像：选项太多时，先凭经验缩小范围，再估算结果，最后把重要的几种可能多推演几遍。</p>
+    <span class="kicker">01 · 基本思路</span>
+    <h2>先把三件事分开看</h2>
+    <p class="doc-lead">围棋 AI 不神秘，主要在解决三个问题：去哪里找、怎么判断、算多深。把这三件事分开，后面的数字就都能对上。</p>
     <div class="three-col">
       <div class="info-box">
-        <h3><span class="tag">迷宫</span>棋盘大得像迷宫</h3>
-        <p>19×19 的落子组合比可观测宇宙的原子还多。每一步都算到底，就像把一座城市的每条路都走一遍——走不完。</p>
-        <p><b>所以：</b>AI 必须挑重点，而不是穷举。</p>
+        <h3><span class="tag">范围</span>变化太多，先缩小范围</h3>
+        <p>19×19 的合法变化是天文数字。像查地图先看主干道，AI 不会把每条分支都走一遍，而是先挑出少数值得算的落点。</p>
       </div>
       <div class="info-box">
-        <h3><span class="tag">两步</span>出门前先想一步</h3>
-        <p>你走一步，对手会怎么回？本页的 AI 只做这件朴素的事：给自己几个候选，再替对手选一个最佳回应。</p>
-        <p><b>所以：</b>棋盘越大，越只看棋子附近的两步。</p>
+        <h3><span class="tag">深度</span>只看两步，也能落子</h3>
+        <p>先评估自己这一手，再推演对手最可能的回应。两步之后重新判断，不追求把整盘棋算完。</p>
       </div>
       <div class="info-box">
-        <h3><span class="tag">三人组</span>棋手、教练和参谋</h3>
-        <p><b>策略网络</b>像棋手的直觉，指出几个值得看的方向；<b>价值网络</b>像教练，远远看一眼就知道形势好坏；<b>MCTS</b> 像参谋，把几个方案各推演很多遍。</p>
-        <p><b>所以：</b>AlphaGo 不是算完整盘，而是把计算花在刀刃上。</p>
+        <h3><span class="tag">评估</span>估值负责判断好坏</h3>
+        <p>光会搜还不够，还要知道局面谁占优。估值函数给每个局面打分，搜索才知道该往哪个方向多花时间。</p>
       </div>
     </div>
   </section>
@@ -421,7 +418,7 @@
   <section class="doc" id="kejie">
     <span class="kicker">02 · 经典对局</span>
     <h2>柯洁 vs AlphaGo：它为什么能赢</h2>
-    <p class="doc-lead">2017 年 5 月 25 日，乌镇。AlphaGo 执黑，柯洁执白。DeepMind 把这一局称为「一件艺术品」：前 100 手是当时人类对 Master 版 AlphaGo 的最高水平之一。最终柯洁在第 155 手认负。</p>
+    <p class="doc-lead">2017 年 5 月 25 日，乌镇。AlphaGo 执黑，柯洁执白。DeepMind 评价这一局双方下出了极高水准：前 100 手是当时人类对 Master 版 AlphaGo 的最好表现之一。最终柯洁在第 155 手认负。</p>
     <div class="case-card">
       <div class="case-grid">
         <div class="case-facts">
@@ -431,15 +428,15 @@
         </div>
         <div class="case-actions">
           <button class="btn" id="alphaGoBtn" type="button">▶ 模拟这盘棋</button>
-          <p>用真实棋谱逐手复盘，并看看 AlphaGo 的「直觉 + 判断 + 推演」。</p>
+          <p>用真实棋谱逐手复盘，并看看 AlphaGo 怎样找候选、估形势、做推演。</p>
         </div>
       </div>
       <div class="case-explain">
-        <div><b>01 · 直觉</b><span>策略网络从 361 个点里挑出少数候选，像棋手的第一感，先把不可能的方向排除。</span></div>
-        <div><b>02 · 判断</b><span>价值网络不看具体变化，先估计当前局面的胜率，像教练远远看一眼就知道谁占优。</span></div>
-        <div><b>03 · 推演</b><span>MCTS 把模拟集中到有希望的分支，按「整盘胜率」而不是「局部吃子」做决定。</span></div>
+        <div><b>01 · 找候选</b><span>策略网络根据当前局面，给每个落点一个概率，先把范围缩小到少数几个点。</span></div>
+        <div><b>02 · 估形势</b><span>价值网络直接估计当前局面的胜率，不必把变化算到终局。</span></div>
+        <div><b>03 · 做推演</b><span>MCTS 在少数候选上反复模拟，把计算集中到更有希望的分支。</span></div>
       </div>
-      <p class="note" style="margin-top:.9rem">这盘棋里，AlphaGo 并不追求每一处都赢；它愿意在局部退让，换取全局主动。柯洁前 100 手被 AlphaGo 评估为势均力敌，但中后盘复杂战斗里，机器更稳定的计算把优势兑现成了胜势。这些直觉和判断不是人教的，而是它和自己下了上百万盘后练出来的。</p>
+      <p class="note" style="margin-top:.9rem">这盘棋里，AlphaGo 并不追求每一处都赢；它会主动放弃局部，换取全局主动。柯洁前 100 手被 AlphaGo 评估为势均力敌，但中后盘复杂战斗里，AlphaGo 更稳定的计算把优势兑现成了胜势。这些判断来自自我对弈，而不是人类棋谱标注。</p>
     </div>
   </section>
 
@@ -681,10 +678,10 @@
         <div class="ag-progress"><i id="agProgressBar"></i></div>
         <p class="ag-comment" id="agComment">点击「播放棋谱」，逐手看这盘棋，也看看 AlphaGo 怎样把局部得失换成全局胜率。</p>
         <div class="ag-steps">
-          <div><b>00 经验</b><span>先和自己下上百万盘，从胜负里练出直觉和判断；这是三件套背后的训练。</span></div>
-          <div><b>01 直觉</b><span>策略网络把 361 个点缩小成几个候选，像棋手的第一感。</span></div>
-          <div><b>02 判断</b><span>价值网络估计局面胜率，不必先把整盘棋算到终局。</span></div>
-          <div><b>03 推演</b><span>MCTS 把模拟集中到有希望的分支，最后按胜率选点。</span></div>
+          <div><b>00 训练</b><span>先和自己下大量棋，用胜负结果调整策略和价值判断；不依赖人类棋谱标注。</span></div>
+          <div><b>01 找候选</b><span>策略网络缩小落点范围，避免每个点都深算。</span></div>
+          <div><b>02 估形势</b><span>价值网络估计当前局面胜率，不必算到终局。</span></div>
+          <div><b>03 做推演</b><span>MCTS 把模拟集中到有希望的分支，最后按胜率选点。</span></div>
         </div>
         <p class="ag-source">棋谱来源：<a href="https://homepages.cwi.nl/~aeb/go/games/games/AlphaGo/May2017/2.sgf" target="_blank" rel="noopener">CWI AlphaGo archive</a> · 背景：<a href="https://www.deepmind.com/research/highlighted-research/alphago/the-future-of-go-summit" target="_blank" rel="noopener">DeepMind Future of Go Summit</a></p>
       </div>
@@ -1987,7 +1984,7 @@ ce dc cf dg be
 
   function agCommentFor(i) {
     if (i === 0) return '2017 年 5 月 25 日，乌镇。AlphaGo 执黑，柯洁执白。点击「播放棋谱」开始复盘。';
-    if (i <= 10) return '双方以三·三开局。AlphaGo 用柯洁在第一局的下法回应，开局就带着「以其人之道」的意味。';
+    if (i <= 10) return '双方以三·三开局，AlphaGo 也用三·三回应，开局形成对称。';
     if (i === 37) return '第 37 手，黑棋 E12。DeepMind 赛后评估：前 50 手双方下得近乎完美。';
     if (i < 50) return 'DeepMind 评估：前 50 手双方近乎完美，柯洁没有被拉开差距。';
     if (i < 100) return '前 100 手是当时人类对 Master 版 AlphaGo 的最高水平之一，柯洁一度势均力敌。';
