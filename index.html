@@ -3,412 +3,620 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="个人学习成果档案：AI 自动化实践、MLP 学习参数可视化与围棋 AI 搜索实验。">
-  <title>学习成果档案 · agent.workbench</title>
+  <meta name="description" content="个人唱片档案：把课程实验做成一张自制唱片，A 面是围棋、国际象棋与神经网络三个实验室，B 面是常听的五张碟。">
+  <title>我的唱片档案 · SIDE A — ALLEN MAO</title>
 
   <style>
-    /* === Font faces === */
-    @font-face {
-      font-family: 'Outfit';
-      src: url('./_shared/fonts/Outfit-Regular.ttf') format('truetype');
-      font-weight: 400;
-    }
-    @font-face {
-      font-family: 'Outfit';
-      src: url('./_shared/fonts/Outfit-Bold.ttf') format('truetype');
-      font-weight: 700;
-    }
-    @font-face {
-      font-family: 'JetBrainsMono';
-      src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype');
-      font-weight: 400;
-    }
-    @font-face {
-      font-family: 'JetBrainsMono';
-      src: url('./_shared/fonts/JetBrainsMono-Bold.ttf') format('truetype');
-      font-weight: 700;
-    }
+    @font-face { font-family: 'Outfit'; src: url('./_shared/fonts/Outfit-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Outfit'; src: url('./_shared/fonts/Outfit-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('./_shared/fonts/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
   </style>
 
   <style>
     :root {
-      --bg: #f6f7fd;
-      --bg2: #ffffff;
-      --ink: #171d33;
-      --muted: #5c6379;
-      --rule: #e4e7f2;
-      --accent: #4f46e5;
-      --accent2: #0891b2;
-      --accent-soft: rgba(79, 70, 229, 0.08);
-      --accent2-soft: rgba(8, 145, 178, 0.10);
-      --accent-line: rgba(79, 70, 229, 0.16);
-      --shadow: rgba(23, 29, 51, 0.07);
-      --font: 'Outfit', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
-      --font-mono: 'JetBrainsMono', Consolas, 'Courier New', monospace;
-      --max: 1080px;
+      --aw-background: #f2ece0;
+      --aw-foreground: #1c1a17;
+      --aw-card: #f8f4ea;
+      --aw-primary: #b23a1f;
+      --aw-primary-foreground: #fdf7ec;
+      --aw-muted: #e6ddc9;
+      --aw-border: #d8cdb6;
+      --aw-ring: #b23a1f;
+      --aw-paper: #f2ece0;
+      --aw-paper-2: #e9e0cd;
+      --aw-paper-3: #dfd4be;
+      --aw-ink: #1c1a17;
+      --aw-ink-2: #6a6152;
+      --aw-ink-3: #9a917f;
+      --aw-brand-soft: #f4e2d9;
+      --aw-brand-line: #d9a894;
+      --aw-night: #16130f;
+      --aw-night-2: #1f1a15;
+      --aw-night-3: #282019;
+      --aw-night-ink: #f1e9da;
+      --aw-night-ink-2: #a99d87;
+      --aw-night-line: #372d23;
+      --aw-night-brand: #e0704f;
+      --aw-radius-sm: 2px;
+      --aw-radius-md: 4px;
+      --aw-radius-lg: 10px;
+      --aw-font-sans: 'Outfit', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --aw-font-serif: 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', 'Noto Serif SC', Georgia, serif;
+      --aw-font-mono: 'JetBrainsMono', 'Cascadia Code', Consolas, monospace;
     }
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { font-size: 16px; scroll-behavior: smooth; }
-    body {
-      font-family: var(--font);
-      color: var(--ink);
-      background: var(--bg);
-      line-height: 1.75;
-      -webkit-font-smoothing: antialiased;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
     img { max-width: 100%; height: auto; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: var(--font-mono); }
-    mark.key { background: none; color: var(--accent); font-weight: 600; }
-    .container { max-width: var(--max); margin: 0 auto; padding: 0 1.5rem; }
 
-    /* === Hero === */
-    .hero {
-      position: relative; overflow: hidden;
+    .aw-page {
+      background: var(--aw-background);
+      color: var(--aw-foreground);
+      font-family: var(--aw-font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .aw-wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+    .aw-strip { border-bottom: 1px solid var(--aw-border); background: var(--aw-paper-2); }
+    .aw-strip__inner {
+      display: flex; justify-content: space-between; gap: 16px; padding: 8px 32px;
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--aw-ink-2);
+    }
+    .aw-nav {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--aw-background); border-bottom: 1px solid var(--aw-border);
+    }
+    .aw-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 72px; }
+    .aw-brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--aw-ink); }
+    .aw-brand__name { font-family: var(--aw-font-serif); font-size: 21px; letter-spacing: 0.06em; }
+    .aw-brand__sub {
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.16em;
+      color: var(--aw-ink-3); text-transform: uppercase;
+    }
+    .aw-nav__right { display: flex; align-items: center; gap: 26px; }
+    .aw-nav__links { display: flex; gap: 24px; }
+    .aw-nav__link {
+      font-size: 14px; color: var(--aw-ink-2); text-decoration: none;
+      padding-bottom: 3px; border-bottom: 1px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .aw-nav__link:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+    .aw-play {
+      display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 12px;
+      border: 1px solid var(--aw-ink); border-radius: 999px; background: transparent;
+      color: var(--aw-ink); font-family: var(--aw-font-sans); font-size: 13px; cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .aw-play:hover { background: var(--aw-ink); color: var(--aw-primary-foreground); }
+    .aw-ico { width: 13px; height: 13px; flex: none; }
+    .aw-ico--pause { display: none; }
+    .aw-play__eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+    .aw-play__eq i { display: block; width: 2px; height: 4px; background: currentColor; }
+    .aw-page.is-playing .aw-play__eq i { animation: aw-eq 0.9s ease-in-out infinite alternate; }
+    .aw-page.is-playing .aw-play__eq i:nth-child(2) { animation-delay: 0.18s; }
+    .aw-page.is-playing .aw-play__eq i:nth-child(3) { animation-delay: 0.36s; }
+    .aw-page.is-playing .aw-ico--play { display: none; }
+    .aw-page.is-playing .aw-ico--pause { display: block; }
+    @keyframes aw-eq { from { height: 3px; } to { height: 11px; } }
+
+    .aw-hero { padding: 64px 0 56px; border-bottom: 1px solid var(--aw-border); }
+    .aw-hero__grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 56px; align-items: center; }
+    .aw-hero h1 {
+      font-family: var(--aw-font-serif); font-size: clamp(40px, 5.2vw, 66px);
+      line-height: 1.06; letter-spacing: -0.01em; font-weight: 600; margin: 0;
+    }
+    .aw-lead { margin: 22px 0 0; max-width: 44ch; font-size: 17px; line-height: 1.85; color: var(--aw-ink-2); }
+    .aw-hero__meta { margin: 16px 0 0; font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--aw-ink-3); }
+    .aw-metrics { display: flex; gap: 34px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--aw-border); }
+    .aw-metric b { display: block; font-family: var(--aw-font-serif); font-size: 26px; font-weight: 600; line-height: 1.1; }
+    .aw-metric span { font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--aw-ink-2); }
+    .aw-actions { display: flex; align-items: center; gap: 20px; margin-top: 32px; flex-wrap: wrap; }
+    .aw-btn {
+      border: 1px solid var(--aw-primary); background: var(--aw-primary); color: var(--aw-primary-foreground);
+      font-size: 14px; font-family: var(--aw-font-sans); padding: 13px 24px;
+      border-radius: var(--aw-radius-md); cursor: pointer; transition: opacity 0.18s ease;
+    }
+    .aw-btn:hover { opacity: 0.88; }
+    .aw-jump { font-size: 13px; color: var(--aw-ink-2); text-decoration: none; border-bottom: 1px solid var(--aw-brand-line); padding-bottom: 2px; }
+    .aw-jump:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+
+    .aw-cover { width: 100%; max-width: 430px; margin-left: auto; }
+    .aw-cover__stack { position: relative; aspect-ratio: 1 / 1; width: 100%; }
+    .aw-disc {
+      position: absolute; top: 13%; right: -19%; width: 74%; height: 74%; border-radius: 50%;
       background:
-        radial-gradient(60% 90% at 85% 10%, var(--accent2-soft), transparent 60%),
-        radial-gradient(50% 80% at 8% 90%, var(--accent-soft), transparent 60%),
-        var(--bg);
-      border-bottom: 1px solid var(--rule);
+        radial-gradient(circle at 50% 50%, rgba(241, 233, 218, 0.12) 0 18%, rgba(241, 233, 218, 0) 46%),
+        repeating-radial-gradient(circle at 50% 50%, var(--aw-night-3) 0 1px, var(--aw-night-2) 1px 4px);
+      border: 1px solid var(--aw-night-line);
     }
-    nav.top { display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 0; }
-    nav.top .brand {
-      font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;
-      color: var(--ink); letter-spacing: 0.02em;
+    .aw-disc__label { position: absolute; inset: 34%; border-radius: 50%; background: var(--aw-primary); }
+    .aw-disc__label::after { content: ""; position: absolute; inset: 44%; border-radius: 50%; background: var(--aw-night); }
+    .aw-page.is-playing .aw-disc { animation: aw-spin 5.5s linear infinite; }
+    @keyframes aw-spin { to { transform: rotate(360deg); } }
+    .aw-sleeve {
+      position: relative; z-index: 2; display: flex; width: 86%; height: 100%;
+      background:
+        repeating-linear-gradient(135deg, rgba(28, 26, 23, 0.035) 0 1px, rgba(28, 26, 23, 0) 1px 4px),
+        var(--aw-paper-2);
+      border: 1px solid var(--aw-ink); border-radius: var(--aw-radius-sm); overflow: hidden;
     }
-    nav.top .brand em { font-style: normal; color: var(--accent); }
-    nav.top .links { display: flex; gap: 1.6rem; }
-    nav.top .links a { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
-    nav.top .links a:hover { color: var(--accent); text-decoration: none; }
-
-    .hero-inner {
-      display: grid; grid-template-columns: 1.05fr 0.95fr;
-      gap: 2rem; align-items: center; padding: 2.5rem 0 3rem;
+    .aw-obi {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      display: flex; align-items: center; justify-content: center;
+      width: 30px; padding: 14px 0; background: var(--aw-primary); color: var(--aw-primary-foreground);
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.28em;
     }
-    .hero-badge {
-      display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-      letter-spacing: 0.14em; color: var(--accent);
-      background: var(--accent-soft); border: 1px solid var(--accent-line);
-      border-radius: 999px; padding: 0.35rem 0.9rem; margin-bottom: 1.2rem;
+    .aw-sleeve__body { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 22px; min-width: 0; }
+    .aw-sleeve__top { display: flex; justify-content: space-between; font-family: var(--aw-font-mono); font-size: 9px; letter-spacing: 0.14em; color: var(--aw-ink-2); }
+    .aw-sleeve__big {
+      margin: 0; font-family: var(--aw-font-serif); font-size: clamp(72px, 9vw, 112px);
+      line-height: 0.9; font-weight: 600; color: var(--aw-ink); text-align: center;
     }
-    .hero h1 { font-size: 2.6rem; line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; }
-    .hero h1 em {
-      font-style: normal;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .hero .lead { font-size: 1.08rem; color: var(--muted); max-width: 34em; margin-top: 0.9rem; }
-    .hero-visual img {
-      border-radius: 20px; display: block; box-shadow: 0 20px 50px var(--shadow);
+    .aw-sleeve__artist { margin: 0; font-family: var(--aw-font-serif); font-size: 20px; letter-spacing: 0.1em; }
+    .aw-sleeve__note { margin: 6px 0 0; font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--aw-ink-2); }
+    .aw-cover__credits {
+      margin: 20px 0 0; font-family: var(--aw-font-mono); font-size: 10px; line-height: 1.9;
+      letter-spacing: 0.08em; color: var(--aw-ink-3); text-align: right;
     }
 
-    .stats {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 1rem; padding: 0 0 2.8rem;
+    .aw-marquee { overflow: hidden; border-bottom: 1px solid var(--aw-border); background: var(--aw-brand-soft); padding: 10px 0; }
+    .aw-marquee__track {
+      display: flex; gap: 22px; width: max-content;
+      font-family: var(--aw-font-serif); font-size: 15px; letter-spacing: 0.12em; color: var(--aw-primary);
+      animation: aw-marquee 34s linear infinite; animation-play-state: paused;
     }
-    .stat {
-      background: var(--bg2); border: 1px solid var(--rule); border-radius: 14px;
-      padding: 1.1rem 1.2rem; box-shadow: 0 10px 30px var(--shadow);
-    }
-    .stat .num {
-      font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700;
-      line-height: 1.2; color: var(--accent);
-    }
-    .stat .num small { font-size: 0.95rem; color: var(--muted); font-weight: 400; }
-    .stat .label { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+    .aw-page.is-playing .aw-marquee__track { animation-play-state: running; }
+    @keyframes aw-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
-    /* === Sections === */
-    section { padding: 3.4rem 0 0.5rem; }
-    .kicker {
-      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
-      letter-spacing: 0.16em; color: var(--accent2); display: block; margin-bottom: 0.5rem;
+    .aw-room { background: var(--aw-night); color: var(--aw-night-ink); padding: 68px 0 60px; }
+    .aw-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+    .aw-sec-head h2 { margin: 0; font-family: var(--aw-font-serif); font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; letter-spacing: 0.01em; }
+    .aw-sec-head__meta { font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--aw-night-ink-2); }
+    .aw-tracks { border-top: 1px solid var(--aw-night-line); }
+    .aw-track {
+      display: grid; grid-template-columns: 54px minmax(0, 1fr) minmax(0, 0.85fr) 48px 18px;
+      align-items: center; gap: 20px; padding: 22px 6px; border-bottom: 1px solid var(--aw-night-line);
+      text-decoration: none; color: inherit; transition: background 0.18s ease, padding-left 0.18s ease;
     }
-    h2 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.6rem; }
-    .section-lead { color: var(--muted); max-width: 46em; margin-bottom: 1.8rem; }
+    .aw-track:hover { background: var(--aw-night-2); padding-left: 14px; }
+    .aw-track__no { font-family: var(--aw-font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--aw-night-ink-2); }
+    .aw-track:hover .aw-track__no { color: var(--aw-night-brand); }
+    .aw-track__title { font-family: var(--aw-font-serif); font-size: 21px; letter-spacing: 0.01em; }
+    .aw-track__meta { font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--aw-night-ink-2); }
+    .aw-track__len { font-family: var(--aw-font-mono); font-size: 11px; color: var(--aw-night-ink-2); text-align: right; }
+    .aw-track__arrow { width: 15px; height: 15px; color: var(--aw-night-ink-2); transition: transform 0.18s ease, color 0.18s ease; }
+    .aw-track:hover .aw-track__arrow { transform: translateX(3px); color: var(--aw-night-brand); }
+    .aw-room__note { margin: 24px 0 0; font-size: 13px; color: var(--aw-night-ink-2); }
 
-    /* === Item grid === */
-    .item-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
-    .item {
-      background: var(--bg2); border: 1px solid var(--rule); border-radius: 16px;
-      padding: 1.4rem 1.5rem; box-shadow: 0 10px 30px var(--shadow);
-      display: flex; flex-direction: column; gap: 0.6rem;
+    .aw-crate-band { background: var(--aw-paper-2); padding: 64px 0 56px; border-bottom: 1px solid var(--aw-border); }
+    .aw-crate-band .aw-sec-head__meta { color: var(--aw-ink-3); }
+    .aw-now {
+      margin: 0 0 22px; padding: 9px 14px; border: 1px solid var(--aw-border);
+      border-left: 3px solid var(--aw-primary); background: var(--aw-card);
+      font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--aw-ink-2);
     }
-    .item-top { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
-    .item-no {
-      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
-      color: var(--accent2); background: var(--accent2-soft);
-      border-radius: 6px; padding: 0.12rem 0.45rem; flex: none;
+    .aw-crate { display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 20px; scroll-snap-type: x proximity; }
+    .aw-rec {
+      flex: 0 0 160px; display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0;
+      background: transparent; text-align: left; cursor: pointer;
+      transform: rotate(var(--rot, 0deg)); transition: transform 0.22s ease;
+      scroll-snap-align: start; font-family: inherit; color: inherit;
     }
-    .item h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.4; }
-    .item p { font-size: 0.9rem; color: var(--muted); }
-    .item .outcome {
-      font-size: 0.84rem; color: var(--ink);
-      background: var(--accent-soft); border-left: 3px solid var(--accent);
-      border-radius: 0 8px 8px 0; padding: 0.45rem 0.75rem; margin-top: auto;
+    .aw-rec:hover { transform: rotate(0deg) translateY(-6px); }
+    .aw-rec__cover {
+      position: relative; aspect-ratio: 1 / 1; display: flex; align-items: flex-end; padding: 12px;
+      background: var(--aw-card); border: 1px solid var(--aw-ink);
+      border-radius: var(--aw-radius-sm); overflow: hidden;
     }
-    .item .outcome b { color: var(--accent); }
+    .aw-art { position: absolute; inset: 0; }
+    .aw-rec__album { position: relative; font-family: var(--aw-font-serif); font-size: 13px; letter-spacing: 0.06em; color: var(--aw-ink); }
+    .aw-rec__name { font-size: 14px; letter-spacing: 0.04em; }
+    .aw-rec__meta { font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--aw-ink-3); }
+    .aw-rec.is-active .aw-rec__meta { color: var(--aw-primary); }
+    .aw-rec.is-active .aw-rec__cover { border-color: var(--aw-primary); outline: 2px solid var(--aw-primary); outline-offset: -3px; }
 
-    /* === Feature block === */
-    .feature {
-      background: var(--bg2); border: 1px solid var(--rule); border-radius: 20px;
-      padding: 2rem 2.2rem; box-shadow: 0 14px 40px var(--shadow);
-      position: relative; overflow: hidden;
+    /* 方大同《回到未来》：白底 + 三分网格 + 一副圆框眼镜 */
+    .aw-rec--khalil .aw-art {
+      background-color: var(--aw-card);
+      background-image:
+        repeating-linear-gradient(0deg, var(--aw-border) 0 1px, transparent 1px 33.333%),
+        repeating-linear-gradient(90deg, var(--aw-border) 0 1px, transparent 1px 33.333%);
     }
-    .feature::before {
-      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    .aw-rec--khalil .aw-art::before,
+    .aw-rec--khalil .aw-art::after {
+      content: ""; position: absolute; top: 20%; width: 33%; aspect-ratio: 1 / 1;
+      border: 1px solid var(--aw-ink); border-radius: 50%; background: var(--aw-paper);
     }
-    .feature-head { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
-    .feature-head h3 { font-size: 1.3rem; font-weight: 700; }
-    .feature-sub {
-      font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 1rem;
-    }
-    .feature p { color: var(--muted); max-width: 52em; }
-    .feature-cols { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.6rem; margin-top: 1.3rem; }
-    .feature-cols h4 {
-      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
-      margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.5rem;
-    }
-    .feature-cols h4::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
-    .feature-cols ul { list-style: none; }
-    .feature-cols li {
-      font-size: 0.9rem; padding: 0.34rem 0 0.34rem 1.1rem; position: relative; color: var(--muted);
-    }
-    .feature-cols li::before {
-      content: ''; position: absolute; left: 0; top: 0.85em;
-      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-    }
-    .feature-cols li b { color: var(--ink); font-weight: 700; }
-    .cta {
-      display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.4rem;
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #ffffff; font-weight: 700; font-size: 0.95rem;
-      padding: 0.7rem 1.5rem; border-radius: 999px;
-      box-shadow: 0 8px 24px var(--accent-line);
-      transition: transform 0.15s ease;
-    }
-    .cta:hover { text-decoration: none; transform: translateY(-2px); }
+    .aw-rec--khalil .aw-art::before { left: 15%; }
+    .aw-rec--khalil .aw-art::after { right: 15%; }
 
-    footer {
-      margin-top: 3.5rem; border-top: 1px solid var(--rule);
-      padding: 1.6rem 0 2rem; text-align: center; color: var(--muted); font-size: 0.84rem;
+    /* 陈奕迅《U87》：纸色分场 + 电平表 + 旋钮 + 描边大字 */
+    .aw-rec--eason .aw-art { background: linear-gradient(180deg, var(--aw-paper-2) 0 58%, var(--aw-paper-3) 58% 100%); }
+    .aw-rec--eason .aw-art::before {
+      content: ""; position: absolute; left: 12px; top: 14px; width: 46%; height: 52%;
+      border-left: 1px solid var(--aw-ink); border-bottom: 1px solid var(--aw-ink);
+      background: repeating-linear-gradient(0deg, var(--aw-ink) 0 2px, transparent 2px 7px); opacity: 0.5;
     }
-    footer .foot-brand { font-family: var(--font-mono); font-weight: 700; color: var(--ink); }
-    footer .foot-brand em { font-style: normal; color: var(--accent); }
-    footer p + p { margin-top: 0.3rem; }
+    .aw-rec--eason .aw-art::after {
+      content: ""; position: absolute; left: 14px; bottom: 36px; width: 26px; height: 26px;
+      border: 1px solid var(--aw-ink); border-radius: 50%;
+      background: radial-gradient(circle, var(--aw-ink) 0 12%, transparent 13%);
+    }
+    .aw-rec--eason .aw-rec__cover::before {
+      content: "U87"; position: absolute; right: 6px; top: 0; z-index: 2;
+      font-family: var(--aw-font-mono); font-size: 30px; line-height: 1.2; letter-spacing: -0.04em;
+      color: transparent; -webkit-text-stroke: 1px var(--aw-ink-3);
+    }
 
-    @media (max-width: 860px) {
-      .hero-inner { grid-template-columns: 1fr; }
-      .hero-visual { order: -1; }
-      .item-grid { grid-template-columns: 1fr; }
-      .feature-cols { grid-template-columns: 1fr; }
-      nav.top .links { display: none; }
+    /* 周杰伦《八度空间》：半张 X 光脸 + 测量轴 + 虚拟坐标标注（内嵌 SVG） */
+    .aw-rec--jay .aw-rec__cover { background: var(--aw-night); }
+    .aw-jay { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .aw-rec--jay .aw-rec__album { color: var(--aw-night-ink); }
+
+    /* 陶喆《黑色柳丁》：黑白眼部特写里的一颗柳丁 */
+    .aw-rec--david .aw-art { background: var(--aw-night); }
+    .aw-rec--david .aw-art::before {
+      content: ""; position: absolute; left: 11%; right: 11%; top: 26%; height: 32%;
+      border: 1px solid rgba(241, 233, 218, 0.68);
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; transform: rotate(-6deg);
     }
-    @media (max-width: 600px) {
-      .hero h1 { font-size: 2rem; }
-      .stats { grid-template-columns: 1fr; }
-      .feature { padding: 1.5rem 1.3rem; }
+    .aw-rec--david .aw-art::after {
+      content: ""; position: absolute; left: 50%; top: 41%; width: 34%; aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle at 62% 34%, var(--aw-night-brand) 0 20%, var(--aw-primary) 62%);
+    }
+    .aw-rec--david .aw-rec__album { color: var(--aw-night-ink); }
+
+    /* 孙燕姿《我要的幸福》：虚焦草地的柔光 + 一枚小圆章 */
+    .aw-rec--stef .aw-art { background: linear-gradient(180deg, var(--aw-card) 0 34%, var(--aw-paper-3) 34% 62%, var(--aw-paper-2) 62% 100%); }
+    .aw-rec--stef .aw-art::before {
+      content: ""; position: absolute; left: 50%; top: 58%; width: 24%; aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%); border-radius: 50%;
+      background: radial-gradient(circle, var(--aw-primary) 0 18%, var(--aw-card) 18% 34%, var(--aw-primary) 34% 50%, var(--aw-card) 50% 66%, transparent 66%);
+    }
+    .aw-rec--stef .aw-art::after {
+      content: "my desired happiness"; position: absolute; left: 12px; top: 10px;
+      font-family: var(--aw-font-serif); font-size: 8px; letter-spacing: 0.02em; color: var(--aw-ink-2);
+    }
+    .aw-crate__note { margin: 18px 0 0; font-size: 13px; color: var(--aw-ink-2); max-width: 62ch; }
+
+    .aw-liner { padding: 68px 0 64px; }
+    .aw-liner__grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; }
+    .aw-liner h2 { margin: 0 0 20px; font-family: var(--aw-font-serif); font-size: clamp(24px, 2.6vw, 32px); font-weight: 600; }
+    .aw-liner__lead { margin: 0 0 14px; font-size: 15px; line-height: 1.9; color: var(--aw-ink-2); max-width: 46ch; }
+    .aw-credits { margin: 0; }
+    .aw-credit { display: flex; justify-content: space-between; gap: 24px; padding: 12px 0; border-bottom: 1px dashed var(--aw-border); }
+    .aw-credit dt { font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--aw-ink-3); flex: none; padding-top: 2px; }
+    .aw-credit dd { margin: 0; font-size: 14px; text-align: right; color: var(--aw-ink); }
+
+    .aw-foot { border-top: 1px solid var(--aw-border); background: var(--aw-paper-2); }
+    .aw-foot__inner {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 32px;
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--aw-ink-2);
+    }
+
+    .aw-btn:focus-visible, .aw-play:focus-visible, .aw-rec:focus-visible,
+    .aw-jump:focus-visible, .aw-nav__link:focus-visible, .aw-track:focus-visible {
+      outline: 2px solid var(--aw-ring); outline-offset: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .aw-hero__grid { grid-template-columns: 1fr; gap: 40px; }
+      .aw-cover { margin: 0 auto; max-width: 380px; }
+      .aw-cover__credits { text-align: left; }
+      .aw-liner__grid { grid-template-columns: 1fr; gap: 36px; }
+    }
+    @media (max-width: 760px) {
+      .aw-wrap { padding: 0 20px; }
+      .aw-strip__inner { padding: 8px 20px; font-size: 9px; }
+      .aw-strip__inner span:nth-child(2) { display: none; }
+      .aw-nav__inner { height: 64px; }
+      .aw-brand__sub { display: none; }
+      .aw-nav__links { gap: 16px; }
+      .aw-nav__link { font-size: 13px; }
+      .aw-play__label { display: none; }
+      .aw-play { padding: 0 12px; }
+      .aw-hero { padding: 44px 0 40px; }
+      .aw-metrics { gap: 22px; }
+      .aw-disc { right: -7%; top: 18%; width: 64%; height: 64%; }
+      .aw-sec-head { gap: 10px; }
+      .aw-sleeve__body { padding: 16px; }
+      .aw-sleeve__big { font-size: 76px; }
+      .aw-track {
+        grid-template-columns: 34px minmax(0, 1fr) 16px;
+        grid-template-areas: "no title arrow" "no meta meta";
+        row-gap: 6px; gap: 8px 12px; padding: 18px 2px;
+      }
+      .aw-track__no { grid-area: no; }
+      .aw-track__title { grid-area: title; font-size: 18px; }
+      .aw-track__meta { grid-area: meta; }
+      .aw-track__len { display: none; }
+      .aw-track__arrow { grid-area: arrow; }
+      .aw-room, .aw-crate-band, .aw-liner { padding: 48px 0 42px; }
+      .aw-rec { flex: 0 0 148px; }
+      .aw-foot__inner { justify-content: flex-start; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aw-page.is-playing .aw-disc,
+      .aw-page.is-playing .aw-marquee__track,
+      .aw-page.is-playing .aw-play__eq i { animation: none; }
+      .aw-rec, .aw-track, .aw-play, .aw-btn { transition: none; }
     }
   </style>
 </head>
 <body>
+  <main class="aw-page">
+    <div class="aw-strip">
+      <div class="aw-wrap aw-strip__inner">
+        <span>AW-2026 · SIDE A</span>
+        <span>33⅓ RPM · STEREO</span>
+        <span>HTML / CSS 手工压制</span>
+      </div>
+    </div>
 
-  <header class="hero">
-    <div class="container">
-      <nav class="top">
-        <span class="brand">agent<em>.workbench</em></span>
-        <div class="links">
-          <a href="#ai">AI 使用成果</a>
-          <a href="#mlp">MLP 学习成果</a>
-          <a href="#go">搜索与评估成果</a>
+    <nav class="aw-nav" aria-label="主导航">
+      <div class="aw-wrap aw-nav__inner">
+        <a class="aw-brand" href="index.html">
+          <span class="aw-brand__name">ALLEN MAO</span>
+          <span class="aw-brand__sub">agent.workbench</span>
+        </a>
+        <div class="aw-nav__right">
+          <div class="aw-nav__links">
+            <a class="aw-nav__link" href="#tracks">曲目</a>
+            <a class="aw-nav__link" href="#crate">常听</a>
+            <a class="aw-nav__link" href="#credits">关于</a>
+          </div>
+          <button class="aw-play" id="play-toggle" type="button" aria-pressed="false" aria-label="播放或暂停这张唱片">
+            <svg class="aw-ico aw-ico--play" id="ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.4 8 5 3.2z" fill="currentColor"/></svg>
+            <svg class="aw-ico aw-ico--pause" id="ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h2v10H5zM9 3h2v10H9z" fill="currentColor"/></svg>
+            <span class="aw-play__eq" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="aw-play__label" id="play-label">播放</span>
+          </button>
         </div>
-      </nav>
+      </div>
+    </nav>
 
-      <div class="hero-inner">
+    <header class="aw-hero">
+      <div class="aw-wrap aw-hero__grid">
+        <div class="aw-hero__text">
+          <h1>我的唱片档案</h1>
+          <p class="aw-lead">把课程与实验做成一张自制唱片：A 面是三个可以上手玩的实验室，B 面是一直在听的五张碟。</p>
+          <p class="aw-hero__meta">AW-2026 · 压制于 2026.12 · 你手上的是浅色内页版</p>
+
+          <div class="aw-metrics">
+            <div class="aw-metric"><b>3</b><span>首曲目</span></div>
+            <div class="aw-metric"><b>4</b><span>项自动化</span></div>
+            <div class="aw-metric"><b>5</b><span>张常听</span></div>
+          </div>
+
+          <div class="aw-actions">
+            <button class="aw-btn" id="hero-play" type="button">播放 A 面</button>
+            <a class="aw-jump" href="#crate">先翻翻唱片架</a>
+          </div>
+        </div>
+
+        <div class="aw-cover">
+          <div class="aw-cover__stack">
+            <div class="aw-disc" aria-hidden="true">
+              <span class="aw-disc__label"></span>
+            </div>
+            <div class="aw-sleeve">
+              <span class="aw-obi" aria-hidden="true">个人作品集 · 2026</span>
+              <div class="aw-sleeve__body">
+                <div class="aw-sleeve__top">
+                  <span>AW-2026-LP</span>
+                  <span>A / B</span>
+                </div>
+                <p class="aw-sleeve__big" aria-hidden="true">A</p>
+                <div class="aw-sleeve__bottom">
+                  <p class="aw-sleeve__artist">ALLEN MAO</p>
+                  <p class="aw-sleeve__note">三首曲目 · 五张常听</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="aw-cover__credits">影响清单：方大同 / 陈奕迅 / 周杰伦 / 陶喆 / 孙燕姿</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="aw-marquee" aria-hidden="true">
+      <div class="aw-marquee__track">
+        <span>方大同</span><span>·</span><span>陈奕迅</span><span>·</span><span>周杰伦</span><span>·</span><span>陶喆</span><span>·</span><span>孙燕姿</span><span>·</span>
+        <span>方大同</span><span>·</span><span>陈奕迅</span><span>·</span><span>周杰伦</span><span>·</span><span>陶喆</span><span>·</span><span>孙燕姿</span><span>·</span>
+      </div>
+    </div>
+
+    <section class="aw-room" id="tracks">
+      <div class="aw-wrap">
+        <div class="aw-sec-head">
+          <h2>A 面曲目</h2>
+          <span class="aw-sec-head__meta">3 TRACKS · 全部可玩</span>
+        </div>
+
+        <div class="aw-tracks">
+          <a class="aw-track" href="go-master.html">
+            <span class="aw-track__no">01</span>
+            <span class="aw-track__title">围棋实验室 · 十九路</span>
+            <span class="aw-track__meta">极大极小 + αβ + MCTS</span>
+            <span class="aw-track__len">19×19</span>
+            <svg class="aw-track__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="aw-track" href="chess-master.html">
+            <span class="aw-track__no">02</span>
+            <span class="aw-track__title">国际象棋 · 完整规则</span>
+            <span class="aw-track__meta">易位 / 吃过路兵 / 升变 / 判和</span>
+            <span class="aw-track__len">8×8</span>
+            <svg class="aw-track__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="aw-track" href="mlp-boundary.html">
+            <span class="aw-track__no">03</span>
+            <span class="aw-track__title">神经网络 · 决策边界</span>
+            <span class="aw-track__meta">MLP 可视化 · 手写数据</span>
+            <span class="aw-track__len">2-D</span>
+            <svg class="aw-track__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <p class="aw-room__note">B 面不放进播放器：调参、失败、重跑这些过程只写在内页里。</p>
+      </div>
+    </section>
+
+    <section class="aw-crate-band" id="crate">
+      <div class="aw-wrap">
+        <div class="aw-sec-head">
+          <h2>常听五张</h2>
+          <span class="aw-sec-head__meta">FIVE RECORDS ON ROTATION</span>
+        </div>
+
+        <p class="aw-now" id="now-playing" aria-live="polite">NOW PLAYING · 点一张唱片，换掉这句</p>
+
+        <div class="aw-crate">
+          <button class="aw-rec aw-rec--khalil" type="button" aria-pressed="false" data-now="方大同《回到未来》· 2012" style="--rot:-3deg">
+            <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">回到未来</span></span>
+            <span class="aw-rec__name">方大同</span>
+            <span class="aw-rec__meta">Soul / 复古未来 · 2012</span>
+          </button>
+          <button class="aw-rec aw-rec--eason" type="button" aria-pressed="false" data-now="陈奕迅《U87》· 2005" style="--rot:2deg">
+            <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">U87</span></span>
+            <span class="aw-rec__name">陈奕迅</span>
+            <span class="aw-rec__meta">粤语流行 · 2005</span>
+          </button>
+          <button class="aw-rec aw-rec--jay" type="button" aria-pressed="false" data-now="周杰伦《八度空间》· 2002" style="--rot:-1.5deg">
+            <span class="aw-rec__cover">
+              <svg class="aw-jay" viewBox="0 0 160 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="awJayScan" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <rect width="6" height="1" fill="rgba(241, 233, 218, 0.22)"></rect>
+                  </pattern>
+                  <linearGradient id="awJayLight" x1="0" y1="0" x2="1" y2="0.4">
+                    <stop offset="0" stop-color="rgba(224, 112, 79, 0.06)"></stop>
+                    <stop offset="1" stop-color="rgba(224, 112, 79, 0.46)"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M24 160 C32 130 52 118 74 118 C96 118 116 130 124 160" fill="none" stroke="rgba(241, 233, 218, 0.32)"></path>
+                <path d="M74 18 A40 52 0 0 0 74 122 Z" fill="url(#awJayScan)"></path>
+                <path d="M74 18 A40 52 0 0 1 74 122 Z" fill="url(#awJayLight)"></path>
+                <ellipse cx="74" cy="70" rx="40" ry="52" fill="none" stroke="rgba(241, 233, 218, 0.6)"></ellipse>
+                <circle cx="74" cy="58" r="21" fill="none" stroke="rgba(241, 233, 218, 0.34)" stroke-dasharray="3 3"></circle>
+                <line x1="108" y1="10" x2="108" y2="150" stroke="rgba(241, 233, 218, 0.5)"></line>
+                <g stroke="rgba(241, 233, 218, 0.5)">
+                  <line x1="108" y1="22" x2="113" y2="22"></line>
+                  <line x1="108" y1="40" x2="111" y2="40"></line>
+                  <line x1="108" y1="58" x2="113" y2="58"></line>
+                  <line x1="108" y1="76" x2="111" y2="76"></line>
+                  <line x1="108" y1="94" x2="113" y2="94"></line>
+                  <line x1="108" y1="112" x2="111" y2="112"></line>
+                  <line x1="108" y1="130" x2="113" y2="130"></line>
+                </g>
+                <g font-family="JetBrainsMono, Consolas, monospace" font-size="6" fill="rgba(241, 233, 218, 0.62)">
+                  <text x="116" y="24">170</text>
+                  <text x="116" y="60">162</text>
+                  <text x="116" y="96">154</text>
+                  <text x="116" y="132">146</text>
+                </g>
+                <g font-family="JetBrainsMono, Consolas, monospace" font-size="5.5" fill="rgba(241, 233, 218, 0.6)">
+                  <text x="6" y="20">THE EIGHT DIMENSIONS</text>
+                  <text x="6" y="56">CONTROL →</text>
+                  <text x="6" y="72">VISUAL →</text>
+                  <text x="6" y="88">AURAL →</text>
+                  <text x="6" y="104">ORAL →</text>
+                </g>
+                <circle cx="108" cy="58" r="3" fill="rgba(224, 112, 79, 0.9)"></circle>
+                <text x="122" y="150" font-family="JetBrainsMono, Consolas, monospace" font-size="5" fill="rgba(241, 233, 218, 0.5)">02 X-RAY</text>
+              </svg>
+              <span class="aw-rec__album">八度空间</span>
+            </span>
+            <span class="aw-rec__name">周杰伦</span>
+            <span class="aw-rec__meta">华语流行 · 2002</span>
+          </button>
+          <button class="aw-rec aw-rec--david" type="button" aria-pressed="false" data-now="陶喆《黑色柳丁》· 2002" style="--rot:2.5deg">
+            <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">黑色柳丁</span></span>
+            <span class="aw-rec__name">陶喆</span>
+            <span class="aw-rec__meta">R&amp;B · 2002</span>
+          </button>
+          <button class="aw-rec aw-rec--stef" type="button" aria-pressed="false" data-now="孙燕姿《我要的幸福》· 2000" style="--rot:-2deg">
+            <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">我要的幸福</span></span>
+            <span class="aw-rec__name">孙燕姿</span>
+            <span class="aw-rec__meta">流行 · 2000</span>
+          </button>
+        </div>
+
+        <p class="aw-crate__note">五张封面按原版构图重绘成抽象图形，只留纸色、墨色和一点朱砂；这五张不是歌单，是我做东西时的底色。</p>
+      </div>
+    </section>
+
+    <section class="aw-liner" id="credits">
+      <div class="aw-wrap aw-liner__grid">
         <div>
-          <span class="hero-badge">LEARNING ARCHIVE</span>
-          <h1>学习成果<br><em>档案</em></h1>
-          <p class="lead">按每次学习任务分块归档。第一块：用 AI 完成的自动化实践；第二块：人工智能概论 MLP 学习参数的实现与可视化；第三块：第三篇第 32 章「围棋国手」的搜索与评估实验，并扩展到国际象棋与 Deep Blue 复盘。</p>
+          <h2>制作人员</h2>
+          <p class="aw-liner__lead">白天写代码，晚上听这些人的歌。这个站点把课程作业做成唱片的样子：曲目是项目，内页是过程，常听唱片告诉我该用什么语气说话。</p>
+          <p class="aw-liner__lead">如果你也在做类似的东西，欢迎来实验室一起翻唱。</p>
         </div>
-        <div class="hero-visual">
-          <img src="assets/hero_2560x1440.jpg" alt="学习成果档案视觉图：自动化流程与神经网络可视化">
-        </div>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><div class="num">3</div><div class="label">大成果板块</div></div>
-        <div class="stat"><div class="num">4</div><div class="label">项 AI 自动化实践</div></div>
-        <div class="stat"><div class="num">3</div><div class="label">个课程可视化成果</div></div>
-      </div>
-    </div>
-  </header>
-
-  <article class="container">
-
-    <!-- ============ 01 · AI 使用成果 ============ -->
-    <section id="ai">
-      <span class="kicker">01 · AI 使用成果</span>
-      <h2>用 AI 完成的自动化</h2>
-      <p class="section-lead">借助 TRAE 与底层大模型，把课程学习与日常事务中的重复劳动交给自动化流程。</p>
-
-      <div class="item-grid">
-        <div class="item">
-          <div class="item-top"><span class="item-no">A-01</span><h3>智慧树《古希腊文明》自动刷课</h3></div>
-          <p>机构登录后自动定位未完成小节，静音播放至进度圆环 100%，随堂练习自动作答并关闭弹窗，已完成小节绝不重复播放。</p>
-          <div class="outcome">单次会话完成 <b>5 个小节</b> · 零重复播放 · 断点续刷</div>
-        </div>
-
-        <div class="item">
-          <div class="item-top"><span class="item-no">A-02</span><h3>苏大在线课程自动播放</h3></div>
-          <p>自动登录 suda.wnssedu.com，静音播放课程任务视频，播完自动跳转下一节，遇到问答题自动作答并提交。</p>
-          <div class="outcome">全程静音 · 自动答题 · <b>播完即跳转</b></div>
-        </div>
-
-        <div class="item">
-          <div class="item-top"><span class="item-no">A-03</span><h3>桌面待办工具（Python GUI）</h3></div>
-          <p>桌面置顶悬浮窗，支持添加与勾选待办、截止前两天自动提醒，优先级色条与双模式切换，数据持久化到 todos.json。</p>
-          <div class="outcome">双击即开无黑窗 · <b>重启数据不丢</b></div>
-        </div>
-
-        <div class="item">
-          <div class="item-top"><span class="item-no">A-04</span><h3>个人网站与 GitHub Pages 部署</h3></div>
-          <p>零依赖静态站点，本地构建后通过 GitHub API 推送至仓库并开启 Pages，承载成果归档与可视化页面。</p>
-          <div class="outcome">公网可访问 · <b>每次更新即时发布</b></div>
-        </div>
+        <dl class="aw-credits">
+          <div class="aw-credit"><dt>作词</dt><dd>想清楚要解决的问题</dd></div>
+          <div class="aw-credit"><dt>作曲</dt><dd>搭出页面与数据的骨架</dd></div>
+          <div class="aw-credit"><dt>编曲</dt><dd>调参数、剪枝、改评估函数</dd></div>
+          <div class="aw-credit"><dt>录音</dt><dd>跑实验，留失败版本</dd></div>
+          <div class="aw-credit"><dt>母带</dt><dd>压缩体积，部署到 GitHub Pages</dd></div>
+          <div class="aw-credit"><dt>封面</dt><dd>HTML / CSS，一个渐变都没用</dd></div>
+        </dl>
       </div>
     </section>
 
-    <!-- ============ 02 · MLP 学习成果 ============ -->
-    <section id="mlp">
-      <span class="kicker">02 · MLP 学习成果</span>
-      <h2>人工智能概论 · MLP 学习参数</h2>
-      <p class="section-lead">课程作业：不调用任何机器学习框架，用纯 JavaScript 手写多层感知机，并把参数学习过程完整可视化。</p>
-
-      <div class="feature">
-        <div class="feature-head">
-          <h3>决策边界 + 权重热力图训练可视化</h3>
-        </div>
-        <div class="feature-sub">SCENE / 健身房决策 · 输入：心情 × 天气 · 输出：去 / 不去</div>
-
-        <p>训练时同时呈现两件事：左侧决策边界如何从一片混乱逐渐分出清晰的「去 / 不去」区域；右侧 W₁、b₁、W₂、b₂ 四个参数矩阵的热力图如何随梯度下降不断更新。参数究竟学到了什么，一眼可见。</p>
-
-        <div class="feature-cols">
-          <div>
-            <h4>实现要点</h4>
-            <ul>
-              <li><b>前向传播</b>：z₁ = XW₁ + b₁ → a₁ = σ(z₁) → z₂ = a₁W₂ + b₂ → ŷ = sigmoid(z₂)</li>
-              <li><b>损失函数</b>：二元交叉熵，衡量预测与真实的差距</li>
-              <li><b>反向传播</b>：链式法则逐层求梯度，误差从输出层回传到隐藏层</li>
-              <li><b>梯度下降</b>：按学习率更新全部权重与偏置</li>
-            </ul>
-          </div>
-          <div>
-            <h4>可调参数</h4>
-            <ul>
-              <li><b>隐藏神经元数</b>：2 ~ 12，观察欠拟合与拟合能力</li>
-              <li><b>学习率</b>：过大震荡、过小收敛慢</li>
-              <li><b>激活函数</b>：tanh / ReLU / sigmoid</li>
-              <li><b>训练速度</b>：单步迭代或连续训练</li>
-            </ul>
-          </div>
-        </div>
-
-        <a class="cta" href="mlp-boundary.html">
-          查看可视化成果
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
+    <footer class="aw-foot">
+      <div class="aw-wrap aw-foot__inner">
+        <span>AW-2026 · SIDE A / SIDE B</span>
+        <span>© 2026 ALLEN MAO</span>
+        <span>GitHub Pages · 手工更新</span>
       </div>
-    </section>
+    </footer>
+  </main>
 
-    <!-- ============ 03 · 围棋 AI 成果 ============ -->
-    <section id="go">
-      <span class="kicker">03 · 应用成果</span>
-      <h2>人工智能概论 · 搜索与评估</h2>
-      <p class="section-lead">第三篇第 32 章作业：从围棋的搜索空间出发，再扩展到国际象棋的深搜与评估；两个实验室都配经典对局复盘。</p>
+  <script>
+    (function () {
+      var page = document.querySelector('.aw-page');
+      var toggle = document.getElementById('play-toggle');
+      var heroPlay = document.getElementById('hero-play');
+      var label = document.getElementById('play-label');
 
-      <div class="feature">
-        <div class="feature-head">
-          <h3>5×5 → 19×19 围棋 AI · 搜索 + 评价实验室</h3>
-        </div>
-        <div class="feature-sub">SCENE / 5×5 → 19×19 围棋 · 你执黑 vs AI 执白 · 中国规则数子</div>
+      function setPlaying(next) {
+        page.classList.toggle('is-playing', next);
+        toggle.setAttribute('aria-pressed', next ? 'true' : 'false');
+        label.textContent = next ? '暂停' : '播放';
+        heroPlay.textContent = next ? '暂停 A 面' : '播放 A 面';
+      }
 
-        <p>棋盘可从 5×5 逐级升到 19×19 现实棋盘，机制完整：AI 会判断合法落子、提子、自杀与全局同形再现；极小极大 + αβ 剪枝向前推演并剪掉无关分支；MCTS 用数百次随机模拟把计算集中到有希望的落点。13×13 以上只预判两步——AI 落子后推演对手最佳回应，并把候选限制在棋子附近；19×19 提供示例棋局，不模拟整盘。</p>
+      function togglePlaying() {
+        setPlaying(!page.classList.contains('is-playing'));
+      }
 
-        <div class="feature-cols">
-          <div>
-            <h4>实现要点</h4>
-            <ul>
-              <li><b>规则引擎</b>：气、提子、禁止自杀与全局同形再现，中国规则数子</li>
-              <li><b>棋盘阶数</b>：5×5 → 7×7 → 9×9 → 13×13 → 19×19，可升可降</li>
-              <li><b>极小极大 + αβ</b>：白方最大化、黑方最小化，剪掉不可能改变结论的分支</li>
-              <li><b>MCTS</b>：选择 → 扩展 → 模拟 → 回传；13×13 以上因成本过高自动停用</li>
-              <li><b>两步预判</b>：显示 AI 落子与对手最佳回应，不展开整盘</li>
-            </ul>
-          </div>
-          <div>
-            <h4>可调参数</h4>
-            <ul>
-              <li><b>算法切换</b>：极小极大 + αβ / MCTS（9×9 及以下）</li>
-              <li><b>搜索深度</b>：1 ~ 4 层；13×13 以上上限为 2 层</li>
-              <li><b>模拟次数</b>：100 ~ 1000 次，观察胜率估计的变化</li>
-              <li><b>对局控制</b>：AI 自战、悔棋、停一手与候选热图开关</li>
-              <li><b>现实棋盘</b>：19×19 示例棋局，只分析局部两步</li>
-            </ul>
-          </div>
-        </div>
+      toggle.addEventListener('click', togglePlaying);
+      heroPlay.addEventListener('click', togglePlaying);
 
-        <a class="cta" href="go-master.html">
-          进入围棋 AI 实验室
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-
-      <div class="feature" id="chess" style="margin-top:1.2rem">
-        <div class="feature-head">
-          <h3>8×8 国际象棋 AI · 极小极大 + αβ 实验室</h3>
-        </div>
-        <div class="feature-sub">SCENE / 8×8 国际象棋 · 你执白 vs AI 执黑 · 完整规则</div>
-
-        <p>从围棋的“缩小范围”换到国际象棋的“把搜索算深”。AI 用极小极大 + αβ 剪枝选择走法，实时显示访问节点、剪枝数、搜索用时与最佳评分；落子后只预判对手最可能的回应。页面还提供 1997 年 Deep Blue 对 Kasparov 第六局的真实棋谱复盘，用 19 回合的经典对局说明“搜索 + 评估 + 硬件”为什么能赢。</p>
-
-        <div class="feature-cols">
-          <div>
-            <h4>实现要点</h4>
-            <ul>
-              <li><b>规则引擎</b>：完整走子规则，含易位、吃过路兵、升变与各类和棋判定</li>
-              <li><b>αβ 搜索</b>：子力 + 位置评分，访问节点与剪枝数可视化</li>
-              <li><b>两步预判</b>：AI 落子 + 对手最佳回应，红色虚线标出预判点</li>
-              <li><b>Deep Blue 复盘</b>：1997 年第六局真实棋谱，逐手回放</li>
-            </ul>
-          </div>
-          <div>
-            <h4>可调参数</h4>
-            <ul>
-              <li><b>搜索深度</b>：1 ~ 3 层，深度越大用时越长</li>
-              <li><b>对局控制</b>：新对局、悔棋、AI 自战</li>
-              <li><b>完整规则</b>：易位、吃过路兵、四种升变，以及三次重复、50 回合与子力不足判和</li>
-              <li><b>对照</b>：国际象棋靠深搜 + 评估，围棋靠网络 + MCTS</li>
-            </ul>
-          </div>
-        </div>
-
-        <a class="cta" href="chess-master.html">
-          进入国际象棋实验室
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </section>
-
-  </article>
-
-  <footer>
-    <div class="container">
-      <p><span class="foot-brand">agent<em>.workbench</em></span> — 学习成果档案</p>
-      <p>由 <strong style="color:var(--accent)">TRAE</strong> 与底层大模型协作完成 · 数据截至 2026-12-09 · 部署于 GitHub Pages</p>
-    </div>
-  </footer>
-
+      var now = document.getElementById('now-playing');
+      var records = document.querySelectorAll('.aw-rec');
+      records.forEach(function (rec) {
+        rec.addEventListener('click', function () {
+          var active = rec.classList.contains('is-active');
+          records.forEach(function (item) {
+            item.classList.remove('is-active');
+            item.setAttribute('aria-pressed', 'false');
+          });
+          if (active) {
+            now.textContent = 'NOW PLAYING · 点一张唱片，换掉这句';
+            return;
+          }
+          rec.classList.add('is-active');
+          rec.setAttribute('aria-pressed', 'true');
+          now.textContent = 'NOW PLAYING · ' + rec.getAttribute('data-now');
+          setPlaying(true);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
