@@ -303,6 +303,18 @@
       outline: 2px solid var(--aw-ring); outline-offset: 2px;
     }
 
+    .aw-play { text-decoration: none; }
+    .aw-btn { display: inline-block; text-align: center; text-decoration: none; }
+    .aw-player { margin: 0 0 20px; border: 1px solid var(--aw-border); border-radius: var(--aw-radius-md); background: var(--aw-card); overflow: hidden; }
+    .aw-player[hidden] { display: none; }
+    .aw-player__head {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 8px 14px; border-bottom: 1px solid var(--aw-border);
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--aw-ink-2);
+    }
+    .aw-player__head a { color: var(--aw-primary); text-decoration: none; }
+    .aw-player iframe { display: block; width: 100%; height: 86px; border: 0; }
+
     @media (max-width: 960px) {
       .aw-hero__grid { grid-template-columns: 1fr; gap: 40px; }
       .aw-cover { margin: 0 auto; max-width: 380px; }
@@ -369,12 +381,11 @@
             <a class="aw-nav__link" href="#crate">常听</a>
             <a class="aw-nav__link" href="#credits">关于</a>
           </div>
-          <button class="aw-play" id="play-toggle" type="button" aria-pressed="false" aria-label="播放或暂停这张唱片">
-            <svg class="aw-ico aw-ico--play" id="ico-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.4 8 5 3.2z" fill="currentColor"/></svg>
-            <svg class="aw-ico aw-ico--pause" id="ico-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3h2v10H5zM9 3h2v10H9z" fill="currentColor"/></svg>
+          <a class="aw-play" href="#crate" aria-label="跳到常听五张试听">
+            <svg class="aw-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.4 8 5 3.2z" fill="currentColor"/></svg>
             <span class="aw-play__eq" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="aw-play__label" id="play-label">播放</span>
-          </button>
+            <span class="aw-play__label">试听</span>
+          </a>
         </div>
       </div>
     </nav>
@@ -393,8 +404,8 @@
           </div>
 
           <div class="aw-actions">
-            <button class="aw-btn" id="hero-play" type="button">播放 A 面</button>
-            <a class="aw-jump" href="#crate">先翻翻唱片架</a>
+            <a class="aw-btn" href="#crate">去听常听五张</a>
+            <a class="aw-jump" href="#tracks">先看曲目</a>
           </div>
         </div>
 
@@ -474,18 +485,26 @@
 
         <p class="aw-now" id="now-playing" aria-live="polite">NOW PLAYING · 点一张唱片，换掉这句</p>
 
+        <div class="aw-player" id="aw-player" hidden>
+          <div class="aw-player__head">
+            <span>试听 · 网易云音乐外链播放器</span>
+            <a id="aw-player-link" href="https://music.163.com/" target="_blank" rel="noopener">在网易云打开</a>
+          </div>
+          <iframe id="aw-player-frame" title="网易云音乐播放器" src="about:blank" allow="autoplay; encrypted-media" loading="lazy"></iframe>
+        </div>
+
         <div class="aw-crate">
-          <button class="aw-rec aw-rec--khalil" type="button" aria-pressed="false" data-now="方大同《回到未来》· 2012" style="--rot:-3deg">
+          <button class="aw-rec aw-rec--khalil" type="button" aria-pressed="false" data-song="25648004" data-now="方大同《千纸鹤》· 回到未来 2012" style="--rot:-3deg">
             <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">回到未来</span></span>
             <span class="aw-rec__name">方大同</span>
             <span class="aw-rec__meta">Soul / 复古未来 · 2012</span>
           </button>
-          <button class="aw-rec aw-rec--eason" type="button" aria-pressed="false" data-now="陈奕迅《U87》· 2005" style="--rot:2deg">
+          <button class="aw-rec aw-rec--eason" type="button" aria-pressed="false" data-song="66282" data-now="陈奕迅《浮夸》· U87 2005" style="--rot:2deg">
             <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">U87</span></span>
             <span class="aw-rec__name">陈奕迅</span>
             <span class="aw-rec__meta">粤语流行 · 2005</span>
           </button>
-          <button class="aw-rec aw-rec--jay" type="button" aria-pressed="false" data-now="周杰伦《八度空间》· 2002" style="--rot:-1.5deg">
+          <button class="aw-rec aw-rec--jay" type="button" aria-pressed="false" data-song="186046" data-now="周杰伦《半岛铁盒》· 八度空间 2002" style="--rot:-1.5deg">
             <span class="aw-rec__cover">
               <svg class="aw-jay" viewBox="0 0 160 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
                 <defs>
@@ -533,19 +552,18 @@
             <span class="aw-rec__name">周杰伦</span>
             <span class="aw-rec__meta">华语流行 · 2002</span>
           </button>
-          <button class="aw-rec aw-rec--david" type="button" aria-pressed="false" data-now="陶喆《黑色柳丁》· 2002" style="--rot:2.5deg">
+          <button class="aw-rec aw-rec--david" type="button" aria-pressed="false" data-song="150552" data-now="陶喆《黑色柳丁》· 2002" style="--rot:2.5deg">
             <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">黑色柳丁</span></span>
             <span class="aw-rec__name">陶喆</span>
             <span class="aw-rec__meta">R&amp;B · 2002</span>
           </button>
-          <button class="aw-rec aw-rec--stef" type="button" aria-pressed="false" data-now="孙燕姿《我要的幸福》· 2000" style="--rot:-2deg">
+          <button class="aw-rec aw-rec--stef" type="button" aria-pressed="false" data-song="287716" data-now="孙燕姿《我要的幸福》· 2000" style="--rot:-2deg">
             <span class="aw-rec__cover"><span class="aw-art" aria-hidden="true"></span><span class="aw-rec__album">我要的幸福</span></span>
             <span class="aw-rec__name">孙燕姿</span>
             <span class="aw-rec__meta">流行 · 2000</span>
           </button>
         </div>
 
-        <p class="aw-crate__note">这五张不是歌单，是做东西时的底色。封面按原版构图重画，配色跟着内页走。</p>
       </div>
     </section>
 
@@ -579,26 +597,13 @@
   <script>
     (function () {
       var page = document.querySelector('.aw-page');
-      var toggle = document.getElementById('play-toggle');
-      var heroPlay = document.getElementById('hero-play');
-      var label = document.getElementById('play-label');
-
-      function setPlaying(next) {
-        page.classList.toggle('is-playing', next);
-        toggle.setAttribute('aria-pressed', next ? 'true' : 'false');
-        label.textContent = next ? '暂停' : '播放';
-        heroPlay.textContent = next ? '暂停 A 面' : '播放 A 面';
-      }
-
-      function togglePlaying() {
-        setPlaying(!page.classList.contains('is-playing'));
-      }
-
-      toggle.addEventListener('click', togglePlaying);
-      heroPlay.addEventListener('click', togglePlaying);
-
       var now = document.getElementById('now-playing');
+      var player = document.getElementById('aw-player');
+      var frame = document.getElementById('aw-player-frame');
+      var playerLink = document.getElementById('aw-player-link');
       var records = document.querySelectorAll('.aw-rec');
+      var idleText = 'NOW PLAYING · 点一张唱片，换掉这句';
+
       records.forEach(function (rec) {
         rec.addEventListener('click', function () {
           var active = rec.classList.contains('is-active');
@@ -607,13 +612,20 @@
             item.setAttribute('aria-pressed', 'false');
           });
           if (active) {
-            now.textContent = 'NOW PLAYING · 点一张唱片，换掉这句';
+            now.textContent = idleText;
+            page.classList.remove('is-playing');
+            player.hidden = true;
+            frame.removeAttribute('src');
             return;
           }
+          var id = rec.getAttribute('data-song');
           rec.classList.add('is-active');
           rec.setAttribute('aria-pressed', 'true');
           now.textContent = 'NOW PLAYING · ' + rec.getAttribute('data-now');
-          setPlaying(true);
+          frame.src = 'https://music.163.com/outchain/player?type=2&id=' + id + '&auto=1&height=66';
+          playerLink.href = 'https://music.163.com/#/song?id=' + id;
+          player.hidden = false;
+          page.classList.add('is-playing');
         });
       });
     })();
