@@ -44,7 +44,8 @@
   .heatmaps{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
   .hm-block{background:var(--bg3);border-radius:10px;padding:.7rem}
   .hm-block h4{font-size:.72rem;color:var(--accent2);font-family:"JetBrains Mono",monospace;margin-bottom:.4rem;letter-spacing:.04em}
-  .hm-block canvas{width:100%;display:block;border-radius:6px;background:#0d1322}
+  .hm-block canvas{width:100%;display:block;border-radius:6px;background:#1b1611}
+  .calc{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.9rem 1.1rem;font-family:'JetBrainsMono',Consolas,monospace;font-size:.8rem;color:var(--fg)}
   .hm-block .shape{font-size:.68rem;color:var(--muted);text-align:right;margin-top:.3rem;font-family:"JetBrains Mono",monospace}
 
   .ctrl{margin-bottom:.9rem}
@@ -124,6 +125,12 @@
 </style>
 </head>
 <body>
+<div class="aw-backbar">
+  <a href="index.html">← 返回唱片档案</a>
+  <span class="track">TRACK 03 · 神经网络</span>
+  <span class="sep"></span>
+  <span>AW-2026 · SIDE A</span>
+</div>
 <header>
   <div class="container">
     <div class="top">
@@ -152,8 +159,8 @@
       <canvas id="boundary" width="560" height="560"></canvas>
       <div class="axis-label">心情好 ←────────────────────→ 心情差　　天气好 ↑　　天气差 ↓</div>
       <div class="legend">
-        <span><i class="sw" style="background:#7c5cff"></i>不去健身房</span>
-        <span><i class="sw" style="background:#22d3ee"></i>去健身房</span>
+        <span><i class="sw" style="background:#f1e9da"></i>不去健身房</span>
+        <span><i class="sw" style="background:#16130f;box-shadow:0 0 0 1px #6a6152"></i>去健身房</span>
       </div>
     </div>
 
@@ -450,9 +457,9 @@ function drawBoundary(){
   const img=bctx.createImageData(res,res);
   for(let i=0;i<preds.length;i++){
     const p=preds[i];
-    const r=Math.round(124+(34-124)*p);
-    const g=Math.round(92+(211-92)*p);
-    const b=Math.round(255+(238-255)*p);
+    const r=Math.round(42+(224-42)*p);
+    const g=Math.round(34+(112-34)*p);
+    const b=Math.round(28+(79-28)*p);
     const idx=i*4;
     img.data[idx]=r;img.data[idx+1]=g;img.data[idx+2]=b;img.data[idx+3]=210;
   }
@@ -466,8 +473,8 @@ function drawBoundary(){
     const cx=(p[0]+1)/2*W;
     const cy=(1-p[1])/2*H;
     bctx.beginPath();bctx.arc(cx,cy,3.5,0,Math.PI*2);
-    bctx.fillStyle=data.Y[i][0]===0?'#7c5cff':'#22d3ee';
-    bctx.fill();bctx.strokeStyle='#fff';bctx.lineWidth=1;bctx.stroke();
+    bctx.fillStyle=data.Y[i][0]===0?'#f1e9da':'#16130f';
+    bctx.fill();bctx.strokeStyle='rgba(241,233,218,0.38)';bctx.lineWidth=1;bctx.stroke();
   });
 }
 
@@ -484,10 +491,10 @@ function drawHeatmap(canvas,matrix,isRow){
     for(let j=0;j<cols;j++){
       const v=isRow?matrix[i]:matrix[i][j];
       const t=v/max; // -1~1
-      // 紫(负)→灰→青(正)
+      // 墨底 → 朱砂（负）/ 纸色（正）
       let r,g,b;
-      if(t<0){r=Math.round(124);g=Math.round(92+92*t);b=Math.round(255);}
-      else{r=Math.round(124-90*t);g=Math.round(92+119*t);b=Math.round(255-17*t);}
+      if(t<0){const k=-t;r=Math.round(28+196*k);g=Math.round(24+88*k);b=Math.round(20+59*k);}
+      else{r=Math.round(28+213*t);g=Math.round(24+209*t);b=Math.round(20+198*t);}
       ctx.fillStyle=`rgb(${r},${g},${b})`;
       ctx.fillRect(j*cw,i*ch,cw,ch);
     }
@@ -570,5 +577,22 @@ document.getElementById('resetBtn').onclick=reset;
 
 reset();
 </script>
+<style>
+  /* === 唱片档案版主题覆盖：纸色 / 墨色 / 朱砂 === */
+  :root{
+    --bg:#16130f;--bg2:#1f1a15;--bg3:#282019;
+    --fg:#f1e9da;--muted:#a99d87;--rule:#372d23;
+    --accent:#e0704f;--accent2:#d9a894;--accent-soft:rgba(224,112,79,.16);
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif;}
+  h1,h2,h3,h4{font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;letter-spacing:.01em;}
+  code,pre{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;}
+  .aw-backbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--rule);background:var(--bg2);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);}
+  .aw-backbar a{color:var(--fg);text-decoration:none;border-bottom:1px solid transparent;}
+  .aw-backbar a:hover{color:var(--accent);border-color:var(--accent);}
+  .aw-backbar .track{color:var(--accent);}
+  .aw-backbar .sep{flex:1;}
+  @media(max-width:640px){.aw-backbar .sep{display:none;}}
+</style>
 </body>
 </html>
