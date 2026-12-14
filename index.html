@@ -191,6 +191,18 @@
     .aw-track:hover .aw-track__arrow { transform: translateX(3px); color: var(--aw-night-brand); }
     .aw-room__note { margin: 24px 0 0; font-size: 13px; color: var(--aw-night-ink-2); }
 
+    .aw-bside { margin-top: 46px; }
+    .aw-bside .aw-sec-head { margin-bottom: 4px; }
+    .aw-bitracks { border-top: 1px solid var(--aw-night-line); }
+    .aw-bitrack {
+      display: grid; grid-template-columns: 46px minmax(0, 1.55fr) minmax(0, 0.95fr);
+      gap: 22px; align-items: baseline; padding: 20px 6px; border-bottom: 1px solid var(--aw-night-line);
+    }
+    .aw-bitrack__no { font-family: var(--aw-font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--aw-night-ink-2); }
+    .aw-bitrack__title { font-family: var(--aw-font-serif); font-size: 19px; letter-spacing: 0.01em; }
+    .aw-bitrack__desc { margin: 7px 0 0; font-size: 13px; line-height: 1.85; color: var(--aw-night-ink-2); max-width: 54ch; }
+    .aw-bitrack__tags { font-family: var(--aw-font-mono); font-size: 10.5px; line-height: 1.7; letter-spacing: 0.05em; color: var(--aw-night-ink-2); text-align: right; }
+
     .aw-crate-band { background: var(--aw-paper-2); padding: 64px 0 56px; border-bottom: 1px solid var(--aw-border); }
     .aw-crate-band .aw-sec-head__meta { color: var(--aw-ink-3); }
     .aw-now {
@@ -337,6 +349,9 @@
       .aw-track__meta { grid-area: meta; }
       .aw-track__len { display: none; }
       .aw-track__arrow { grid-area: arrow; }
+      .aw-bitrack { grid-template-columns: 34px minmax(0, 1fr); gap: 8px 12px; padding: 16px 2px; }
+      .aw-bitrack__title { font-size: 17px; }
+      .aw-bitrack__tags { grid-column: 2; text-align: left; }
       .aw-room, .aw-crate-band, .aw-liner { padding: 48px 0 42px; }
       .aw-rec { flex: 0 0 148px; }
       .aw-foot__inner { justify-content: flex-start; gap: 8px; }
@@ -385,7 +400,7 @@
       <div class="aw-wrap aw-hero__grid">
         <div class="aw-hero__text">
           <h1>我的唱片档案</h1>
-          <p class="aw-lead">把课程与实验做成一张自制唱片：A 面是三个可以上手玩的实验室，B 面是一直在听的五张碟。</p>
+          <p class="aw-lead">把课程与实验做成一张自制唱片：A 面是三个能上手玩的实验室，B 面是四件交给 AI 干的杂活，常听五张当底色。</p>
           <p class="aw-hero__meta">AW-2026 · 压制于 2026.12 · 你手上的是浅色内页版</p>
 
           <div class="aw-metrics">
@@ -463,7 +478,48 @@
           </a>
         </div>
 
-        <p class="aw-room__note">B 面不放进播放器：调参、失败、重跑这些过程只写在内页里。</p>
+        <div class="aw-bside">
+          <div class="aw-sec-head">
+            <h2>B 面曲目</h2>
+            <span class="aw-sec-head__meta">4 TRACKS · 没有内页</span>
+          </div>
+          <div class="aw-bitracks">
+            <div class="aw-bitrack">
+              <span class="aw-bitrack__no">B1</span>
+              <div>
+                <span class="aw-bitrack__title">智慧树《古希腊文明》自动刷课</span>
+                <p class="aw-bitrack__desc">机构登录后自动定位未完成小节，静音播放至进度圆环 100%，随堂练习自动作答并关闭弹窗，已完成小节绝不重复播放。</p>
+              </div>
+              <span class="aw-bitrack__tags">单次会话完成 5 个小节 · 零重复播放 · 断点续刷</span>
+            </div>
+            <div class="aw-bitrack">
+              <span class="aw-bitrack__no">B2</span>
+              <div>
+                <span class="aw-bitrack__title">苏大在线课程自动播放</span>
+                <p class="aw-bitrack__desc">自动登录课程平台，静音播放任务视频，播完自动跳转下一节，遇到问答题自动作答并提交。</p>
+              </div>
+              <span class="aw-bitrack__tags">全程静音 · 自动答题 · 播完即跳转</span>
+            </div>
+            <div class="aw-bitrack">
+              <span class="aw-bitrack__no">B3</span>
+              <div>
+                <span class="aw-bitrack__title">桌面待办工具</span>
+                <p class="aw-bitrack__desc">Python GUI 的桌面置顶悬浮窗，支持添加与勾选待办、截止前两天自动提醒，优先级色条与双模式切换，数据持久化到本地文件。</p>
+              </div>
+              <span class="aw-bitrack__tags">双击即开无黑窗 · 重启数据不丢</span>
+            </div>
+            <div class="aw-bitrack">
+              <span class="aw-bitrack__no">B4</span>
+              <div>
+                <span class="aw-bitrack__title">个人网站与 GitHub Pages 部署</span>
+                <p class="aw-bitrack__desc">零依赖静态站点，本地构建后通过 GitHub API 推送至仓库并开启 Pages，承载成果归档与可视化页面。</p>
+              </div>
+              <span class="aw-bitrack__tags">公网可访问 · 每次更新即时发布</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="aw-room__note">B 面没有内页：这四件事跑在我自己的机器上，这里只留记录。</p>
       </div>
     </section>
 
