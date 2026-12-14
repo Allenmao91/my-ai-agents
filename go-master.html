@@ -302,7 +302,7 @@
   <section class="intro">
     <span class="kicker">AI 概论作业 · 搜索与评估可视化</span>
     <h1>让 AI 从 5×5 下到<em>19×19</em></h1>
-    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后往前推演两步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。</p>
+    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。</p>
     <div class="doc-nav">
       <a href="#basics">基本思路</a>
       <a href="#kejie">柯洁 vs AlphaGo</a>
@@ -353,8 +353,8 @@
       </div>
 
       <div class="ctrl" id="depthCtrl">
-        <label>搜索深度 <span class="val" id="depthVal">2 层</span></label>
-        <input type="range" id="depth" min="1" max="4" step="1" value="2">
+        <label>搜索深度 <span class="val" id="depthVal">3 层</span></label>
+        <input type="range" id="depth" min="1" max="6" step="1" value="3">
       </div>
 
       <div class="ctrl" id="simsCtrl" style="display:none">
@@ -411,8 +411,8 @@
         <p>19×19 的合法变化是天文数字。像查地图先看主干道，AI 不会把每条分支都走一遍，而是先挑出少数值得算的落点。</p>
       </div>
       <div class="info-box">
-        <h3><span class="tag">深度</span>只看两步，也能落子</h3>
-        <p>先评估自己这一手，再推演对手最可能的回应。两步之后重新判断，不追求把整盘棋算完。</p>
+        <h3><span class="tag">深度</span>预算内尽量算深</h3>
+        <p>先评估自己这一手，再推演对手的回应。搜索按时间预算逐层加深：算得动就多推一层，超时就退回上一层的结果，不追求把整盘棋算完。</p>
       </div>
       <div class="info-box">
         <h3><span class="tag">评估</span>估值负责判断好坏</h3>
@@ -590,7 +590,7 @@
   <!-- ============ 局限 ============ -->
   <section class="doc" id="limits">
     <div class="compact-note">
-      <b>一句话边界：</b>这页是教学演示，不是 AlphaGo。19×19 只做两步预判、只看棋子附近；真实棋力要靠固定条件的多盘对弈来评估。想深入看剪枝和 MCTS，展开上面的「更多原理」即可。
+      <b>一句话边界：</b>这页是教学演示，不是 AlphaGo。19×19 受时间预算限制、只看棋子附近；真实棋力要靠固定条件的多盘对弈来评估。想深入看剪枝和 MCTS，展开上面的「更多原理」即可。
     </div>
     <p class="ref">棋谱来源：CWI AlphaGo archive（2017-05-25，AlphaGo vs Ke Jie，B+R，155 手）；对局背景：DeepMind Future of Go Summit。页面实现为纯 JavaScript。</p>
   </section>
@@ -609,7 +609,7 @@
     <div class="modal-head">
       <div>
         <span class="kicker">QUICK GUIDE</span>
-        <h2 id="helpTitle">升阶、降阶与两步预判</h2>
+        <h2 id="helpTitle">升阶、降阶与搜索深度</h2>
       </div>
       <button class="modal-close" id="helpClose" type="button" aria-label="关闭使用说明">×</button>
     </div>
@@ -620,16 +620,16 @@
         <ul>
           <li>每次切换阶数都会<b>重置当前棋局</b>，但保留算法、搜索深度与模拟次数设置。</li>
           <li>棋盘变大后，坐标、星位和候选落点都会按新尺寸重算；19×19 使用标准 A–T 坐标（跳过 I）。</li>
-          <li>13×13 以上会把搜索深度上限锁定为 2 层；MCTS 因随机模拟成本过高自动停用。</li>
+          <li>搜索深度上限随棋盘收窄：5×5 与 7×7 可到 6 / 5 层，9×9 与 13×13 为 4 层，19×19 为 4 层；实际停在哪一层由当前棋盘的时间预算决定。MCTS 因随机模拟成本过高，13×13 以上自动停用。</li>
         </ul>
       </section>
       <section>
-        <h3><span>02</span>两步预判：AI 如何做决定</h3>
-        <p>AI 不会模拟整盘，只向前看两步：<b>① 评估自己落哪一手；② 推演对手最可能的回应</b>，再从中选择综合评分最好的一手。</p>
+        <h3><span>02</span>搜索深度：AI 如何做决定</h3>
+        <p>AI 不会模拟整盘，而是按时间预算逐层加深：<b>① 评估自己落哪一手；② 推演对手的回应；③ 还有余量就再多推一层</b>，超时便退回上一层的结果。</p>
         <ul>
           <li>棋盘越大，候选落点越集中在现有棋子附近（2 格范围）和星位，避免 361 个点全部穷举。</li>
           <li>结果区的 <b>TWO-PLY PREDICTION</b> 会显示「AI 落子 → 预计回应」；棋盘上的虚线圆圈和「预判」标签就是预计回应点。</li>
-          <li>5×5、7×7、9×9 可以手动增加搜索深度或切换 MCTS；13×13 以上固定为两步预判。</li>
+          <li>5×5、7×7、9×9 可以手动增加搜索深度或切换 MCTS；13×13 以上深度上限收窄，超出预算会自动停在上一层。</li>
           <li>「载入 19×19 示例棋局」只加载一个固定开局供分析，不代表完整棋力或整盘模拟。</li>
         </ul>
       </section>
@@ -965,9 +965,17 @@ ce dc cf dg be
 
   /* ================= 2. 极小极大 + αβ ================= */
   function maxDepthForSize() {
-    if (N >= 13) return 2;
-    if (N >= 9) return 3;
-    return 4;
+    if (N >= 19) return 4;
+    if (N >= 13) return 5;
+    if (N >= 9) return 4;
+    return 6;
+  }
+
+  function timeBudgetForSize() {
+    if (N >= 19) return 900;
+    if (N >= 13) return 900;
+    if (N >= 9) return 1300;
+    return 1100;
   }
 
   function nearbyMoves(board, color) {
@@ -1014,7 +1022,11 @@ ce dc cf dg be
 
   function minimax(board, color, depth, alpha, beta, stats) {
     stats.nodes++;
-    if (depth === 0 || stats.nodes > stats.maxNodes) return evalBoard(board);
+    if (depth === 0) return evalBoard(board);
+    if (stats.nodes > stats.maxNodes || performance.now() > stats.deadline) {
+      stats.aborted = true;
+      return evalBoard(board);
+    }
     const moves = orderedMoves(board, color);
     if (!moves.length) return evalBoard(board);
     if (color === WHITE) {
@@ -1061,9 +1073,29 @@ ce dc cf dg be
         if (val < bestVal) { bestVal = val; bestMove = moves[k].move; }
         if (val < beta) beta = val;
       }
-      if (stats.nodes > stats.maxNodes) break;
+      if (stats.aborted) break;
     }
-    return { move: bestMove, value: bestVal, results, aborted: stats.nodes > stats.maxNodes };
+    return { move: bestMove, value: bestVal, results, aborted: !!stats.aborted };
+  }
+
+  // 迭代加深：逐层加深，超出时间预算就停在上一层的结果
+  function searchBest(board, color, maxDepth, budgetMs) {
+    const t0 = performance.now();
+    let best = null;
+    for (let d = 1; d <= maxDepth; d++) {
+      const stats = {
+        nodes: 0, cuts: 0, pruned: 0,
+        maxNodes: 400000, deadline: t0 + budgetMs, aborted: false
+      };
+      const res = minimaxRoot(board, color, d, stats);
+      if (res.aborted && best) break;
+      res.depth = d;
+      res.stats = stats;
+      best = res;
+      if (res.aborted) break;
+      if (performance.now() - t0 > budgetMs * 0.35) break;
+    }
+    return best || { move: null, value: 0, results: [], depth: 0, aborted: true, stats: { nodes: 0, cuts: 0, pruned: 0 } };
   }
 
   /* ================= 3. 蒙特卡洛树搜索 ================= */
@@ -1223,7 +1255,7 @@ ce dc cf dg be
       auto: false,
       overlay: true,
       algo: 'minimax',
-      depth: 2,
+      depth: 3,
       sims: 300,
       lastMove: null,
       captures: { 1: 0, 2: 0 },
@@ -1765,11 +1797,10 @@ ce dc cf dg be
     const t0 = performance.now();
     let out;
     if (state.algo === 'minimax') {
-      const stats = { nodes: 0, cuts: 0, pruned: 0, maxNodes: 180000 };
-      const res = minimaxRoot(state.board, color, state.depth, stats);
+      const res = searchBest(state.board, color, state.depth, timeBudgetForSize());
       out = {
         kind: 'minimax', move: res.move, value: res.value,
-        results: res.results, color, stats,
+        results: res.results, color, stats: res.stats, depth: res.depth,
         ms: performance.now() - t0, aborted: res.aborted
       };
     } else {
@@ -2250,8 +2281,6 @@ ce dc cf dg be
   applyAlgoUI();
   updateUI();
   draw();
-
-
 
 
 })();
