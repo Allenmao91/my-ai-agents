@@ -122,8 +122,9 @@
     .aw-btn:hover { opacity: 0.88; }
     .aw-jump { font-size: 13px; color: var(--aw-ink-2); text-decoration: none; border-bottom: 1px solid var(--aw-brand-line); padding-bottom: 2px; }
     .aw-jump:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+    .aw-credits__link { margin: 22px 0 0; }
 
-    .aw-cover { width: 100%; max-width: 430px; margin-left: auto; }
+    .aw-cover { position: relative; width: 100%; max-width: 430px; margin-left: auto; }
     .aw-cover__stack { position: relative; aspect-ratio: 1 / 1; width: 100%; }
     .aw-disc {
       position: absolute; top: 13%; right: -19%; width: 74%; height: 74%; border-radius: 50%;
@@ -304,6 +305,35 @@
     .aw-credit dt { font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--aw-ink-3); flex: none; padding-top: 2px; }
     .aw-credit dd { margin: 0; font-size: 14px; text-align: right; color: var(--aw-ink); }
 
+    /* 歌词便签：纸片 + 胶带，贴在页面各处 */
+    .aw-lyric {
+      display: inline-block; max-width: 260px; padding: 16px 18px 13px;
+      background: #fbf6e8; color: #232a3d;
+      border: 1px solid rgba(21, 27, 46, 0.12);
+      box-shadow: 0 12px 26px rgba(21, 27, 46, 0.1);
+      transform: rotate(var(--tilt, -2deg));
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      font-family: var(--aw-font-serif); font-size: 15px; line-height: 1.8;
+      position: relative;
+    }
+    .aw-lyric:hover { transform: rotate(0deg) translateY(-2px); box-shadow: 0 16px 30px rgba(21, 27, 46, 0.14); }
+    .aw-lyric::before {
+      content: ""; position: absolute; top: -9px; left: 50%; width: 72px; height: 17px;
+      margin-left: -36px; background: rgba(184, 60, 44, 0.18); transform: rotate(-1.5deg);
+    }
+    .aw-lyric cite {
+      display: block; margin-top: 9px; font-family: var(--aw-font-mono);
+      font-size: 10px; font-style: normal; letter-spacing: 0.06em; color: var(--aw-ink-2);
+    }
+    .aw-lyric--on-cover { display: block; width: 208px; margin: 16px 0 0 auto; --tilt: 2.5deg; font-size: 15px; background: #f6ecd6; border-color: rgba(21, 27, 46, 0.18); color: #161d2e; }
+    .aw-lyric--room { margin: 38px 0 0; background: #f4ecda; --tilt: -1.5deg; }
+    .aw-lyric--crate { position: absolute; top: auto; bottom: -24px; right: 0; --tilt: 2deg; width: 216px; }
+    .aw-lyric--liner { margin: 26px 0 0; --tilt: 1.5deg; }
+    .aw-lyric--feature { width: 330px; margin: 30px 0 0; padding: 22px 24px 18px; font-size: 20px; line-height: 1.7; background: #f4e7cb; border-color: rgba(21, 27, 46, 0.18); --tilt: -2deg; }
+    .aw-lyric--feature::before { width: 96px; height: 22px; top: -11px; margin-left: -48px; }
+    .aw-lyric--feature cite { margin-top: 12px; font-size: 10.5px; }
+    .aw-crate-band .aw-wrap { position: relative; }
+
     .aw-foot { border-top: 1px solid var(--aw-border); background: var(--aw-paper-2); }
     .aw-foot__inner {
       display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 32px;
@@ -320,6 +350,9 @@
     @media (max-width: 960px) {
       .aw-hero__grid { grid-template-columns: 1fr; gap: 40px; }
       .aw-cover { margin: 0 auto; max-width: 380px; }
+      .aw-lyric--on-cover, .aw-lyric--crate { display: none; }
+      .aw-lyric { max-width: 100%; font-size: 14px; }
+      .aw-lyric--room, .aw-lyric--liner { margin-top: 28px; }
       .aw-cover__credits { text-align: left; }
       .aw-liner__grid { grid-template-columns: 1fr; gap: 36px; }
     }
@@ -384,7 +417,7 @@
           <div class="aw-nav__links">
             <a class="aw-nav__link" href="#tracks">曲目</a>
             <a class="aw-nav__link" href="#crate">常听</a>
-            <a class="aw-nav__link" href="#credits">关于</a>
+            <a class="aw-nav__link" href="about.html">关于</a>
           </div>
           <button class="aw-play" id="play-toggle" type="button" aria-pressed="false" aria-label="播放或暂停背景音乐">
             <svg class="aw-ico aw-ico--play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.4 8 5 3.2z" fill="currentColor"/></svg>
@@ -400,7 +433,7 @@
       <div class="aw-wrap aw-hero__grid">
         <div class="aw-hero__text">
           <h1>我的唱片档案</h1>
-          <p class="aw-lead">把课程与实验做成一张自制唱片：A 面是三个能上手玩的实验室，B 面是四件交给 AI 干的杂活，常听五张当底色。</p>
+          <p class="aw-lead">把课程与实验做成一张自制唱片：A 面是三个能上手玩的实验室，B 面是四件交给 AI 干的杂活，唱片架上再放五张常听的碟。</p>
           <p class="aw-hero__meta">AW-2026 · 压制于 2026.12 · 你手上的是浅色内页版</p>
 
           <div class="aw-metrics">
@@ -413,6 +446,8 @@
             <button class="aw-btn" id="hero-play" type="button">播放背景乐</button>
             <a class="aw-jump" href="#crate">先翻翻唱片架</a>
           </div>
+
+          <blockquote class="aw-lyric aw-lyric--feature">千纸鹤，故事还温热<cite>方大同《千纸鹤》</cite></blockquote>
         </div>
 
         <div class="aw-cover">
@@ -435,6 +470,7 @@
               </div>
             </div>
           </div>
+          <blockquote class="aw-lyric aw-lyric--on-cover">谁能凭爱意要富士山私有<cite>陈奕迅《富士山下》</cite></blockquote>
           <p class="aw-cover__credits">最爱的歌手：方大同 / 陈奕迅 / 周杰伦 / 陶喆 / 孙燕姿</p>
         </div>
       </div>
@@ -520,6 +556,7 @@
         </div>
 
         <p class="aw-room__note">B 面没有内页：这四件事跑在我自己的机器上，这里只留记录。</p>
+        <blockquote class="aw-lyric aw-lyric--room">走廊灯关上，书包放<cite>周杰伦《半岛铁盒》</cite></blockquote>
       </div>
     </section>
 
@@ -529,6 +566,7 @@
           <h2>常听五张</h2>
           <span class="aw-sec-head__meta">FIVE RECORDS ON ROTATION</span>
         </div>
+        <blockquote class="aw-lyric aw-lyric--crate">幸福，我要的幸福，渐渐清楚<cite>孙燕姿《我要的幸福》</cite></blockquote>
 
         <p class="aw-now" id="now-playing" aria-live="polite">NOW PLAYING · 点一张唱片，换掉这句</p>
 
@@ -613,6 +651,8 @@
         <div>
           <h2>制作人员</h2>
           <p class="aw-liner__lead">白天写代码，晚上听这些人的歌。这个站点把课程作业做成唱片的样子：曲目是项目，内页是过程。</p>
+          <blockquote class="aw-lyric aw-lyric--liner">Melody，脑海中的旋律转个不停<cite>陶喆《Melody》</cite></blockquote>
+          <p class="aw-credits__link"><a class="aw-jump" href="about.html">关于作者 · 毛睿诚 ALLEN MAO →</a></p>
         </div>
         <dl class="aw-credits">
           <div class="aw-credit"><dt>作词</dt><dd>想清楚要解决的问题</dd></div>
