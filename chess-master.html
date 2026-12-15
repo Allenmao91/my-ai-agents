@@ -241,6 +241,7 @@
       <a href="#deepblue">Deep Blue</a>
       <a href="#limits">边界说明</a>
     </div>
+    <blockquote class="aw-lyric">爱像一阵风，吹完它就走<cite>周杰伦《龙卷风》</cite></blockquote>
   </section>
 
   <section class="lab">
@@ -1509,6 +1510,11 @@
   .aw-backbar .track{color:var(--accent);}
   .aw-backbar .sep{flex:1;}
   @media(max-width:640px){.aw-backbar .sep{display:none;}}
+  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
+  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
+  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(-1.5deg);}
+  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
+  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
 </style>
 </body>
 </html>
