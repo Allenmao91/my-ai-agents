@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="毛睿诚 ALLEN MAO 的唱片内页：苏州大学人工智能专业 2026 级，爱看科幻，最爱阿西莫夫《银河帝国》，爱听方大同。">
+  <title>关于 · 毛睿诚 ALLEN MAO — 唱片内页</title>
+
+  <style>
+    @font-face { font-family: 'Outfit'; src: url('./_shared/fonts/Outfit-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Outfit'; src: url('./_shared/fonts/Outfit-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'JetBrainsMono'; src: url('./_shared/fonts/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+  </style>
+
+  <style>
+    :root {
+      --aw-background: #f2ece0;
+      --aw-foreground: #1c1a17;
+      --aw-card: #f8f4ea;
+      --aw-primary: #b23a1f;
+      --aw-primary-foreground: #fdf7ec;
+      --aw-border: #d8cdb6;
+      --aw-ring: #b23a1f;
+      --aw-paper-2: #e9e0cd;
+      --aw-ink: #1c1a17;
+      --aw-ink-2: #6a6152;
+      --aw-ink-3: #9a917f;
+      --aw-brand-line: #d9a894;
+      --aw-night: #16130f;
+      --aw-night-ink: #f1e9da;
+      --aw-night-ink-2: #a99d87;
+      --aw-night-line: #372d23;
+      --aw-font-sans: 'Outfit', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --aw-font-serif: 'Songti SC', 'STSong', 'SimSun', 'Source Han Serif SC', 'Noto Serif SC', Georgia, serif;
+      --aw-font-mono: 'JetBrainsMono', 'Cascadia Code', Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+
+    .aw-page {
+      background: var(--aw-background);
+      color: var(--aw-foreground);
+      font-family: var(--aw-font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .aw-wrap { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 32px; }
+
+    .aw-strip { border-bottom: 1px solid var(--aw-border); background: var(--aw-paper-2); }
+    .aw-strip__inner {
+      display: flex; justify-content: space-between; gap: 16px; padding: 8px 32px;
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--aw-ink-2);
+    }
+
+    .aw-backbar {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 10px 32px; border-bottom: 1px solid var(--aw-border); background: var(--aw-paper-2);
+      font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--aw-ink-2);
+    }
+    .aw-backbar a { color: var(--aw-ink); text-decoration: none; border-bottom: 1px solid transparent; }
+    .aw-backbar a:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+    .aw-backbar .track { color: var(--aw-primary); }
+    .aw-backbar .sep { flex: 1; }
+
+    .aw-about { padding: 58px 0 62px; border-bottom: 1px solid var(--aw-border); }
+    .aw-about__grid { display: grid; grid-template-columns: 34px minmax(0, 1.28fr) minmax(0, 0.72fr); gap: 36px; align-items: stretch; }
+
+    .aw-obi {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      display: flex; align-items: center; justify-content: center;
+      padding: 18px 0; background: var(--aw-primary); color: var(--aw-primary-foreground);
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.28em;
+    }
+
+    .aw-about__body { min-width: 0; }
+
+    .aw-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+    .aw-name__cn {
+      font-family: var(--aw-font-serif); font-weight: 400;
+      font-size: clamp(17px, 1.9vw, 24px); line-height: 1.25;
+      letter-spacing: 0.16em; color: var(--aw-ink-2);
+    }
+    .aw-name__en {
+      font-family: var(--aw-font-serif); font-weight: 600;
+      font-size: clamp(46px, 6.4vw, 82px); line-height: 1.02; letter-spacing: 0.02em;
+    }
+
+    .aw-about__meta { margin: 24px 0 0; font-size: 16px; letter-spacing: 0.04em; color: var(--aw-ink-2); }
+    .aw-about__meta-en {
+      margin: 7px 0 0; font-family: var(--aw-font-mono); font-size: 10px;
+      letter-spacing: 0.16em; text-transform: uppercase; color: var(--aw-ink-3);
+    }
+
+    .aw-bio { list-style: none; margin: 36px 0 0; padding: 0; border-top: 1px solid var(--aw-border); max-width: 64ch; }
+    .aw-bio li {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 18px;
+      padding: 18px 0; border-bottom: 1px dashed var(--aw-border);
+    }
+    .aw-bio__no {
+      font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.14em;
+      color: var(--aw-primary); padding-top: 5px;
+    }
+    .aw-bio p { margin: 0; font-size: 16px; line-height: 1.9; color: var(--aw-ink); }
+
+    .aw-links { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 30px; }
+    .aw-jump {
+      font-size: 13px; color: var(--aw-ink-2); text-decoration: none;
+      border-bottom: 1px solid var(--aw-brand-line); padding-bottom: 2px;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .aw-jump:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+
+    .aw-card {
+      align-self: start; min-width: 0;
+      background: var(--aw-card); border: 1px solid var(--aw-ink);
+      border-top: 3px solid var(--aw-primary);
+      padding: 18px 22px 20px;
+    }
+    .aw-card__top {
+      display: flex; justify-content: space-between; gap: 12px;
+      padding-bottom: 13px; border-bottom: 1px solid var(--aw-border);
+      font-family: var(--aw-font-mono); font-size: 9px; letter-spacing: 0.14em; color: var(--aw-ink-3);
+    }
+    .aw-docket { margin: 0; }
+    .aw-docket > div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--aw-border); }
+    .aw-docket > div:last-child { border-bottom: 0; padding-bottom: 0; }
+    .aw-docket dt {
+      flex: none; padding-top: 2px; font-family: var(--aw-font-mono);
+      font-size: 10px; letter-spacing: 0.12em; color: var(--aw-ink-3);
+    }
+    .aw-docket dd { margin: 0; font-size: 13.5px; line-height: 1.75; text-align: right; color: var(--aw-ink); }
+
+    .aw-inner { background: var(--aw-night); color: var(--aw-night-ink); padding: 64px 0 58px; }
+    .aw-inner__head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 22px;
+    }
+    .aw-inner h2 {
+      margin: 0; font-family: var(--aw-font-serif); font-weight: 600;
+      font-size: clamp(24px, 2.6vw, 32px); letter-spacing: 0.01em;
+    }
+    .aw-inner__meta {
+      font-family: var(--aw-font-mono); font-size: 10px;
+      letter-spacing: 0.14em; color: var(--aw-night-ink-2);
+    }
+    .aw-inner__rows { border-top: 1px solid var(--aw-night-line); }
+    .aw-inner__row {
+      display: grid; grid-template-columns: 44px minmax(0, 1.45fr) minmax(0, 0.8fr);
+      gap: 24px; padding: 22px 4px; border-bottom: 1px solid var(--aw-night-line); align-items: start;
+    }
+    .aw-inner__no { font-family: var(--aw-font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--aw-night-ink-2); padding-top: 4px; }
+    .aw-inner__title { margin: 0; font-family: var(--aw-font-serif); font-size: 21px; letter-spacing: 0.01em; }
+    .aw-inner__desc { margin: 8px 0 0; font-size: 13px; line-height: 1.9; color: var(--aw-night-ink-2); max-width: 54ch; }
+    .aw-inner__tags {
+      font-family: var(--aw-font-mono); font-size: 10.5px; line-height: 1.85;
+      letter-spacing: 0.05em; color: var(--aw-night-ink-2); text-align: right;
+    }
+    .aw-inner__note { margin: 26px 0 0; font-size: 13px; color: var(--aw-night-ink-2); }
+
+    .aw-lyric {
+      display: inline-block; max-width: 260px; padding: 16px 18px 13px;
+      background: #f4ecda; color: #232a3d; border: 1px solid rgba(21, 27, 46, 0.16);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+      transform: rotate(-1.5deg);
+      font-family: var(--aw-font-serif); font-size: 15px; line-height: 1.8;
+      position: relative;
+      margin: 34px 0 0;
+    }
+    .aw-lyric::before {
+      content: ""; position: absolute; top: -9px; left: 50%; width: 72px; height: 17px;
+      margin-left: -36px; background: rgba(224, 112, 79, 0.28); transform: rotate(1.5deg);
+    }
+    .aw-lyric cite {
+      display: block; margin-top: 9px; font-family: var(--aw-font-mono);
+      font-size: 10px; font-style: normal; letter-spacing: 0.06em; color: #5a6274;
+    }
+
+    .aw-foot { border-top: 1px solid var(--aw-border); background: var(--aw-paper-2); }
+    .aw-foot__inner {
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 32px;
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--aw-ink-2);
+    }
+    .aw-foot__inner a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--aw-brand-line); }
+    .aw-foot__inner a:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+
+    .aw-jump:focus-visible, .aw-backbar a:focus-visible, .aw-foot__inner a:focus-visible {
+      outline: 2px solid var(--aw-ring); outline-offset: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .aw-about__grid { grid-template-columns: 1fr; gap: 26px; }
+      .aw-obi { writing-mode: horizontal-tb; justify-content: flex-start; padding: 10px 14px; letter-spacing: 0.24em; }
+      .aw-card { max-width: 520px; }
+      .aw-inner__row { grid-template-columns: 34px minmax(0, 1fr); gap: 8px 14px; }
+      .aw-inner__tags { grid-column: 2; text-align: left; }
+    }
+    @media (max-width: 760px) {
+      .aw-wrap { padding: 0 20px; }
+      .aw-strip__inner { padding: 8px 20px; font-size: 9px; }
+      .aw-strip__inner span:nth-child(2) { display: none; }
+      .aw-backbar { padding: 10px 20px; }
+      .aw-backbar .sep { display: none; }
+      .aw-about { padding: 40px 0 44px; }
+      .aw-name__cn { font-size: 15px; letter-spacing: 0.12em; }
+      .aw-name__en { font-size: 42px; letter-spacing: 0.01em; }
+      .aw-about__meta { margin-top: 20px; font-size: 15px; }
+      .aw-bio { margin-top: 28px; }
+      .aw-bio li { grid-template-columns: 30px minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+      .aw-bio p { font-size: 15px; }
+      .aw-links { gap: 20px; }
+      .aw-inner { padding: 46px 0 42px; }
+      .aw-inner__title { font-size: 18px; }
+      .aw-inner__note { margin-top: 20px; }
+      .aw-foot__inner { justify-content: flex-start; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="aw-page">
+    <div class="aw-strip">
+      <div class="aw-wrap aw-strip__inner">
+        <span>AW-2026 · SIDE A</span>
+        <span>LINER NOTES · 内页</span>
+        <span>HTML / CSS 手工压制</span>
+      </div>
+    </div>
+
+    <div class="aw-backbar">
+      <a href="index.html">← 返回唱片档案</a>
+      <span class="track">LINER NOTES · 关于</span>
+      <span class="sep"></span>
+      <span>AW-2026 · SIDE A</span>
+    </div>
+
+    <header class="aw-about">
+      <div class="aw-wrap aw-about__grid">
+        <div class="aw-obi" aria-hidden="true">个人内页 · LINER NOTES · AW-2026</div>
+
+        <div class="aw-about__body">
+          <h1 class="aw-name">
+            <span class="aw-name__cn">毛睿诚</span>
+            <span class="aw-name__en">ALLEN MAO</span>
+          </h1>
+          <p class="aw-about__meta">苏州大学 · 人工智能专业 · 2026 级</p>
+          <p class="aw-about__meta-en">Suzhou University / Artificial Intelligence / Class of 2026</p>
+
+          <ol class="aw-bio">
+            <li>
+              <span class="aw-bio__no">01</span>
+              <p>毛睿诚，英文名 ALLEN MAO，苏州大学人工智能专业 2026 级。</p>
+            </li>
+            <li>
+              <span class="aw-bio__no">02</span>
+              <p>爱看科幻，最喜欢阿西莫夫的《银河帝国》系列，最近手上翻着的是《科幻世界》。</p>
+            </li>
+            <li>
+              <span class="aw-bio__no">03</span>
+              <p>也爱听歌，方大同是最喜欢的歌手。</p>
+            </li>
+          </ol>
+
+          <div class="aw-links">
+            <a class="aw-jump" href="index.html#tracks">A 面曲目</a>
+            <a class="aw-jump" href="index.html#crate">常听五张</a>
+          </div>
+        </div>
+
+        <aside class="aw-card" aria-label="内页档案卡">
+          <div class="aw-card__top">
+            <span>AW-2026 · LINER</span>
+            <span>01 / 01</span>
+          </div>
+          <dl class="aw-docket">
+            <div><dt>姓名</dt><dd>毛睿诚 / ALLEN MAO</dd></div>
+            <div><dt>学校</dt><dd>苏州大学</dd></div>
+            <div><dt>专业</dt><dd>人工智能 · 2026 级</dd></div>
+            <div><dt>在读</dt><dd>阿西莫夫《银河帝国》系列<br>《科幻世界》</dd></div>
+            <div><dt>在听</dt><dd>方大同</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <section class="aw-inner">
+      <div class="aw-wrap">
+        <div class="aw-inner__head">
+          <h2>唱片内页</h2>
+          <span class="aw-inner__meta">TWO THINGS ON REPEAT</span>
+        </div>
+
+        <div class="aw-inner__rows">
+          <div class="aw-inner__row">
+            <span class="aw-inner__no">A</span>
+            <div>
+              <p class="aw-inner__title">阿西莫夫《银河帝国》系列</p>
+              <p class="aw-inner__desc">最喜欢的科幻。基地、心理史学、机器人三定律，一部部往下读；现在手上翻的是《科幻世界》。</p>
+            </div>
+            <span class="aw-inner__tags">在 读 · 科幻<br>阿西莫夫 / 银河帝国<br>《科幻世界》在读</span>
+          </div>
+
+          <div class="aw-inner__row">
+            <span class="aw-inner__no">B</span>
+            <div>
+              <p class="aw-inner__title">方大同</p>
+              <p class="aw-inner__desc">最喜欢的歌手。首页唱片架的第一张就是他的《回到未来》，点开就能放。</p>
+            </div>
+            <span class="aw-inner__tags">在 听 · Soul / R&amp;B<br>方大同 / 回到未来<br>其余四张见唱片架</span>
+          </div>
+        </div>
+
+        <blockquote class="aw-lyric">千纸鹤，故事还温热<cite>方大同《千纸鹤》</cite></blockquote>
+        <p class="aw-inner__note">这一页只写三行：名字、学校，和一直在读、一直在听的东西。</p>
+      </div>
+    </section>
+
+    <footer class="aw-foot">
+      <div class="aw-wrap aw-foot__inner">
+        <span>AW-2026 · LINER NOTES</span>
+        <span>© 2026 ALLEN MAO</span>
+        <a href="index.html">返回唱片档案</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
