@@ -302,13 +302,14 @@
   <section class="intro">
     <span class="kicker">AI 概论作业 · 搜索与评估可视化</span>
     <h1>让 AI 从 5×5 下到<em>19×19</em></h1>
-    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。</p>
+    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。搜索放在后台 Worker 里跑，落子时页面不会冻住，还能直接看到胜率和它比较过的候选点。</p>
     <div class="doc-nav">
       <a href="#basics">基本思路</a>
       <a href="#kejie">柯洁 vs AlphaGo</a>
       <a href="#limits">边界说明</a>
       <a href="chess-master.html">国际象棋实验室 →</a>
     </div>
+    <blockquote class="aw-lyric">天黑黑，欲落雨<cite>孙燕姿《天黑黑》</cite></blockquote>
   </section>
 
   <section class="lab">
@@ -325,9 +326,9 @@
         <span><i class="sw" style="background:#0c1018;border:1px solid #4a5170"></i>黑 · 你</span>
         <span><i class="sw" style="background:#f2f4fb"></i>白 · AI</span>
         <span><i class="sw" style="background:#e05a4f"></i>最后一手</span>
-        <span><i class="ring"></i>AI 候选落点</span>
+        <span><i class="ring"></i>AI 候选 · 悬停看胜率</span>
       </div>
-      <p class="caption" id="boardCaption">5×5 · 中国规则数子 · 白贴 0.5 目 · 禁止自杀与全局同形再现</p>
+      <p class="caption" id="boardCaption">5×5 · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行</p>
       <div class="result-banner" id="resultBanner"></div>
     </div>
 
@@ -353,8 +354,8 @@
       </div>
 
       <div class="ctrl" id="depthCtrl">
-        <label>搜索深度 <span class="val" id="depthVal">3 层</span></label>
-        <input type="range" id="depth" min="1" max="6" step="1" value="3">
+        <label>搜索深度 <span class="val" id="depthVal">4 层</span></label>
+        <input type="range" id="depth" min="1" max="6" step="1" value="4">
       </div>
 
       <div class="ctrl" id="simsCtrl" style="display:none">
@@ -368,7 +369,18 @@
         <div class="stat"><div class="k" id="s1k">访问节点</div><div class="v" id="s1v">—</div></div>
         <div class="stat"><div class="k" id="s2k">αβ 剪枝</div><div class="v" id="s2v">—</div></div>
         <div class="stat"><div class="k" id="s3k">搜索用时</div><div class="v" id="s3v">—</div></div>
-        <div class="stat"><div class="k" id="s4k">最佳评分</div><div class="v" id="s4v">—</div></div>
+        <div class="stat"><div class="k" id="s4k">白方胜率</div><div class="v" id="s4v">—</div></div>
+      </div>
+
+      <div class="verdict">
+        <div class="verdict-head"><span>WIN PROBABILITY</span><b id="winLabel">—</b></div>
+        <div class="winbar" aria-hidden="true">
+          <i class="b" id="winBlack" style="width:50%"></i>
+          <i class="w" id="winWhite" style="width:50%"></i>
+        </div>
+        <div class="winbar-legend"><span>黑方 <b id="winBlackVal">—</b></span><span><b id="winWhiteVal">—</b> 白方</span></div>
+        <ol class="cand" id="candList"></ol>
+        <p class="verdict-note" id="verdictNote">AI 落子后，这里显示白方胜率，以及它实际比较过的候选点。</p>
       </div>
 
       <div class="predict">
@@ -620,7 +632,7 @@
         <ul>
           <li>每次切换阶数都会<b>重置当前棋局</b>，但保留算法、搜索深度与模拟次数设置。</li>
           <li>棋盘变大后，坐标、星位和候选落点都会按新尺寸重算；19×19 使用标准 A–T 坐标（跳过 I）。</li>
-          <li>搜索深度上限随棋盘收窄：5×5 与 7×7 可到 6 / 5 层，9×9 与 13×13 为 4 层，19×19 为 4 层；实际停在哪一层由当前棋盘的时间预算决定。MCTS 因随机模拟成本过高，13×13 以上自动停用。</li>
+          <li>搜索深度上限随棋盘收窄：5×5 与 7×7 可到 6 层，9×9 以上最高 5 层；实际停在哪一层由当前棋盘的时间预算决定。MCTS 因随机模拟成本过高，13×13 以上自动停用。</li>
         </ul>
       </section>
       <section>
@@ -629,16 +641,18 @@
         <ul>
           <li>棋盘越大，候选落点越集中在现有棋子附近（2 格范围）和星位，避免 361 个点全部穷举。</li>
           <li>结果区的 <b>TWO-PLY PREDICTION</b> 会显示「AI 落子 → 预计回应」；棋盘上的虚线圆圈和「预判」标签就是预计回应点。</li>
-          <li>5×5、7×7、9×9 可以手动增加搜索深度或切换 MCTS；13×13 以上深度上限收窄，超出预算会自动停在上一层。</li>
+          <li>5×5、7×7 可以手动加到 6 层，9×9 以上最高 5 层；13×13 以上不能切换 MCTS，搜索超出预算会自动停在上一层。</li>
           <li>「载入 19×19 示例棋局」只加载一个固定开局供分析，不代表完整棋力或整盘模拟。</li>
         </ul>
       </section>
       <section>
-        <h3><span>03</span>怎么看候选热图和统计</h3>
+        <h3><span>03</span>怎么看胜率、候选热图和统计</h3>
         <ul>
-          <li><b>极小极大模式：</b>热图数字是白方视角评分，正数表示白方占优，负数表示黑方占优。</li>
-          <li><b>MCTS 模式：</b>热图数字是该落点被模拟的次数，越多表示搜索越看好。</li>
-          <li>右侧统计依次展示访问节点、αβ 剪枝、搜索用时和最佳评分；MCTS 则显示模拟次数、根节点胜率与候选落点。</li>
+          <li><b>胜率条：</b>把搜索得到的评分换算成白方胜率，靠左是黑方、靠右是白方；AI 执白，所以它挑的是让白方胜率最高的一手。</li>
+          <li><b>候选点列表：</b>AI 实际比较过的前 5 个落点，百分比是各自的白方胜率，右边一列是原始评分，朱砂色一行就是它的选择。</li>
+          <li><b>极小极大模式：</b>棋盘热图上的数字同样是白方胜率；鼠标悬停可以看到原始评分。</li>
+          <li><b>MCTS 模式：</b>热图数字是该落点被模拟的次数，越多表示搜索越看好，悬停可看模拟胜率。</li>
+          <li>右侧统计依次展示访问节点、αβ 剪枝、搜索用时和胜率；MCTS 则显示模拟次数、白方胜率与候选落点数。搜索在 Worker 中运行，计算时页面仍可滚动。</li>
         </ul>
       </section>
       <section>
@@ -648,7 +662,7 @@
           <li>复盘只读取真实棋谱，不会改变上面的对局；关闭弹窗后可以继续下棋。</li>
         </ul>
       </section>
-      <p class="modal-note">说明：这是一个教学演示页面，用搜索机制近似「预测两步」，不是 AlphaGo 级别的棋力模型。胜负请以多盘固定条件对弈评估。</p>
+      <p class="modal-note">说明：这是一个教学演示页面，用搜索机制近似「挑候选、估形势、往前推演」，不是 AlphaGo 级别的棋力模型。胜负请以多盘固定条件对弈评估。</p>
     </div>
     <div class="modal-foot">
       <button class="btn" id="helpOk" type="button">开始使用</button>
@@ -749,14 +763,15 @@
     }
     const arr = [];
     const mid = (n - 1) / 2;
+    // 边角权重：三、四线价值最高，一线与中腹依次递减
+    const ideal = n >= 13 ? 3.4 : 3;
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
-        const edge = Math.min(r, c, n - 1 - r, n - 1 - c);
-        let w = 1 + edge * 0.55;
-        w += Math.max(0, 2 - Math.abs(r - mid) - Math.abs(c - mid)) * 0.5;
-        if (n >= 9 && (r === 3 || r === n - 4) && (c === 3 || c === n - 4)) w += 1.2;
-        if (r === mid && c === mid) w += 1;
-        arr.push(w);
+        const line = Math.min(r, c, n - 1 - r, n - 1 - c) + 1;
+        let w = 4.2 - Math.abs(line - ideal) * 1.1;
+        if (line === 1) w -= 1.1;
+        if (r === mid && c === mid) w += 0.7;
+        arr.push(Math.max(0.4, w));
       }
     }
     return arr;
@@ -913,7 +928,7 @@ ce dc cf dg be
     return moves;
   }
 
-  function areaScore(board) {
+  function areaScore(board, minBorder = 1) {
     let black = 0, white = 0;
     const seen = new Uint8Array(N * N);
     for (let i = 0; i < N * N; i++) {
@@ -924,6 +939,7 @@ ce dc cf dg be
       if (board[i] !== EMPTY || seen[i]) continue;
       const region = [];
       const border = new Set();
+      const borderStones = new Set();
       const stack = [i];
       seen[i] = 1;
       while (stack.length) {
@@ -934,10 +950,11 @@ ce dc cf dg be
             if (!seen[q]) { seen[q] = 1; stack.push(q); }
           } else {
             border.add(board[q]);
+            borderStones.add(q);
           }
         }
       }
-      if (border.size === 1) {
+      if (border.size === 1 && borderStones.size >= minBorder) {
         if (border.has(BLACK)) black += region.length;
         else white += region.length;
       }
@@ -946,36 +963,55 @@ ce dc cf dg be
   }
 
   function evalBoard(board) {
-    let stone = 0, lib = 0, pos = 0;
-    const seen = new Uint8Array(N * N);
-    for (let i = 0; i < N * N; i++) {
+    const total = N * N;
+    let stone = 0, libTerm = 0, pos = 0, atariTerm = 0, eyeTerm = 0;
+    const seen = new Uint8Array(total);
+    const eyeMark = new Uint8Array(total);
+    for (let i = 0; i < total; i++) {
       const c = board[i];
       if (c === EMPTY) continue;
-      stone += c === WHITE ? 1 : -1;
-      pos += (c === WHITE ? 1 : -1) * POS[i];
-      if (!seen[i]) {
-        const g = groupInfo(board, i);
-        for (const s of g.stones) seen[s] = 1;
-        lib += (c === WHITE ? 1 : -1) * Math.min(g.liberties, 4);
+      const sign = c === WHITE ? 1 : -1;
+      stone += sign;
+      pos += sign * POS[i];
+      if (seen[i]) continue;
+      const g = groupInfo(board, i);
+      for (const s of g.stones) seen[s] = 1;
+      const L = g.liberties;
+      libTerm += sign * Math.min(L, 5);
+      // 被打吃：块的归属方要扣分
+      if (L === 1) atariTerm -= sign * (2 + g.stones.length * 0.5);
+      // 真眼近似：四邻全为己方棋子的空点
+      let eyes = 0;
+      for (const s of g.stones) {
+        for (const q of ADJ[s]) {
+          if (board[q] !== EMPTY || eyeMark[q]) continue;
+          let own = true;
+          for (const t of ADJ[q]) {
+            if (board[t] !== c) { own = false; break; }
+          }
+          if (own) { eyeMark[q] = 1; eyes++; }
+        }
       }
+      if (eyes) eyeTerm += sign * Math.min(eyes, 3) * 1.6;
     }
-    const sc = areaScore(board);
-    return (sc.white - sc.black) * 0.8 + stone * 5 + lib * 1.3 + pos * 0.45;
+    const sc = areaScore(board, 2);
+    // 开局阶段棋子少，不能被单个子“围住”的空区骗成实地
+    const density = Math.min(1, (sc.black + sc.white) / (total * 0.35));
+    const areaW = 0.15 + 0.75 * density;
+    return (sc.white - sc.black) * areaW + stone * 4 + libTerm * 1.1 + pos * 0.4 + atariTerm * 1.4 + eyeTerm;
   }
 
   /* ================= 2. 极小极大 + αβ ================= */
   function maxDepthForSize() {
-    if (N >= 19) return 4;
-    if (N >= 13) return 5;
-    if (N >= 9) return 4;
+    if (N >= 9) return 5;
     return 6;
   }
 
   function timeBudgetForSize() {
-    if (N >= 19) return 900;
-    if (N >= 13) return 900;
-    if (N >= 9) return 1300;
-    return 1100;
+    if (N >= 19) return 1600;
+    if (N >= 13) return 1200;
+    if (N >= 9) return 1100;
+    return 900;
   }
 
   function nearbyMoves(board, color) {
@@ -1005,15 +1041,23 @@ ce dc cf dg be
     return legal.slice(0, N >= 19 ? 60 : 80);
   }
 
-  function orderedMoves(board, color) {
+  function orderedMoves(board, color, stats, ply) {
     const opp = other(color);
-    const base = N >= 13 ? nearbyMoves(board, color) : legalMoves(board, color);
+    // 9×9 起把候选收拢到棋子附近，用同样的预算换更深的搜索
+    const base = N >= 9 ? nearbyMoves(board, color) : legalMoves(board, color);
+    const killers = stats && stats.killers && stats.killers[ply] ? stats.killers[ply] : null;
+    const history = stats && stats.history ? stats.history : null;
     const scored = [];
     for (const i of base) {
       const res = tryMove(board, i, color);
       if (!res) continue;
       let quick = res.captured * 30 + POS[i] * 0.8;
       for (const q of ADJ[i]) if (board[q] === opp) quick += 3;
+      if (history) quick += Math.min(history[i], 600) * 0.05;
+      if (killers) {
+        if (killers[0] === i) quick += 26;
+        else if (killers[1] === i) quick += 13;
+      }
       scored.push({ move: i, board: res.board, quick });
     }
     scored.sort((a, b) => b.quick - a.quick);
@@ -1022,13 +1066,14 @@ ce dc cf dg be
 
   function minimax(board, color, depth, alpha, beta, stats) {
     stats.nodes++;
-    if (depth === 0) return evalBoard(board);
+    const tempo = N >= 13 ? 2.2 : N >= 9 ? 2 : 1.6;
+    if (depth === 0) return evalBoard(board) + (color === WHITE ? tempo : -tempo);
     if (stats.nodes > stats.maxNodes || performance.now() > stats.deadline) {
       stats.aborted = true;
-      return evalBoard(board);
+      return evalBoard(board) + (color === WHITE ? tempo : -tempo);
     }
-    const moves = orderedMoves(board, color);
-    if (!moves.length) return evalBoard(board);
+    const moves = orderedMoves(board, color, stats, depth);
+    if (!moves.length) return evalBoard(board) + (color === WHITE ? tempo : -tempo);
     if (color === WHITE) {
       let best = -Infinity;
       for (let k = 0; k < moves.length; k++) {
@@ -1038,6 +1083,7 @@ ce dc cf dg be
         if (alpha >= beta) {
           stats.cuts++;
           stats.pruned += moves.length - k - 1;
+          noteCutoff(stats, depth, moves[k].move);
           break;
         }
       }
@@ -1051,14 +1097,35 @@ ce dc cf dg be
       if (alpha >= beta) {
         stats.cuts++;
         stats.pruned += moves.length - k - 1;
+        noteCutoff(stats, depth, moves[k].move);
         break;
       }
     }
     return best;
   }
 
-  function minimaxRoot(board, color, depth, stats) {
+  // 杀手着法 + 历史启发：被剪枝证明有效的落点，下次优先尝试
+  function noteCutoff(stats, depth, move) {
+    if (stats.history) stats.history[move] += depth * depth;
+    if (stats.killers) {
+      const ks = stats.killers[depth] || (stats.killers[depth] = []);
+      if (ks[0] !== move) {
+        ks[1] = ks[0];
+        ks[0] = move;
+      }
+    }
+  }
+
+  function minimaxRoot(board, color, depth, stats, prev) {
     const moves = orderedMoves(board, color);
+    if (prev && prev.size) {
+      // 上一轮迭代的结果优先展开，下一层通常能少算很多分支
+      moves.sort((a, b) => {
+        const va = prev.has(a.move) ? prev.get(a.move) : (color === WHITE ? -1e9 : 1e9);
+        const vb = prev.has(b.move) ? prev.get(b.move) : (color === WHITE ? -1e9 : 1e9);
+        return color === WHITE ? vb - va : va - vb;
+      });
+    }
     const results = [];
     let bestMove = moves.length ? moves[0].move : null;
     let bestVal = color === WHITE ? -Infinity : Infinity;
@@ -1078,24 +1145,142 @@ ce dc cf dg be
     return { move: bestMove, value: bestVal, results, aborted: !!stats.aborted };
   }
 
-  // 迭代加深：逐层加深，超出时间预算就停在上一层的结果
+  // 迭代加深：用上一层的耗时预估下一层是否跑得完，跑不完就停在当前层，避免白等一个预算
   function searchBest(board, color, maxDepth, budgetMs) {
     const t0 = performance.now();
     let best = null;
+    let prevCost = 0;
+    let lastCost = 0;
+    let prev = null;
+    const history = new Float32Array(N * N);
+    const killers = [];
     for (let d = 1; d <= maxDepth; d++) {
+      const spent = performance.now() - t0;
+      if (best && spent > budgetMs * 0.3) {
+        const growth = prevCost > 0 ? Math.min(40, Math.max(2.5, lastCost / prevCost)) : 12;
+        if (spent + lastCost * growth > budgetMs) break;
+      }
       const stats = {
         nodes: 0, cuts: 0, pruned: 0,
-        maxNodes: 400000, deadline: t0 + budgetMs, aborted: false
+        maxNodes: 400000, deadline: t0 + budgetMs, aborted: false,
+        history, killers
       };
-      const res = minimaxRoot(board, color, d, stats);
+      const res = minimaxRoot(board, color, d, stats, prev);
       if (res.aborted && best) break;
+      prevCost = lastCost;
+      lastCost = performance.now() - t0 - spent;
       res.depth = d;
       res.stats = stats;
       best = res;
+      prev = new Map(res.results.map(r => [r.move, r.value]));
+      if (typeof onIter === 'function') onIter(res, d);
       if (res.aborted) break;
-      if (performance.now() - t0 > budgetMs * 0.35) break;
     }
     return best || { move: null, value: 0, results: [], depth: 0, aborted: true, stats: { nodes: 0, cuts: 0, pruned: 0 } };
+  }
+
+  /* ================= 2.5 Web Worker：搜索不再占住主线程 ================= */
+  let engineWorker = null;
+  let searchJobId = 0;
+  const searchJobs = new Map();
+
+  // 直接用页面里的引擎函数拼出 Worker 源码，保证两边评估/搜索完全一致
+  function engineSource() {
+    return [
+      `'use strict';`,
+      `let N = 5, ADJ = buildAdj(5), POS = buildPos(5);`,
+      `const EMPTY = 0, BLACK = 1, WHITE = 2;`,
+      `const other = ${other.toString()};`,
+      `const idx = ${idx.toString()};`,
+      `const rowOf = ${rowOf.toString()};`,
+      `const colOf = ${colOf.toString()};`,
+      buildAdj.toString(),
+      buildPos.toString(),
+      starPoints.toString(),
+      groupInfo.toString(),
+      tryMove.toString(),
+      legalMoves.toString(),
+      areaScore.toString(),
+      evalBoard.toString(),
+      nearbyMoves.toString(),
+      orderedMoves.toString(),
+      `let onIter = null;`,
+      minimax.toString(),
+      minimaxRoot.toString(),
+      noteCutoff.toString(),
+      searchBest.toString(),
+      `function setSize(n) { if (n === N) return; N = n; ADJ = buildAdj(n); POS = buildPos(n); }`,
+      `self.onmessage = e => {
+        const msg = e.data;
+        if (!msg || msg.type !== 'search') return;
+        setSize(msg.size);
+        const t0 = performance.now();
+        onIter = (res, d) => self.postMessage({
+          id: msg.id, type: 'progress', depth: d,
+          nodes: res.stats.nodes, ms: performance.now() - t0
+        });
+        const out = searchBest(msg.board, msg.color, msg.depth, msg.budget);
+        onIter = null;
+        self.postMessage({
+          id: msg.id, type: 'done', move: out.move, value: out.value,
+          results: out.results, depth: out.depth, aborted: out.aborted,
+          stats: { nodes: out.stats.nodes, cuts: out.stats.cuts, pruned: out.stats.pruned },
+          ms: performance.now() - t0
+        });
+      };`
+    ].join('\n');
+  }
+
+  function failWorker() {
+    for (const job of searchJobs.values()) {
+      clearTimeout(job.timer);
+      job.resolve(null);
+    }
+    searchJobs.clear();
+    if (engineWorker) { try { engineWorker.terminate(); } catch (err) { /* 已失效 */ } }
+    engineWorker = null;
+  }
+
+  function getEngineWorker() {
+    if (engineWorker) return engineWorker;
+    try {
+      const url = URL.createObjectURL(new Blob([engineSource()], { type: 'text/javascript' }));
+      const w = new Worker(url);
+      w.onmessage = e => {
+        const msg = e.data;
+        const job = searchJobs.get(msg.id);
+        if (!job) return;
+        if (msg.type === 'progress') {
+          if (job.onProgress) job.onProgress(msg);
+          return;
+        }
+        clearTimeout(job.timer);
+        searchJobs.delete(msg.id);
+        job.resolve(msg);
+      };
+      w.onerror = () => failWorker();
+      engineWorker = w;
+    } catch (err) {
+      engineWorker = null;
+    }
+    return engineWorker;
+  }
+
+  function searchInWorker(board, color, depth, budget, onProgress) {
+    const worker = getEngineWorker();
+    if (!worker) return Promise.resolve(null);
+    const id = ++searchJobId;
+    return new Promise(resolve => {
+      const job = { resolve, onProgress, timer: 0 };
+      job.timer = setTimeout(() => {
+        if (!searchJobs.has(id)) return;
+        searchJobs.delete(id);
+        resolve(null);
+        failWorker();
+      }, budget + 5000);
+      searchJobs.set(id, job);
+      worker.postMessage({ type: 'search', id, size: N, board: board.slice(), color, depth, budget });
+    });
   }
 
   /* ================= 3. 蒙特卡洛树搜索 ================= */
@@ -1229,6 +1414,9 @@ ce dc cf dg be
     progressBar: $('progressBar'),
     s1k: $('s1k'), s1v: $('s1v'), s2k: $('s2k'), s2v: $('s2v'),
     s3k: $('s3k'), s3v: $('s3v'), s4k: $('s4k'), s4v: $('s4v'),
+    winLabel: $('winLabel'), winWhite: $('winWhite'), winBlack: $('winBlack'),
+    winWhiteVal: $('winWhiteVal'), winBlackVal: $('winBlackVal'),
+    candList: $('candList'), verdictNote: $('verdictNote'),
     newBtn: $('newBtn'), passBtn: $('passBtn'), undoBtn: $('undoBtn'), selfBtn: $('selfBtn'),
     overlayToggle: $('overlayToggle'), algoSeg: $('algoSeg'), stage: $('stage'),
     sizeVal: $('sizeVal'), sizeNote: $('sizeNote'), sizeDots: $('sizeDots'),
@@ -1255,7 +1443,7 @@ ce dc cf dg be
       auto: false,
       overlay: true,
       algo: 'minimax',
-      depth: 3,
+      depth: 4,
       sims: 300,
       lastMove: null,
       captures: { 1: 0, 2: 0 },
@@ -1272,11 +1460,87 @@ ce dc cf dg be
   let state = freshState();
 
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-  const whiteView = (v, color) => (color === WHITE ? v : -v);
   const signed = v => (v >= 0 ? '+' : '') + v.toFixed(1);
   const pct = v => Math.round(v * 100) + '%';
   const fmtMs = ms => (ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s');
-  const rootWin = out => (out.color === WHITE ? out.value : 1 - out.value);
+
+  // 把评估分换算成白方胜率：棋盘越大，一个「目」的分量越轻
+  function winScale() {
+    return N >= 19 ? 10 : N >= 13 ? 8.5 : N >= 9 ? 7.5 : N >= 7 ? 6 : 5;
+  }
+  function winRateOf(v) {
+    const p = 1 / (1 + Math.exp(-v / winScale()));
+    return Math.min(.97, Math.max(.03, p));
+  }
+  function outWinRate(out) {
+    if (!out) return null;
+    if (out.kind === 'mcts') return Math.min(.97, Math.max(.03, out.value));
+    return winRateOf(out.value);
+  }
+
+  function renderVerdict() {
+    const out = state.overlayData;
+    const wr = outWinRate(out);
+    if (wr === null || !out.results || !out.results.length) {
+      dom.winLabel.textContent = '—';
+      dom.winWhite.style.width = '50%';
+      dom.winBlack.style.width = '50%';
+      dom.winWhiteVal.textContent = '—';
+      dom.winBlackVal.textContent = '—';
+      dom.candList.innerHTML = '';
+      dom.verdictNote.textContent = 'AI 落子后，这里显示白方胜率，以及它实际比较过的候选点。';
+      return;
+    }
+
+    const whitePct = Math.round(wr * 100);
+    dom.winLabel.textContent = `白方 ${whitePct}%`;
+    dom.winWhite.style.width = whitePct + '%';
+    dom.winBlack.style.width = (100 - whitePct) + '%';
+    dom.winWhiteVal.textContent = whitePct + '%';
+    dom.winBlackVal.textContent = (100 - whitePct) + '%';
+
+    const list = out.results.slice().sort((a, b) => out.kind === 'mcts'
+      ? b.visits - a.visits
+      : (out.color === WHITE ? b.value - a.value : a.value - b.value));
+
+    dom.candList.innerHTML = '';
+    for (const r of list.slice(0, 5)) {
+      const rate = out.kind === 'mcts' ? r.winRate : winRateOf(r.value);
+      const li = document.createElement('li');
+      if (r.move === out.move) li.className = 'best';
+      const rk = document.createElement('span'); rk.className = 'rk';
+      rk.textContent = String(dom.candList.children.length + 1);
+      const mv = document.createElement('span'); mv.className = 'mv';
+      mv.textContent = coordName(r.move);
+      const bar = document.createElement('span'); bar.className = 'bar';
+      const fill = document.createElement('i');
+      fill.style.width = Math.max(3, Math.round(rate * 100)) + '%';
+      bar.append(fill);
+      const p = document.createElement('span'); p.className = 'p';
+      p.textContent = Math.round(rate * 100) + '%';
+      const sc = document.createElement('span'); sc.className = 'sc';
+      sc.textContent = out.kind === 'mcts' ? r.visits + ' 次' : signed(r.value);
+      li.append(rk, mv, bar, p, sc);
+      dom.candList.append(li);
+    }
+
+    const bestCoord = out.move !== null ? coordName(out.move) : '停一手';
+    if (out.kind === 'mcts') {
+      const top = list[0];
+      dom.verdictNote.textContent = `模拟 ${out.simulations.toLocaleString('en-US')} 局后选 ${bestCoord}：该点被访问 ${top.visits} 次，白方模拟胜率 ${Math.round(top.winRate * 100)}%。`;
+    } else {
+      const second = list[1];
+      const base = `比较 ${out.results.length} 个候选、算到第 ${out.depth} 层后选 ${bestCoord}，估算白方胜率 ${whitePct}%`;
+      if (!second) {
+        dom.verdictNote.textContent = `${base}。`;
+      } else {
+        const gap = Math.abs(second.value - list[0].value);
+        dom.verdictNote.textContent = gap < 0.05
+          ? `${base}；前几手评分几乎相同，说明它认为当前局面下差别不大。`
+          : `${base}；次优 ${coordName(second.move)} 为 ${Math.round(winRateOf(second.value) * 100)}%。`;
+      }
+    }
+  }
 
   function cx(i) { return PAD + colOf(i) * GAP; }
   function cy(i) { return PAD + rowOf(i) * GAP; }
@@ -1452,21 +1716,21 @@ ce dc cf dg be
       entries = entries.map(r => ({ move: r.move, weight: r.visits / max, label: String(r.visits) }));
     } else {
       entries = list
-        .map(r => ({ move: r.move, wv: whiteView(r.value, out.color), raw: r.value }))
+        .map(r => ({ move: r.move, wr: winRateOf(r.value), raw: r.value }))
         .sort((a, b) => (out.color === WHITE ? b.raw - a.raw : a.raw - b.raw))
-        .slice(0, 6)
-        .map(r => ({ move: r.move, weight: Math.min(1, Math.abs(r.wv) / 6), label: signed(r.wv), good: r.wv >= 0 }));
+        .slice(0, 5)
+        .map(r => ({ move: r.move, weight: r.wr, label: Math.round(r.wr * 100) + '%', good: r.wr >= .5 }));
     }
 
     for (const e of entries) {
       const x = cx(e.move), y = cy(e.move);
-      const cyan = e.good === undefined ? true : e.good;
-      const rgb = cyan ? '34,211,238' : '124,92,255';
+      const warm = e.good === undefined ? true : e.good;
+      const rgb = warm ? '178,72,46' : '74,80,96';
       ctx.beginPath();
       ctx.arc(x, y, STONE_R * .86, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${rgb},${(0.12 + 0.34 * e.weight).toFixed(3)})`;
+      ctx.fillStyle = `rgba(${rgb},${(0.1 + 0.32 * Math.min(1, e.weight)).toFixed(3)})`;
       ctx.fill();
-      ctx.strokeStyle = `rgba(${rgb},.68)`;
+      ctx.strokeStyle = `rgba(${rgb},.62)`;
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
@@ -1497,10 +1761,9 @@ ce dc cf dg be
       const r = out.results.find(x => x.move === i);
       if (r) {
         if (out.kind === 'mcts') {
-          const wr = out.color === WHITE ? r.winRate : 1 - r.winRate;
-          txt += ` · ${r.visits} 次模拟 · ${pct(wr)}`;
+          txt += ` · ${r.visits} 次模拟 · 白胜 ${pct(r.winRate)}`;
         } else {
-          txt += ` · 评分 ${signed(whiteView(r.value, out.color))}`;
+          txt += ` · 白胜 ${pct(winRateOf(r.value))} · 评分 ${signed(r.value)}`;
         }
       }
     }
@@ -1582,14 +1845,15 @@ ce dc cf dg be
     }
     syncSizeUI();
     updatePredictionUI();
+    renderVerdict();
   }
 
   function syncSizeUI() {
     dom.sizeVal.textContent = `${N} × ${N}`;
     dom.sizeNote.textContent = N >= 19
-      ? '现实棋盘 19×19：只预判两步，候选限制在棋子附近，不模拟整盘。'
+      ? '现实棋盘 19×19：搜索在 Worker 中按时间预算运行，候选限制在棋子附近；落子后只预判两步。'
       : N >= 13
-        ? '大盘模式：只预判两步，搜索范围限制在棋子附近。'
+        ? '大盘模式：搜索在 Worker 中运行，界面不冻结；落子后只预判两步。'
         : '升阶会重置棋局；阶数越高，搜索成本越大。';
     dom.downBtn.disabled = state.thinking || N === SIZES[0];
     dom.upBtn.disabled = state.thinking || N === SIZES[SIZES.length - 1];
@@ -1601,8 +1865,8 @@ ce dc cf dg be
       dom.sizeDots.append(dot);
     }
     dom.boardCaption.textContent = N >= 19
-      ? '19×19 现实棋盘 · 中国规则数子 · 白贴 0.5 目 · AI 仅做两步预判'
-      : `${N}×${N} · 中国规则数子 · 白贴 0.5 目 · 禁止自杀与全局同形再现`;
+      ? '19×19 现实棋盘 · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行'
+      : `${N}×${N} · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行`;
   }
 
   function updatePredictionUI() {
@@ -1621,9 +1885,9 @@ ce dc cf dg be
   function resetStats() {
     if (state.algo === 'minimax') {
       dom.s1k.textContent = '访问节点'; dom.s2k.textContent = 'αβ 剪枝';
-      dom.s3k.textContent = '搜索用时'; dom.s4k.textContent = '最佳评分';
+      dom.s3k.textContent = '搜索用时'; dom.s4k.textContent = '白方胜率';
     } else {
-      dom.s1k.textContent = '模拟次数'; dom.s2k.textContent = '根节点胜率';
+      dom.s1k.textContent = '模拟次数'; dom.s2k.textContent = '白方胜率';
       dom.s3k.textContent = '搜索用时'; dom.s4k.textContent = '候选落点';
     }
     dom.s1v.textContent = '—'; dom.s2v.textContent = '—';
@@ -1633,19 +1897,22 @@ ce dc cf dg be
   }
 
   function updateStats(out) {
+    const wr = outWinRate(out);
     if (out.kind === 'mcts') {
       dom.s1v.textContent = out.simulations;
-      dom.s2v.textContent = pct(rootWin(out));
+      dom.s2v.textContent = pct(wr);
+      dom.s2v.className = 'v ' + (wr >= .5 ? 'good' : 'warn');
       dom.s3v.textContent = fmtMs(out.ms);
       dom.s4v.textContent = out.results.length;
-      dom.s2v.className = 'v ' + (rootWin(out) >= .5 ? 'good' : 'warn');
+      dom.s4v.className = 'v';
     } else {
       dom.s1v.textContent = out.stats.nodes.toLocaleString('en-US');
       dom.s2v.textContent = out.stats.cuts.toLocaleString('en-US');
       dom.s2v.title = `跳过 ${out.stats.pruned} 个分支`;
-      dom.s3v.textContent = fmtMs(out.ms);
-      dom.s4v.textContent = signed(whiteView(out.value, out.color));
-      dom.s4v.className = 'v ' + (whiteView(out.value, out.color) >= 0 ? 'accent' : 'warn');
+      dom.s3v.textContent = fmtMs(out.ms).replace(' ', '') + (out.depth ? ' · ' + out.depth + '层' : '');
+      dom.s4v.textContent = pct(wr);
+      dom.s4v.title = '白方视角评分 ' + signed(out.value);
+      dom.s4v.className = 'v ' + (wr >= .5 ? 'good' : 'warn');
     }
   }
 
@@ -1785,6 +2052,25 @@ ce dc cf dg be
     });
   }
 
+  let searchTicker = null;
+
+  function startSearchTicker(t0, budget) {
+    stopSearchTicker();
+    searchTicker = setInterval(() => {
+      if (!state.thinking) return;
+      const elapsed = performance.now() - t0;
+      state.progress = Math.min(.97, elapsed / budget);
+      dom.progressBar.style.width = (state.progress * 100).toFixed(1) + '%';
+    }, 100);
+  }
+
+  function stopSearchTicker() {
+    if (searchTicker) {
+      clearInterval(searchTicker);
+      searchTicker = null;
+    }
+  }
+
   async function aiMove(color) {
     if (state.thinking || state.gameOver) return false;
     state.thinking = true;
@@ -1794,14 +2080,30 @@ ce dc cf dg be
     draw();
     await sleep(50);
 
+    const budget = timeBudgetForSize();
     const t0 = performance.now();
     let out;
     if (state.algo === 'minimax') {
-      const res = searchBest(state.board, color, state.depth, timeBudgetForSize());
+      startSearchTicker(t0, budget);
+      const res = await searchInWorker(state.board, color, state.depth, budget, msg => {
+        state.progress = Math.min(.97, (msg.ms || 0) / budget);
+        dom.progressBar.style.width = (state.progress * 100).toFixed(1) + '%';
+        setStatus(`AI 搜索中 · 已算到第 ${msg.depth} 层 · ${msg.nodes.toLocaleString('en-US')} 节点`);
+      });
+      let r = res;
+      if (!r) {
+        // 极少数不支持 Worker 的环境：退回主线程同步搜索
+        r = searchBest(state.board, color, state.depth, budget);
+        r.ms = performance.now() - t0;
+      }
+      stopSearchTicker();
       out = {
-        kind: 'minimax', move: res.move, value: res.value,
-        results: res.results, color, stats: res.stats, depth: res.depth,
-        ms: performance.now() - t0, aborted: res.aborted
+        kind: 'minimax', move: r.move, value: r.value,
+        results: r.results || [], color,
+        stats: r.stats || { nodes: 0, cuts: 0, pruned: 0 },
+        depth: r.depth || 0,
+        ms: r.ms != null ? r.ms : performance.now() - t0,
+        aborted: !!r.aborted
       };
     } else {
       out = await runMCTSAsync(state.board, color, state.sims);
@@ -1970,9 +2272,7 @@ ce dc cf dg be
 
   /* ================= 6. 初始化与事件 ================= */
   function applyAlgoUI() {
-    dom.engineLabel.textContent = state.algo === 'minimax'
-      ? (N >= 13 ? 'MINIMAX · 2-PLY' : 'MINIMAX')
-      : 'MCTS';
+    dom.engineLabel.textContent = state.algo === 'minimax' ? 'MINIMAX · WORKER' : 'MCTS';
     dom.depthCtrl.style.display = state.algo === 'minimax' ? '' : 'none';
     dom.simsCtrl.style.display = state.algo === 'mcts' ? '' : 'none';
     dom.depth.max = maxDepthForSize();
@@ -1981,8 +2281,8 @@ ce dc cf dg be
     }
     dom.algoNote.textContent = state.algo === 'minimax'
       ? (N >= 13
-        ? '大盘只预判两步：先评估 AI 落子，再推演对手最佳回应；候选落点限制在棋子附近，避免全盘穷举。'
-        : '向前展开走法，到达深度上限后给局面打分，再按「白方最大化、黑方最小化」回传；αβ 会剪掉已不可能改变结论的分支。')
+        ? '搜索在后台 Worker 里按时间预算逐层加深，候选落点限制在棋子附近；落子后仍只做两步预判。'
+        : '搜索在后台 Worker 里展开走法，到达深度上限后给局面打分，再按「白方最大化、黑方最小化」回传；杀手着法与历史启发会让好棋更早被尝试。')
       : '反复模拟并统计各落点胜率：表现好的分支获得更多计算，不确定的分支保留探索机会，再把结果回传更新节点价值。';
     resetStats();
   }
@@ -2303,6 +2603,37 @@ ce dc cf dg be
   .aw-backbar .track{color:var(--accent);}
   .aw-backbar .sep{flex:1;}
   @media(max-width:640px){.aw-backbar .sep{display:none;}}
+  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(-1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
+  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
+  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(1.5deg);}
+  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
+  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
+
+  /* === 胜率条与候选点列表 === */
+  .verdict{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.62rem .75rem .55rem;margin-bottom:.8rem}
+  .verdict-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.62rem;letter-spacing:.08em;color:#8a7c67;margin-bottom:.38rem}
+  .verdict-head b{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.88rem;letter-spacing:0;color:var(--fg)}
+  .winbar{display:flex;height:7px;border-radius:999px;overflow:hidden;border:1px solid var(--rule);background:#14100c}
+  .winbar i{display:block;height:100%;transition:width .35s ease}
+  .winbar .w{background:#efe4cf}
+  .winbar .b{background:#3a3128}
+  .winbar-legend{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin:.28rem 0 .42rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace}
+  .winbar-legend b{color:var(--accent2);font-weight:600}
+  .cand{list-style:none;display:flex;flex-direction:column;gap:.16rem;margin:0 0 .38rem}
+  .cand li{display:flex;align-items:center;gap:.4rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.68rem;color:var(--muted)}
+  .cand .rk{width:1.1em;color:#8a7c67}
+  .cand .mv{width:2.9em;color:var(--fg);font-weight:600}
+  .cand .bar{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+  .cand .bar i{display:block;height:100%;background:var(--accent2);opacity:.75}
+  .cand .p{width:3.1em;text-align:right;color:var(--accent2)}
+  .cand .sc{width:3.6em;text-align:right;color:#8a7c67;font-size:.62rem}
+  .cand li.best .mv,.cand li.best .p{color:var(--accent)}
+  .cand li.best .bar i{background:var(--accent);opacity:1}
+  .verdict-note{font-size:.66rem;line-height:1.5;color:#8a7c67}
+  @media(max-width:680px){
+    .top a.back{display:none}
+    .top .brand{font-size:.95rem}
+  }
 </style>
 </body>
 </html>
