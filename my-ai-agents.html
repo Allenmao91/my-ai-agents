@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=index.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="个人学习成果档案：AI 自动化实践、MLP 学习参数可视化与围棋 AI 搜索实验。">
+  <title>已迁移 · 我的唱片档案</title>
+
+  <style>
+    /* === Font faces === */
+    @font-face {
+      font-family: 'Outfit';
+      src: url('./_shared/fonts/Outfit-Regular.ttf') format('truetype');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'Outfit';
+      src: url('./_shared/fonts/Outfit-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: 'JetBrainsMono';
+      src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype');
+      font-weight: 400;
+    }
+    @font-face {
+      font-family: 'JetBrainsMono';
+      src: url('./_shared/fonts/JetBrainsMono-Bold.ttf') format('truetype');
+      font-weight: 700;
+    }
+  </style>
+
+  <style>
+    :root {
+      --bg: #f6f7fd;
+      --bg2: #ffffff;
+      --ink: #171d33;
+      --muted: #5c6379;
+      --rule: #e4e7f2;
+      --accent: #4f46e5;
+      --accent2: #0891b2;
+      --accent-soft: rgba(79, 70, 229, 0.08);
+      --accent2-soft: rgba(8, 145, 178, 0.10);
+      --accent-line: rgba(79, 70, 229, 0.16);
+      --shadow: rgba(23, 29, 51, 0.07);
+      --font: 'Outfit', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --font-mono: 'JetBrainsMono', Consolas, 'Courier New', monospace;
+      --max: 1080px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; height: auto; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); }
+    mark.key { background: none; color: var(--accent); font-weight: 600; }
+    .container { max-width: var(--max); margin: 0 auto; padding: 0 1.5rem; }
+
+    /* === Hero === */
+    .hero {
+      position: relative; overflow: hidden;
+      background:
+        radial-gradient(60% 90% at 85% 10%, var(--accent2-soft), transparent 60%),
+        radial-gradient(50% 80% at 8% 90%, var(--accent-soft), transparent 60%),
+        var(--bg);
+      border-bottom: 1px solid var(--rule);
+    }
+    nav.top { display: flex; align-items: center; justify-content: space-between; padding: 1.4rem 0; }
+    nav.top .brand {
+      font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;
+      color: var(--ink); letter-spacing: 0.02em;
+    }
+    nav.top .brand em { font-style: normal; color: var(--accent); }
+    nav.top .links { display: flex; gap: 1.6rem; }
+    nav.top .links a { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    nav.top .links a:hover { color: var(--accent); text-decoration: none; }
+
+    .hero-inner {
+      display: grid; grid-template-columns: 1.05fr 0.95fr;
+      gap: 2rem; align-items: center; padding: 2.5rem 0 3rem;
+    }
+    .hero-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--accent);
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      border-radius: 999px; padding: 0.35rem 0.9rem; margin-bottom: 1.2rem;
+    }
+    .hero h1 { font-size: 2.6rem; line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero .lead { font-size: 1.08rem; color: var(--muted); max-width: 34em; margin-top: 0.9rem; }
+    .hero-visual img {
+      border-radius: 20px; display: block; box-shadow: 0 20px 50px var(--shadow);
+    }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1rem; padding: 0 0 2.8rem;
+    }
+    .stat {
+      background: var(--bg2); border: 1px solid var(--rule); border-radius: 14px;
+      padding: 1.1rem 1.2rem; box-shadow: 0 10px 30px var(--shadow);
+    }
+    .stat .num {
+      font-family: var(--font-mono); font-size: 1.75rem; font-weight: 700;
+      line-height: 1.2; color: var(--accent);
+    }
+    .stat .num small { font-size: 0.95rem; color: var(--muted); font-weight: 400; }
+    .stat .label { font-size: 0.85rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* === Sections === */
+    section { padding: 3.4rem 0 0.5rem; }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.16em; color: var(--accent2); display: block; margin-bottom: 0.5rem;
+    }
+    h2 { font-size: 1.85rem; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 0.6rem; }
+    .section-lead { color: var(--muted); max-width: 46em; margin-bottom: 1.8rem; }
+
+    /* === Item grid === */
+    .item-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+    .item {
+      background: var(--bg2); border: 1px solid var(--rule); border-radius: 16px;
+      padding: 1.4rem 1.5rem; box-shadow: 0 10px 30px var(--shadow);
+      display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .item-top { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+    .item-no {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      color: var(--accent2); background: var(--accent2-soft);
+      border-radius: 6px; padding: 0.12rem 0.45rem; flex: none;
+    }
+    .item h3 { font-size: 1.02rem; font-weight: 700; line-height: 1.4; }
+    .item p { font-size: 0.9rem; color: var(--muted); }
+    .item .outcome {
+      font-size: 0.84rem; color: var(--ink);
+      background: var(--accent-soft); border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0; padding: 0.45rem 0.75rem; margin-top: auto;
+    }
+    .item .outcome b { color: var(--accent); }
+
+    /* === Feature block === */
+    .feature {
+      background: var(--bg2); border: 1px solid var(--rule); border-radius: 20px;
+      padding: 2rem 2.2rem; box-shadow: 0 14px 40px var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    .feature::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .feature-head { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+    .feature-head h3 { font-size: 1.3rem; font-weight: 700; }
+    .feature-sub {
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); margin-bottom: 1rem;
+    }
+    .feature p { color: var(--muted); max-width: 52em; }
+    .feature-cols { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.6rem; margin-top: 1.3rem; }
+    .feature-cols h4 {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em;
+      margin-bottom: 0.7rem; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .feature-cols h4::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+    .feature-cols ul { list-style: none; }
+    .feature-cols li {
+      font-size: 0.9rem; padding: 0.34rem 0 0.34rem 1.1rem; position: relative; color: var(--muted);
+    }
+    .feature-cols li::before {
+      content: ''; position: absolute; left: 0; top: 0.85em;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    }
+    .feature-cols li b { color: var(--ink); font-weight: 700; }
+    .cta {
+      display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #ffffff; font-weight: 700; font-size: 0.95rem;
+      padding: 0.7rem 1.5rem; border-radius: 999px;
+      box-shadow: 0 8px 24px var(--accent-line);
+      transition: transform 0.15s ease;
+    }
+    .cta:hover { text-decoration: none; transform: translateY(-2px); }
+
+    footer {
+      margin-top: 3.5rem; border-top: 1px solid var(--rule);
+      padding: 1.6rem 0 2rem; text-align: center; color: var(--muted); font-size: 0.84rem;
+    }
+    footer .foot-brand { font-family: var(--font-mono); font-weight: 700; color: var(--ink); }
+    footer .foot-brand em { font-style: normal; color: var(--accent); }
+    footer p + p { margin-top: 0.3rem; }
+
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { order: -1; }
+      .item-grid { grid-template-columns: 1fr; }
+      .feature-cols { grid-template-columns: 1fr; }
+      nav.top .links { display: none; }
+    }
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .stats { grid-template-columns: 1fr; }
+      .feature { padding: 1.5rem 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <nav class="top">
+        <span class="brand">agent<em>.workbench</em></span>
+        <div class="links">
+          <a href="#ai">AI 使用成果</a>
+          <a href="#mlp">MLP 学习成果</a>
+          <a href="#go">搜索与评估成果</a>
+        </div>
+      </nav>
+
+      <div class="hero-inner">
+        <div>
+          <span class="hero-badge">LEARNING ARCHIVE</span>
+          <h1>学习成果<br><em>档案</em></h1>
+          <p class="lead">按每次学习任务分块归档。第一块：用 AI 完成的自动化实践；第二块：人工智能概论 MLP 学习参数的实现与可视化；第三块：第三篇第 32 章「围棋国手」的搜索与评估实验，并扩展到国际象棋与 Deep Blue 复盘。</p>
+        </div>
+        <div class="hero-visual">
+          <img src="assets/hero_2560x1440.jpg" alt="学习成果档案视觉图：自动化流程与神经网络可视化">
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">3</div><div class="label">大成果板块</div></div>
+        <div class="stat"><div class="num">4</div><div class="label">项 AI 自动化实践</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">个课程可视化成果</div></div>
+      </div>
+    </div>
+  </header>
+
+  <article class="container">
+
+    <!-- ============ 01 · AI 使用成果 ============ -->
+    <section id="ai">
+      <span class="kicker">01 · AI 使用成果</span>
+      <h2>用 AI 完成的自动化</h2>
+      <p class="section-lead">借助 TRAE 与底层大模型，把课程学习与日常事务中的重复劳动交给自动化流程。</p>
+
+      <div class="item-grid">
+        <div class="item">
+          <div class="item-top"><span class="item-no">A-01</span><h3>智慧树《古希腊文明》自动刷课</h3></div>
+          <p>机构登录后自动定位未完成小节，静音播放至进度圆环 100%，随堂练习自动作答并关闭弹窗，已完成小节绝不重复播放。</p>
+          <div class="outcome">单次会话完成 <b>5 个小节</b> · 零重复播放 · 断点续刷</div>
+        </div>
+
+        <div class="item">
+          <div class="item-top"><span class="item-no">A-02</span><h3>苏大在线课程自动播放</h3></div>
+          <p>自动登录 suda.wnssedu.com，静音播放课程任务视频，播完自动跳转下一节，遇到问答题自动作答并提交。</p>
+          <div class="outcome">全程静音 · 自动答题 · <b>播完即跳转</b></div>
+        </div>
+
+        <div class="item">
+          <div class="item-top"><span class="item-no">A-03</span><h3>桌面待办工具（Python GUI）</h3></div>
+          <p>桌面置顶悬浮窗，支持添加与勾选待办、截止前两天自动提醒，优先级色条与双模式切换，数据持久化到 todos.json。</p>
+          <div class="outcome">双击即开无黑窗 · <b>重启数据不丢</b></div>
+        </div>
+
+        <div class="item">
+          <div class="item-top"><span class="item-no">A-04</span><h3>个人网站与 GitHub Pages 部署</h3></div>
+          <p>零依赖静态站点，本地构建后通过 GitHub API 推送至仓库并开启 Pages，承载成果归档与可视化页面。</p>
+          <div class="outcome">公网可访问 · <b>每次更新即时发布</b></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 02 · MLP 学习成果 ============ -->
+    <section id="mlp">
+      <span class="kicker">02 · MLP 学习成果</span>
+      <h2>人工智能概论 · MLP 学习参数</h2>
+      <p class="section-lead">课程作业：不调用任何机器学习框架，用纯 JavaScript 手写多层感知机，并把参数学习过程完整可视化。</p>
+
+      <div class="feature">
+        <div class="feature-head">
+          <h3>决策边界 + 权重热力图训练可视化</h3>
+        </div>
+        <div class="feature-sub">SCENE / 健身房决策 · 输入：心情 × 天气 · 输出：去 / 不去</div>
+
+        <p>训练时同时呈现两件事：左侧决策边界如何从一片混乱逐渐分出清晰的「去 / 不去」区域；右侧 W₁、b₁、W₂、b₂ 四个参数矩阵的热力图如何随梯度下降不断更新。参数究竟学到了什么，一眼可见。</p>
+
+        <div class="feature-cols">
+          <div>
+            <h4>实现要点</h4>
+            <ul>
+              <li><b>前向传播</b>：z₁ = XW₁ + b₁ → a₁ = σ(z₁) → z₂ = a₁W₂ + b₂ → ŷ = sigmoid(z₂)</li>
+              <li><b>损失函数</b>：二元交叉熵，衡量预测与真实的差距</li>
+              <li><b>反向传播</b>：链式法则逐层求梯度，误差从输出层回传到隐藏层</li>
+              <li><b>梯度下降</b>：按学习率更新全部权重与偏置</li>
+            </ul>
+          </div>
+          <div>
+            <h4>可调参数</h4>
+            <ul>
+              <li><b>隐藏神经元数</b>：2 ~ 12，观察欠拟合与拟合能力</li>
+              <li><b>学习率</b>：过大震荡、过小收敛慢</li>
+              <li><b>激活函数</b>：tanh / ReLU / sigmoid</li>
+              <li><b>训练速度</b>：单步迭代或连续训练</li>
+            </ul>
+          </div>
+        </div>
+
+        <a class="cta" href="mlp-boundary.html">
+          查看可视化成果
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 03 · 围棋 AI 成果 ============ -->
+    <section id="go">
+      <span class="kicker">03 · 应用成果</span>
+      <h2>人工智能概论 · 搜索与评估</h2>
+      <p class="section-lead">第三篇第 32 章作业：从围棋的搜索空间出发，再扩展到国际象棋的深搜与评估；两个实验室都配经典对局复盘。</p>
+
+      <div class="feature">
+        <div class="feature-head">
+          <h3>5×5 → 19×19 围棋 AI · 搜索 + 评价实验室</h3>
+        </div>
+        <div class="feature-sub">SCENE / 5×5 → 19×19 围棋 · 你执黑 vs AI 执白 · 中国规则数子</div>
+
+        <p>棋盘可从 5×5 逐级升到 19×19 现实棋盘，机制完整：AI 会判断合法落子、提子、自杀与全局同形再现；极小极大 + αβ 剪枝向前推演并剪掉无关分支；MCTS 用数百次随机模拟把计算集中到有希望的落点。13×13 以上只预判两步——AI 落子后推演对手最佳回应，并把候选限制在棋子附近；19×19 提供示例棋局，不模拟整盘。</p>
+
+        <div class="feature-cols">
+          <div>
+            <h4>实现要点</h4>
+            <ul>
+              <li><b>规则引擎</b>：气、提子、禁止自杀与全局同形再现，中国规则数子</li>
+              <li><b>棋盘阶数</b>：5×5 → 7×7 → 9×9 → 13×13 → 19×19，可升可降</li>
+              <li><b>极小极大 + αβ</b>：白方最大化、黑方最小化，剪掉不可能改变结论的分支</li>
+              <li><b>MCTS</b>：选择 → 扩展 → 模拟 → 回传；13×13 以上因成本过高自动停用</li>
+              <li><b>两步预判</b>：显示 AI 落子与对手最佳回应，不展开整盘</li>
+            </ul>
+          </div>
+          <div>
+            <h4>可调参数</h4>
+            <ul>
+              <li><b>算法切换</b>：极小极大 + αβ / MCTS（9×9 及以下）</li>
+              <li><b>搜索深度</b>：1 ~ 4 层；13×13 以上上限为 2 层</li>
+              <li><b>模拟次数</b>：100 ~ 1000 次，观察胜率估计的变化</li>
+              <li><b>对局控制</b>：AI 自战、悔棋、停一手与候选热图开关</li>
+              <li><b>现实棋盘</b>：19×19 示例棋局，只分析局部两步</li>
+            </ul>
+          </div>
+        </div>
+
+        <a class="cta" href="go-master.html">
+          进入围棋 AI 实验室
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <div class="feature" id="chess" style="margin-top:1.2rem">
+        <div class="feature-head">
+          <h3>8×8 国际象棋 AI · 极小极大 + αβ 实验室</h3>
+        </div>
+        <div class="feature-sub">SCENE / 8×8 国际象棋 · 你执白 vs AI 执黑 · 完整规则</div>
+
+        <p>从围棋的“缩小范围”换到国际象棋的“把搜索算深”。AI 用极小极大 + αβ 剪枝选择走法，实时显示访问节点、剪枝数、搜索用时与最佳评分；落子后只预判对手最可能的回应。页面还提供 1997 年 Deep Blue 对 Kasparov 第六局的真实棋谱复盘，用 19 回合的经典对局说明“搜索 + 评估 + 硬件”为什么能赢。</p>
+
+        <div class="feature-cols">
+          <div>
+            <h4>实现要点</h4>
+            <ul>
+              <li><b>规则引擎</b>：完整走子规则，含易位、吃过路兵、升变与各类和棋判定</li>
+              <li><b>αβ 搜索</b>：子力 + 位置评分，访问节点与剪枝数可视化</li>
+              <li><b>两步预判</b>：AI 落子 + 对手最佳回应，红色虚线标出预判点</li>
+              <li><b>Deep Blue 复盘</b>：1997 年第六局真实棋谱，逐手回放</li>
+            </ul>
+          </div>
+          <div>
+            <h4>可调参数</h4>
+            <ul>
+              <li><b>搜索深度</b>：1 ~ 3 层，深度越大用时越长</li>
+              <li><b>对局控制</b>：新对局、悔棋、AI 自战</li>
+              <li><b>完整规则</b>：易位、吃过路兵、四种升变，以及三次重复、50 回合与子力不足判和</li>
+              <li><b>对照</b>：国际象棋靠深搜 + 评估，围棋靠网络 + MCTS</li>
+            </ul>
+          </div>
+        </div>
+
+        <a class="cta" href="chess-master.html">
+          进入国际象棋实验室
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </section>
+
+  </article>
+
+  <footer>
+    <div class="container">
+      <p><span class="foot-brand">agent<em>.workbench</em></span> — 学习成果档案</p>
+      <p>由 <strong style="color:var(--accent)">TRAE</strong> 与底层大模型协作完成 · 数据截至 2026-12-09 · 部署于 GitHub Pages</p>
+    </div>
+  </footer>
+
+</body>
+</html>
