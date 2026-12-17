@@ -2030,6 +2030,39 @@ ce dc cf dg be
     return null;
   }
 
+  // 开局多样性：前几手只在「与最优几乎等价」的点里随机挑，并避开最近用过的点，中盘仍走确定最优
+  const OPENING_PLIES = 6;
+  const recentOpening = [];
+  function pickOpeningResult(out) {
+    const base = pickLegalResult(out);
+    if (!base) return base;
+    if (state.moveNo >= OPENING_PLIES) return base;
+    const sorted = out.results.slice().sort((a, b) =>
+      out.kind === 'mcts' ? b.visits - a.visits : (out.color === WHITE ? b.value - a.value : a.value - b.value)
+    );
+    const best = sorted[0];
+    if (!best) return base;
+    if (out.kind === 'mcts' && best.visits <= 0) return base;
+    const tol = out.kind === 'mcts' ? 0.12 : N >= 9 ? 0.5 + 0.08 * N : 1.8;
+    const cands = [];
+    for (const r of sorted) {
+      const tooFar = out.kind === 'mcts'
+        ? best.visits - r.visits > best.visits * tol
+        : (out.color === WHITE ? best.value - r.value : r.value - best.value) > tol;
+      if (tooFar) break;
+      const res = tryMove(state.board, r.move, out.color);
+      if (!res || state.seen.has(hashBoard(res.board))) continue;
+      cands.push(r);
+    }
+    if (!cands.length) return base;
+    let pool = cands.filter(r => recentOpening.indexOf(r.move) === -1);
+    if (!pool.length) pool = cands;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    recentOpening.push(pick.move);
+    if (recentOpening.length > 3) recentOpening.shift();
+    return pick;
+  }
+
   function runMCTSAsync(board, color, simulations) {
     return new Promise(resolve => {
       const root = makeNode(board, color, null, null);
@@ -2110,7 +2143,7 @@ ce dc cf dg be
       out.ms = performance.now() - t0;
     }
 
-    const chosen = pickLegalResult(out);
+    const chosen = pickOpeningResult(out);
     state.thinking = false;
     state.progress = 0;
     if (!chosen) {
