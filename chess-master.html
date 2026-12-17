@@ -570,7 +570,10 @@
       check: false,
       prediction: null,
       depth: 2,
-      stats: null
+      stats: null,
+      moveSeq: [],
+      openingLine: null,
+      openingName: ''
     };
     s.positionCounts = new Map([[positionKey(s), 1]]);
     return s;
@@ -909,6 +912,69 @@
     return { move, value: bestVal, nodes, pruned, ms: performance.now() - t0 };
   }
 
+  /* ================= 开局库：让每盘的起手不一样 ================= */
+  const OPENINGS = [
+    { name: '意大利开局', moves: ['e2e4','e7e5','g1f3','b8c6','f1c4'] },
+    { name: '西班牙开局', moves: ['e2e4','e7e5','g1f3','b8c6','f1b5'] },
+    { name: '苏格兰开局', moves: ['e2e4','e7e5','g1f3','b8c6','d2d4'] },
+    { name: '西西里防御', moves: ['e2e4','c7c5','g1f3','d7d6','d2d4'] },
+    { name: '法兰西防御', moves: ['e2e4','e7e6','d2d4','d7d5'] },
+    { name: '卡罗康防御', moves: ['e2e4','c7c6','d2d4','d7d5'] },
+    { name: '斯堪的纳维亚防御', moves: ['e2e4','d7d5','e4d5','d8d5'] },
+    { name: '伦敦体系', moves: ['d2d4','d7d5','c1f4','g8f6','e2e3'] },
+    { name: '后翼弃兵', moves: ['d2d4','d7d5','c2c4','e7e6'] },
+    { name: '斯拉夫防御', moves: ['d2d4','d7d5','c2c4','c7c6'] },
+    { name: '荷兰防御', moves: ['d2d4','f7f5','g2g3','g8f6'] },
+    { name: '王印度防御', moves: ['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7'] },
+    { name: '英国式开局', moves: ['c2c4','e7e5','b1c3','g8f6'] },
+    { name: '列蒂开局', moves: ['g1f3','d7d5','c2c4','e7e6'] }
+  ];
+  const recentOpenings = [];
+
+  function uciOf(m) {
+    return sqName(m.from) + sqName(m.to) + (m.promotion || '');
+  }
+
+  function matchBookMove(uci, color) {
+    const from = nameToSq(uci.slice(0, 2));
+    const to = nameToSq(uci.slice(2, 4));
+    const promo = uci.length > 4 ? uci[4] : null;
+    for (const m of legalMoves(state, color)) {
+      if (m.from === from && m.to === to && (promo ? m.promotion === promo : !m.promotion)) return m;
+    }
+    return null;
+  }
+
+  function findBookMove(color) {
+    if (state.moveSeq.length >= 12) return null;
+    const seq = state.moveSeq.join(' ');
+    const line = state.openingLine;
+    if (line) {
+      const stillOnLine = line.moves.length > state.moveSeq.length &&
+        line.moves.slice(0, state.moveSeq.length).join(' ') === seq;
+      if (stillOnLine) {
+        const mv = matchBookMove(line.moves[state.moveSeq.length], color);
+        if (mv) return { move: mv, name: line.name };
+      }
+      state.openingLine = null;
+    }
+    const pool = OPENINGS.filter(o =>
+      o.moves.length > state.moveSeq.length &&
+      o.moves.slice(0, state.moveSeq.length).join(' ') === seq
+    );
+    if (!pool.length) return null;
+    let fresh = pool.filter(o => recentOpenings.indexOf(o.name) === -1);
+    if (!fresh.length) fresh = pool;
+    const pick = fresh[Math.floor(Math.random() * fresh.length)];
+    const mv = matchBookMove(pick.moves[state.moveSeq.length], color);
+    if (!mv) return null;
+    state.openingLine = pick;
+    state.openingName = pick.name;
+    recentOpenings.push(pick.name);
+    if (recentOpenings.length > 4) recentOpenings.shift();
+    return { move: mv, name: pick.name };
+  }
+
   function bestReply(pos, color) {
     const moves = legalMoves(pos, color);
     if (!moves.length) return null;
@@ -974,7 +1040,9 @@
       moveLog: state.moveLog.map(x => ({ ...x })),
       gameOver: state.gameOver,
       result: state.result,
-      check: state.check
+      check: state.check,
+      moveSeq: state.moveSeq.slice(),
+      openingName: state.openingName
     };
   }
 
@@ -995,6 +1063,9 @@
     state.prediction = null;
     state.thinking = false;
     state.stats = null;
+    state.moveSeq = s.moveSeq ? s.moveSeq.slice() : [];
+    state.openingName = s.openingName || '';
+    state.openingLine = null;
   }
 
   function commitMove(m, color, stats = null) {
@@ -1007,6 +1078,7 @@
     state.halfmove = np.halfmove;
     const givesCheck = inCheck(state.board, other(color));
     state.lastMove = { from: m.from, to: m.to };
+    state.moveSeq.push(uciOf(m));
     state.turn = other(color);
     state.selected = null;
     state.legal = [];
@@ -1032,7 +1104,10 @@
     state.thinking = true;
     updateUI();
     setTimeout(() => {
-      const res = findBestMove(state, color, state.depth);
+      const book = findBookMove(color);
+      const res = book
+        ? { move: book.move, value: 0, nodes: 0, pruned: 0, ms: 0 }
+        : findBestMove(state, color, state.depth);
       state.thinking = false;
       if (!res) {
         updateGameState();
@@ -1242,7 +1317,7 @@
     if (p) {
       dom.predAi.textContent = sqName(p.aiMove.from) + '→' + sqName(p.aiMove.to);
       dom.predReply.textContent = p.reply ? sqName(p.reply.from) + '→' + sqName(p.reply.to) : '无合法回应';
-      dom.predNote.textContent = `AI 已选 ${sqName(p.aiMove.from)}→${sqName(p.aiMove.to)}，预计对手最佳回应为 ${p.reply ? sqName(p.reply.from) + '→' + sqName(p.reply.to) : '停一手'}。只预判两步。`;
+      dom.predNote.textContent = `AI 已选 ${sqName(p.aiMove.from)}→${sqName(p.aiMove.to)}，预计对手最佳回应为 ${p.reply ? sqName(p.reply.from) + '→' + sqName(p.reply.to) : '停一手'}。只预判两步。` + (state.openingName ? ` 开局：${state.openingName}。` : '');
     } else {
       dom.predAi.textContent = '—';
       dom.predReply.textContent = '—';
