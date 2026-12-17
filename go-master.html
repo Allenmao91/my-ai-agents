@@ -345,6 +345,23 @@
       </div>
 
       <div class="ctrl">
+        <label>贴目（白方补偿） <span class="val" id="komiVal">0.5 目</span></label>
+        <input type="range" id="komi" min="0" max="7.5" step="0.5" value="0.5">
+        <p class="algo-note" id="komiNote">中国规则数子，白方贴 0.5 目；改贴目只影响终局结算，不影响搜索评分。</p>
+      </div>
+
+      <div class="ctrl">
+        <label>让子（黑方预置） <span class="val" id="handicapVal">不让子</span></label>
+        <div class="seg" id="handicapSeg">
+          <button type="button" class="active" data-h="0">不让子</button>
+          <button type="button" data-h="2">2 子</button>
+          <button type="button" data-h="3">3 子</button>
+          <button type="button" data-h="4">4 子</button>
+        </div>
+        <p class="algo-note" id="handicapNote">让子只在 9×9 以上开放；设让子时自动改为你执黑先行。</p>
+      </div>
+
+      <div class="ctrl">
         <label>棋盘阶数 <span class="val" id="sizeVal">5 × 5</span></label>
         <div class="size-row">
           <button type="button" class="btn ghost" id="downBtn">降阶 −</button>
@@ -407,7 +424,8 @@
         <button class="btn ghost" id="passBtn">停一手</button>
         <button class="btn ghost" id="undoBtn">悔棋</button>
         <button class="btn ghost" id="selfBtn">AI 自战</button>
-        <button class="btn ghost wide" id="scoreBtn">数子结算</button>
+        <button class="btn ghost" id="scoreBtn">数子结算</button>
+        <button class="btn ghost" id="deadBtn">标记死子</button>
         <button class="btn ghost wide" id="exampleBtn">载入 19×19 示例棋局</button>
       </div>
 
@@ -423,8 +441,11 @@
 
       <div class="review">
         <div class="log-head">WIN RATE · 逐手胜率</div>
-        <canvas id="wrChart" width="640" height="190"></canvas>
-        <p class="review-note" id="wrNote">每落一手记录一次白方胜率；折线越靠右，局面越接近终局。</p>
+        <canvas id="wrChart" width="640" height="190" aria-label="逐手胜率折线，可点击查看该手局面"></canvas>
+        <div class="review-foot">
+          <p class="review-note" id="wrNote">每落一手记录一次白方胜率；点折线上的点可以回看那一手的局面。</p>
+          <button class="btn ghost" id="reviewBack" type="button" hidden>回到当前</button>
+        </div>
       </div>
     </div>
   </section>
@@ -701,6 +722,8 @@
       <div class="ag-board-wrap">
         <canvas id="agCanvas" width="480" height="480" aria-label="柯洁对 AlphaGo 第二局棋盘"></canvas>
         <p class="ag-caption">真实棋谱 · 155 手 · 中国规则 · 白贴 7.5 目</p>
+        <canvas id="agWr" width="480" height="92" aria-label="柯洁对 AlphaGo 逐手胜率估算"></canvas>
+        <p class="ag-wr-note" id="agWrNote">按本页评估函数逐手估算白方胜率，仅作演示。</p>
       </div>
       <div>
         <div class="ag-facts">
@@ -999,6 +1022,22 @@ ce dc cf dg be
     return { black, white };
   }
 
+  // 叫吃后的逃生前景：长出去仍只有一口气，基本就是征子；按危险程度放大扣分
+  function atariDanger(board, group, color) {
+    let lib = -1;
+    for (const s of group.stones) {
+      for (const q of ADJ[s]) {
+        if (board[q] === EMPTY) { lib = q; break; }
+      }
+      if (lib >= 0) break;
+    }
+    if (lib < 0) return 1.5;
+    const sim = tryMove(board, lib, color);
+    if (!sim) return 1.5;
+    const g2 = groupInfo(sim.board, lib);
+    return g2.liberties <= 1 ? 1.4 : g2.liberties === 2 ? 0.95 : 0.5;
+  }
+
   function evalBoard(board) {
     const total = N * N;
     let stone = 0, libTerm = 0, pos = 0, atariTerm = 0, eyeTerm = 0;
@@ -1015,8 +1054,8 @@ ce dc cf dg be
       for (const s of g.stones) seen[s] = 1;
       const L = g.liberties;
       libTerm += sign * Math.min(L, 5);
-      // 被打吃：块的归属方要扣分
-      if (L === 1) atariTerm -= sign * (2 + g.stones.length * 0.5);
+      // 被打吃：块的归属方要扣分，征子风险再放大
+      if (L === 1) atariTerm -= sign * (2 + g.stones.length * 0.5) * atariDanger(board, g, c);
       // 真眼近似：四邻全为己方棋子的空点
       let eyes = 0;
       for (const s of g.stones) {
@@ -1253,6 +1292,7 @@ ce dc cf dg be
       tryMove.toString(),
       legalMoves.toString(),
       areaScore.toString(),
+      atariDanger.toString(),
       evalBoard.toString(),
       nearbyMoves.toString(),
       orderedMoves.toString(),
@@ -1470,10 +1510,14 @@ ce dc cf dg be
     winWhiteVal: $('winWhiteVal'), winBlackVal: $('winBlackVal'),
     candList: $('candList'), verdictNote: $('verdictNote'),
     newBtn: $('newBtn'), passBtn: $('passBtn'), undoBtn: $('undoBtn'), selfBtn: $('selfBtn'), scoreBtn: $('scoreBtn'),
+    deadBtn: $('deadBtn'), reviewBack: $('reviewBack'),
     overlayToggle: $('overlayToggle'), algoSeg: $('algoSeg'), stage: $('stage'),
     colorSeg: $('colorSeg'), colorVal: $('colorVal'), colorNote: $('colorNote'),
+    komi: $('komi'), komiVal: $('komiVal'), komiNote: $('komiNote'),
+    handicapSeg: $('handicapSeg'), handicapVal: $('handicapVal'), handicapNote: $('handicapNote'),
     legendHuman: $('legendHuman'), legendAi: $('legendAi'),
     wrChart: $('wrChart'), wrNote: $('wrNote'),
+    agWr: $('agWr'), agWrNote: $('agWrNote'),
     sizeVal: $('sizeVal'), sizeNote: $('sizeNote'), sizeDots: $('sizeDots'),
     downBtn: $('downBtn'), upBtn: $('upBtn'), exampleBtn: $('exampleBtn'),
     boardCaption: $('boardCaption'), predAi: $('predAi'), predReply: $('predReply'),
@@ -1492,6 +1536,11 @@ ce dc cf dg be
       turn: BLACK,
       humanColor: BLACK,
       koPoint: null,
+      komi: KOMI,
+      handicap: 0,
+      dead: new Set(),
+      markMode: false,
+      review: null,
       history: [],
       seen: new Set([hashBoard(empty)]),
       passes: 0,
@@ -1605,6 +1654,8 @@ ce dc cf dg be
 
   function draw() {
     ctx.clearRect(0, 0, SIZE, SIZE);
+    const view = state.review ? state.review.board : state.board;
+    const last = state.review ? state.review.lastMove : state.lastMove;
 
     // 棋盘底色
     const radius = 16;
@@ -1679,7 +1730,7 @@ ce dc cf dg be
     drawCandidates();
 
     // 两步预判：预计对手回应
-    if (state.prediction && state.prediction.reply !== null &&
+    if (!state.review && state.prediction && state.prediction.reply !== null &&
         state.board[state.prediction.reply] === EMPTY && !state.gameOver) {
       const px = cx(state.prediction.reply), py = cy(state.prediction.reply);
       ctx.save();
@@ -1699,7 +1750,7 @@ ce dc cf dg be
     }
 
     // 打劫禁着点
-    if (state.koPoint !== null && state.board[state.koPoint] === EMPTY && !state.gameOver) {
+    if (!state.review && state.koPoint !== null && state.board[state.koPoint] === EMPTY && !state.gameOver) {
       const kx = cx(state.koPoint), ky = cy(state.koPoint);
       const ks = STONE_R * 0.55;
       ctx.save();
@@ -1716,13 +1767,30 @@ ce dc cf dg be
 
     // 棋子
     for (let i = 0; i < N * N; i++) {
-      if (state.board[i] === BLACK || state.board[i] === WHITE) drawStone(i, state.board[i], 1);
+      if (view[i] === BLACK || view[i] === WHITE) drawStone(i, view[i], 1);
+    }
+
+    // 手动标记的死子
+    for (const d of state.dead) {
+      if (view[d] !== BLACK && view[d] !== WHITE) continue;
+      const dx = cx(d), dy = cy(d), dr = STONE_R * 0.62;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224,90,79,.95)';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(dx - dr, dy - dr);
+      ctx.lineTo(dx + dr, dy + dr);
+      ctx.moveTo(dx + dr, dy - dr);
+      ctx.lineTo(dx - dr, dy + dr);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // 最后一手
-    if (state.lastMove !== null && state.board[state.lastMove] !== EMPTY) {
+    if (last !== null && view[last] !== EMPTY) {
       ctx.beginPath();
-      ctx.arc(cx(state.lastMove), cy(state.lastMove), Math.max(3.5, STONE_R * 0.2), 0, Math.PI * 2);
+      ctx.arc(cx(last), cy(last), Math.max(3.5, STONE_R * 0.2), 0, Math.PI * 2);
       ctx.fillStyle = '#e05a4f';
       ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.75)';
@@ -1731,8 +1799,9 @@ ce dc cf dg be
     }
 
     // 悬停虚影
-    if (state.hover >= 0 &&
-        state.board[state.hover] === EMPTY &&
+    if (!state.review &&
+        state.hover >= 0 &&
+        view[state.hover] === EMPTY &&
         state.turn === state.humanColor &&
         state.hover !== state.koPoint &&
         !state.thinking && !state.gameOver && !state.auto) {
@@ -1740,8 +1809,8 @@ ce dc cf dg be
     }
 
     // AI 最佳落点标记
-    if (state.overlayData && state.overlayData.move !== null &&
-        state.board[state.overlayData.move] !== EMPTY && !state.gameOver) {
+    if (!state.review && state.overlayData && state.overlayData.move !== null &&
+        view[state.overlayData.move] !== EMPTY && !state.gameOver) {
       ctx.beginPath();
       ctx.arc(cx(state.overlayData.move), cy(state.overlayData.move), STONE_R + 5, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(233,185,110,.95)';
@@ -1779,7 +1848,7 @@ ce dc cf dg be
   }
 
   function drawCandidates() {
-    if (!state.overlay || !state.overlayData || state.gameOver) return;
+    if (state.review || !state.overlay || !state.overlayData || state.gameOver) return;
     const out = state.overlayData;
     const list = out.results.filter(r => state.board[r.move] === EMPTY);
     if (!list.length) return;
@@ -1893,7 +1962,10 @@ ce dc cf dg be
     }
 
     dom.passBtn.disabled = state.thinking || state.gameOver || state.auto || !myTurn;
-    dom.scoreBtn.disabled = state.thinking || state.auto || !state.logs.length;
+    dom.scoreBtn.disabled = state.thinking || state.auto || (!state.logs.length && !state.handicap);
+    dom.deadBtn.disabled = state.thinking || state.auto || state.gameOver;
+    dom.deadBtn.classList.toggle('danger', state.markMode);
+    dom.deadBtn.textContent = state.markMode ? '结束标记' : '标记死子';
     dom.undoBtn.disabled = state.thinking || state.history.length < 2;
     dom.newBtn.disabled = state.thinking;
     dom.selfBtn.textContent = state.auto ? '停止自战' : 'AI 自战';
@@ -1925,9 +1997,27 @@ ce dc cf dg be
     }
     syncSizeUI();
     syncColorUI();
+    syncSettingsUI();
     updatePredictionUI();
     renderVerdict();
     drawWinChart();
+  }
+
+  function syncSettingsUI() {
+    dom.komi.value = String(state.komi);
+    dom.komiVal.textContent = state.komi.toFixed(1) + ' 目';
+    dom.komi.disabled = state.thinking || state.auto;
+    const h = N >= 9 ? state.handicap : 0;
+    dom.handicapVal.textContent = h ? h + ' 子' : '不让子';
+    for (const b of dom.handicapSeg.querySelectorAll('button')) {
+      b.classList.toggle('active', +b.dataset.h === h);
+      b.disabled = state.thinking || state.auto || N < 9;
+    }
+    dom.handicapNote.textContent = N < 9
+      ? '5×5 / 7×7 不开放让子；升到 9×9 以上可选。'
+      : h
+        ? `已预置 ${h} 颗黑子，按让子局从你执黑开始。`
+        : '让子只在 9×9 以上开放；设让子时自动改为你执黑先行。';
   }
 
   function syncColorUI() {
@@ -1940,7 +2030,7 @@ ce dc cf dg be
     dom.legendHuman.textContent = humanWhite ? '白 · 你' : '黑 · 你';
     dom.legendAi.textContent = humanWhite ? '黑 · AI' : '白 · AI';
     dom.colorNote.textContent = humanWhite
-      ? '你执白后手，AI 执黑会用开局库先落子；白方贴 0.5 目。'
+      ? `你执白后手，AI 执黑会用开局库先落子；白方贴 ${state.komi} 目。`
       : '你执黑先行，AI 执白应手；若改执白，AI 会用开局库先落子。';
   }
 
@@ -2023,15 +2113,79 @@ ce dc cf dg be
     c.lineWidth = 1.6;
     c.stroke();
 
+    let swing = null;
+    for (let i = 1; i < n; i++) {
+      const d = series[i].wr - series[i - 1].wr;
+      if (!swing || Math.abs(d) > Math.abs(swing.d)) swing = { d, i };
+    }
+    if (swing) {
+      const sx = px(swing.i), sy = py(series[swing.i].wr);
+      c.beginPath();
+      c.arc(sx, sy, 6, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(233,185,110,.9)';
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+
+    if (state.review) {
+      const rv = state.review;
+      const rx = px(rv.index);
+      c.save();
+      c.setLineDash([4, 3]);
+      c.strokeStyle = 'rgba(241,233,218,.55)';
+      c.beginPath();
+      c.moveTo(rx, y0);
+      c.lineTo(rx, y1);
+      c.stroke();
+      c.restore();
+      c.beginPath();
+      c.arc(rx, py(rv.wr), 5.4, 0, Math.PI * 2);
+      c.strokeStyle = '#e0704f';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+
     c.fillStyle = 'rgba(241,233,218,.9)';
     c.font = '700 12px "JetBrains Mono", Consolas, monospace';
     c.textAlign = 'right';
     c.textBaseline = 'bottom';
     c.fillText(`第 ${last.no} 手 · 白 ${Math.round(last.wr * 100)}%`, x1, y0 + 2);
 
+    dom.reviewBack.hidden = !state.review;
+    if (state.review) {
+      const rv = state.review;
+      dom.wrNote.textContent = `复盘：第 ${rv.no} 手 · 白方 ${Math.round(rv.wr * 100)}% · 棋盘显示该手之后的局面，点「回到当前」或按 Esc 返回。`;
+      return;
+    }
     const wr = series.map(p => p.wr);
     const hi = Math.max(...wr), lo = Math.min(...wr);
-    dom.wrNote.textContent = `共 ${n} 手记录 · 当前白方 ${Math.round(last.wr * 100)}% · 区间 ${Math.round(lo * 100)}%–${Math.round(hi * 100)}%；黑点为你落子，红点为 AI 落子。`;
+    const swingTxt = swing
+      ? ` · 最大波动：第 ${series[swing.i].no} 手（白方 ${Math.round(series[swing.i - 1].wr * 100)}% → ${Math.round(series[swing.i].wr * 100)}%）`
+      : '';
+    dom.wrNote.textContent = `共 ${n} 手记录 · 当前白方 ${Math.round(last.wr * 100)}% · 区间 ${Math.round(lo * 100)}%–${Math.round(hi * 100)}%${swingTxt}；点折线可回看。`;
+  }
+
+  function enterReview(i) {
+    const p = state.wrSeries[i];
+    if (!p) return;
+    state.review = { index: i, board: p.board, lastMove: p.lastMove, no: p.no, wr: p.wr, color: p.color };
+    draw();
+    drawWinChart();
+  }
+
+  function exitReview() {
+    if (!state.review) return;
+    state.review = null;
+    draw();
+    drawWinChart();
+  }
+
+  function toggleDead(i) {
+    if (state.board[i] !== BLACK && state.board[i] !== WHITE) return;
+    if (state.dead.has(i)) state.dead.delete(i);
+    else state.dead.add(i);
+    draw();
+    setStatus(`已标记 ${state.dead.size} 颗死子 · 点「数子结算」按剩余棋子计算`);
   }
 
   function syncSizeUI() {
@@ -2050,9 +2204,10 @@ ce dc cf dg be
       dot.title = s + '×' + s;
       dom.sizeDots.append(dot);
     }
-    dom.boardCaption.textContent = N >= 19
-      ? '19×19 现实棋盘 · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行'
-      : `${N}×${N} · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行`;
+    dom.boardCaption.textContent = (N >= 19 ? '19×19 现实棋盘' : `${N}×${N}`) +
+      ` · 中国规则数子 · 白贴 ${state.komi} 目` +
+      (state.handicap && N >= 9 ? ` · 让 ${state.handicap} 子` : '') +
+      ' · 搜索在后台 Worker 中运行';
   }
 
   function updatePredictionUI() {
@@ -2124,19 +2279,27 @@ ce dc cf dg be
   }
 
   function endGame(reason) {
-    const sc = areaScore(state.board);
-    const whiteTotal = sc.white + KOMI;
+    const board = state.board.slice();
+    for (const d of state.dead) {
+      if (board[d] === BLACK || board[d] === WHITE) board[d] = EMPTY;
+    }
+    const sc = areaScore(board);
+    const komi = state.komi;
+    const whiteTotal = sc.white + komi;
     const winner = whiteTotal > sc.black ? '白方胜' : '黑方胜';
     const diff = Math.abs(whiteTotal - sc.black);
     const humanWon = (winner === '白方胜') === (state.humanColor === WHITE);
     const verdict = state.auto ? '' : ` · <b>${humanWon ? '你胜' : '你负'}</b>`;
-    state.result = `对局结束（${reason}）<br>黑 <b>${sc.black}</b> 目（提 ${state.captures[BLACK]} 子）· 白 <b>${sc.white}</b> 目 + 贴目 ${KOMI} = <b>${whiteTotal.toFixed(1)}</b> 目<br><b>${winner} ${diff.toFixed(1)} 目</b>${verdict}`;
+    const deadTxt = state.dead.size ? ` · 已判死 ${state.dead.size} 子` : '';
+    state.result = `对局结束（${reason}）<br>黑 <b>${sc.black}</b> 目（提 ${state.captures[BLACK]} 子）· 白 <b>${sc.white}</b> 目 + 贴目 ${komi} = <b>${whiteTotal.toFixed(1)}</b> 目${deadTxt}<br><b>${winner} ${diff.toFixed(1)} 目</b>${verdict}`;
     state.gameOver = true;
     state.thinking = false;
     state.auto = false;
+    state.markMode = false;
     state.progress = 0;
     state.overlayData = null;
     state.koPoint = null;
+    state.review = null;
   }
 
   function afterMove() {
@@ -2177,8 +2340,11 @@ ce dc cf dg be
     state.turn = other(color);
     state.overlayData = overlay || null;
     state.prediction = null;
+    state.dead.clear();
+    state.markMode = false;
+    state.review = null;
     const wr = (overlay ? outWinRate(overlay) : null) ?? winRateOf(evalBoard(res.board));
-    state.wrSeries.push({ no: state.moveNo, wr, color });
+    state.wrSeries.push({ no: state.moveNo, wr, color, board: res.board, lastMove: move });
     afterMove();
     updateUI();
     draw();
@@ -2194,6 +2360,9 @@ ce dc cf dg be
     state.koPoint = null;
     state.overlayData = null;
     state.prediction = null;
+    state.dead.clear();
+    state.markMode = false;
+    state.review = null;
     afterMove();
     updateUI();
     draw();
@@ -2420,6 +2589,9 @@ ce dc cf dg be
     state.overlayData = null;
     state.prediction = null;
     state.result = '';
+    state.dead.clear();
+    state.markMode = false;
+    state.review = null;
     dom.resultBanner.classList.remove('show');
     updateUI();
     draw();
@@ -2428,15 +2600,34 @@ ce dc cf dg be
   function resetGame() {
     const keep = {
       algo: state.algo, depth: state.depth, sims: state.sims,
-      overlay: state.overlay, humanColor: state.humanColor
+      overlay: state.overlay, humanColor: state.humanColor,
+      komi: state.komi, handicap: N >= 9 ? state.handicap : 0
     };
     state = freshState();
     Object.assign(state, keep);
+    if (state.handicap > 0) state.humanColor = BLACK;
+    applyHandicap();
     dom.resultBanner.classList.remove('show');
     resetStats();
     updateUI();
     draw();
     maybeAiStarts();
+  }
+
+  // 让子：在星位预置黑棋，黑方先行
+  function handicapPoints(n, h) {
+    const p = n >= 13 ? 3 : 2;
+    const lo = p, hi = n - 1 - p, mid = (n - 1) / 2;
+    const list = [idx(hi, lo), idx(lo, hi), idx(lo, lo), idx(hi, hi), idx(mid, mid)];
+    return list.slice(0, h);
+  }
+
+  function applyHandicap() {
+    if (!state.handicap || N < 9) return;
+    for (const p of handicapPoints(N, state.handicap)) {
+      if (state.board[p] === EMPTY) state.board[p] = BLACK;
+    }
+    state.seen.add(hashBoard(state.board));
   }
 
   // 人类执白时，黑方由 AI 先落子
@@ -2472,6 +2663,7 @@ ce dc cf dg be
 
   function loadExample() {
     if (state.thinking) return;
+    state.handicap = 0;
     if (N !== 19) setBoardSize(19);
     resetGame();
     const preset = [
@@ -2676,6 +2868,80 @@ ce dc cf dg be
     dom.agNext.disabled = agIndex === AG_SGF.length;
     dom.agPlay.textContent = agTimer ? '⏸ 暂停' : '▶ 播放棋谱';
     agDraw();
+    drawAgWr();
+  }
+
+  let agWrCache = null;
+  function agWinRates() {
+    if (agWrCache) return agWrCache;
+    const savedN = N, savedAdj = ADJ, savedPos = POS;
+    N = 19; ADJ = AG_ADJ; POS = buildPos(19);
+    try {
+      agWrCache = AG_STATES.map(st => winRateOf(evalBoard(st.board)));
+    } finally {
+      N = savedN; ADJ = savedAdj; POS = savedPos;
+    }
+    return agWrCache;
+  }
+
+  function drawAgWr() {
+    const cv = dom.agWr;
+    if (!cv) return;
+    const c = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    const x0 = 36, x1 = W - 10, y0 = 12, y1 = H - 20;
+    const mid = (y0 + y1) / 2;
+
+    c.strokeStyle = 'rgba(255,255,255,.07)';
+    c.lineWidth = 1;
+    for (const f of [0, .5, 1]) {
+      const y = y1 - f * (y1 - y0);
+      c.beginPath();
+      c.moveTo(x0, y);
+      c.lineTo(x1, y);
+      c.stroke();
+    }
+    c.fillStyle = 'rgba(169,157,135,.8)';
+    c.font = '600 10px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.fillText('100%', x0 - 5, y0);
+    c.fillText('50%', x0 - 5, mid);
+    c.fillText('0%', x0 - 5, y1);
+
+    const rates = agWinRates();
+    const n = rates.length;
+    const px = i => x0 + (x1 - x0) * (i / (n - 1));
+    const py = v => y1 - v * (y1 - y0);
+
+    c.beginPath();
+    rates.forEach((v, i) => {
+      if (i === 0) c.moveTo(px(i), py(v));
+      else c.lineTo(px(i), py(v));
+    });
+    c.strokeStyle = 'rgba(233,185,110,.9)';
+    c.lineWidth = 1.8;
+    c.lineJoin = 'round';
+    c.stroke();
+
+    c.beginPath();
+    c.arc(px(agIndex), py(rates[agIndex]), 4.4, 0, Math.PI * 2);
+    c.fillStyle = '#e0704f';
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.8)';
+    c.lineWidth = 1.4;
+    c.stroke();
+
+    c.fillStyle = 'rgba(241,233,218,.85)';
+    c.font = '700 11px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'bottom';
+    c.fillText(`白 ${Math.round(rates[agIndex] * 100)}%`, x1, y0 + 1);
+
+    const lo = Math.round(Math.min(...rates) * 100);
+    const hi = Math.round(Math.max(...rates) * 100);
+    dom.agWrNote.textContent = `按本页评估函数逐手估算白方胜率：第 ${agIndex} 手 ${Math.round(rates[agIndex] * 100)}%，区间 ${lo}%–${hi}%；仅作演示，不是 AlphaGo 的真实评估。`;
   }
 
   function agSetIndex(i) {
@@ -2727,7 +2993,7 @@ ce dc cf dg be
   }
 
   canvas.addEventListener('mousemove', e => {
-    if (state.thinking || state.gameOver) {
+    if (state.thinking || state.gameOver || state.review || state.markMode) {
       tooltip.classList.remove('show');
       return;
     }
@@ -2747,7 +3013,10 @@ ce dc cf dg be
 
   canvas.addEventListener('click', e => {
     const i = pointFromEvent(e);
-    if (i >= 0) humanMove(i);
+    if (i < 0) return;
+    if (state.review) { exitReview(); return; }
+    if (state.markMode) { toggleDead(i); return; }
+    humanMove(i);
   });
 
   dom.newBtn.addEventListener('click', resetGame);
@@ -2769,6 +3038,55 @@ ce dc cf dg be
     if (c === state.humanColor) return;
     state.humanColor = c;
     resetGame();
+  });
+
+  dom.komi.addEventListener('input', () => {
+    state.komi = +dom.komi.value;
+    syncSettingsUI();
+    syncSizeUI();
+  });
+
+  dom.handicapSeg.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn || btn.dataset.h === undefined || state.thinking || N < 9) return;
+    const h = +btn.dataset.h;
+    if (h === state.handicap) return;
+    state.handicap = h;
+    if (h > 0) state.humanColor = BLACK;
+    resetGame();
+  });
+
+  dom.deadBtn.addEventListener('click', () => {
+    if (state.thinking || state.auto || state.gameOver) return;
+    state.markMode = !state.markMode;
+    state.review = null;
+    updateUI();
+    draw();
+    setStatus(state.markMode
+      ? '标记死子：点击要判死的棋子，再点「数子结算」'
+      : '已退出标记模式');
+  });
+
+  dom.reviewBack.addEventListener('click', exitReview);
+
+  dom.wrChart.addEventListener('click', e => {
+    if (state.thinking) return;
+    const series = state.wrSeries;
+    if (!series.length) return;
+    const rect = dom.wrChart.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (dom.wrChart.width / rect.width);
+    const x0 = 40, x1 = dom.wrChart.width - 12;
+    const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0)));
+    const i = series.length === 1 ? 0 : Math.round(t * (series.length - 1));
+    if (state.review && state.review.index === i) {
+      exitReview();
+      return;
+    }
+    enterReview(i);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.review) exitReview();
   });
 
   dom.downBtn.addEventListener('click', () => {
@@ -2904,8 +3222,12 @@ ce dc cf dg be
 
   /* === 逐手胜率复盘 === */
   .review{margin-top:.8rem;border-top:1px solid var(--rule);padding-top:.62rem}
-  .review canvas{display:block;width:100%;height:auto;background:#16120d;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem}
-  .review-note{font-size:.65rem;line-height:1.5;color:#8a7c67;margin-top:.32rem}
+  .review canvas{display:block;width:100%;height:auto;background:#16120d;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem;cursor:pointer}
+  .review-foot{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between}
+  .review-note{font-size:.65rem;line-height:1.5;color:#8a7c67;margin-top:.32rem;flex:1}
+  .review-foot .btn{flex:none;font-size:.68rem;padding:.3rem .55rem;margin-top:.3rem}
+  #agWr{display:block;width:100%;height:auto;margin-top:.6rem;border-radius:9px;background:rgba(20,16,12,.55);border:1px solid var(--rule)}
+  .ag-wr-note{font-size:.66rem;color:#8a7c67;margin-top:.3rem;line-height:1.5}
   @media(max-width:680px){
     .top a.back{display:none}
     .top .brand{font-size:.95rem}

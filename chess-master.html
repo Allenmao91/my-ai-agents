@@ -92,8 +92,10 @@
   .seg button.active{background:var(--accent);color:#fff}
   .seg button:disabled{opacity:.4;cursor:not-allowed}
   .review{margin-top:.85rem;border-top:1px solid var(--rule);padding-top:.6rem}
-  .review canvas{display:block;width:100%;height:auto;background:#0a0e16;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem}
-  .review-note{font-size:.66rem;line-height:1.5;color:#6d7795;margin:.32rem 0 0}
+  .review canvas{display:block;width:100%;height:auto;background:#0a0e16;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem;cursor:pointer}
+  .review-foot{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between}
+  .review-note{font-size:.66rem;line-height:1.5;color:#6d7795;margin:.32rem 0 0;flex:1}
+  .review-foot .btn{flex:none;font-size:.66rem;padding:.28rem .5rem;margin-top:.3rem}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem}
   .stat{background:var(--bg3);border:1px solid var(--rule);border-radius:9px;padding:.5rem .6rem}
   .stat .k{font-family:"JetBrains Mono",Consolas,monospace;font-size:.62rem;color:#6d7795;letter-spacing:.05em}
@@ -320,8 +322,11 @@
 
       <div class="review">
         <div class="log-head">EVAL · 逐手评估</div>
-        <canvas id="evalChart" width="620" height="180"></canvas>
-        <p class="review-note" id="evalNote">每步之后按白方视角记录一次评估分：0 线以上白优，以下黑优。</p>
+        <canvas id="evalChart" width="620" height="180" aria-label="逐手评估曲线，可点击回看"></canvas>
+        <div class="review-foot">
+          <p class="review-note" id="evalNote">每步之后按白方视角记录一次评估分：0 线以上白优，以下黑优。</p>
+          <button class="btn ghost" id="evalBack" type="button" hidden>回到当前</button>
+        </div>
       </div>
     </aside>
   </section>
@@ -563,6 +568,7 @@
     resultBanner: $('resultBanner'), depth: $('depth'), depthVal: $('depthVal'),
     colorSeg: $('colorSeg'), colorVal: $('colorVal'), colorNote: $('colorNote'),
     boardCaption: $('boardCaption'), evalChart: $('evalChart'), evalNote: $('evalNote'),
+    evalBack: $('evalBack'),
     s1v: $('s1v'), s2v: $('s2v'), s3v: $('s3v'), s4v: $('s4v'),
     predAi: $('predAi'), predReply: $('predReply'), predNote: $('predNote'),
     newBtn: $('newBtn'), undoBtn: $('undoBtn'), autoBtn: $('autoBtn'), moveLog: $('moveLog'),
@@ -599,6 +605,7 @@
       stats: null,
       moveSeq: [],
       evalSeries: [],
+      review: null,
       openingLine: null,
       openingName: ''
     };
@@ -877,9 +884,39 @@
     moves.sort((a, b) => moveScore(b) - moveScore(a));
   }
 
+  // 静态搜索：到达深度上限后只继续算吃子/升变，避免“看漏吃子”
+  function quiesce(pos, color, alpha, beta, depth) {
+    nodes++;
+    const stand = evaluate(pos.board);
+    if (depth >= 3 || nodes > 180000) return stand;
+    let best = stand;
+    const caps = legalMoves(pos, color).filter(m => m.capture || m.promotion);
+    orderMoves(caps);
+    if (color === 'w') {
+      if (best >= beta) return best;
+      if (best > alpha) alpha = best;
+      for (const m of caps) {
+        const v = quiesce(applyMove(pos, m), 'b', alpha, beta, depth + 1);
+        if (v > best) best = v;
+        if (best > alpha) alpha = best;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    if (best <= alpha) return best;
+    if (best < beta) beta = best;
+    for (const m of caps) {
+      const v = quiesce(applyMove(pos, m), 'w', alpha, beta, depth + 1);
+      if (v < best) best = v;
+      if (best < beta) beta = best;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
   function minimax(pos, color, depth, alpha, beta) {
     nodes++;
-    if (depth <= 0) return evaluate(pos.board);
+    if (depth <= 0) return quiesce(pos, color, alpha, beta, 0);
     const moves = legalMoves(pos, color);
     if (!moves.length) {
       return inCheck(pos.board, color)
@@ -1120,7 +1157,8 @@
     });
     const key = positionKey(state);
     state.positionCounts.set(key, (state.positionCounts.get(key) || 0) + 1);
-    state.evalSeries.push({ no: state.moveLog.length, val: evaluate(state.board), color });
+    state.evalSeries.push({ no: state.moveLog.length, val: evaluate(state.board), color, board: state.board, lastMove: { from: m.from, to: m.to } });
+    state.review = null;
     updateGameState();
     if (stats) state.stats = stats;
     updateUI();
@@ -1195,6 +1233,7 @@
   }
 
   function onSquare(i) {
+    if (state.review) return;
     if (state.thinking || state.gameOver || state.auto || state.turn !== state.humanColor) return;
     const options = state.legal.filter(m => m.to === i);
     if (state.selected !== null && options.length) {
@@ -1228,6 +1267,7 @@
     state.legal = [];
     state.prediction = null;
     state.stats = null;
+    state.review = null;
     updateUI();
     renderBoard();
   }
@@ -1266,18 +1306,21 @@
   }
 
   function renderBoard() {
+    const reviewing = !!state.review;
+    const board = reviewing ? state.review.board : state.board;
+    const lastMove = reviewing ? state.review.lastMove : state.lastMove;
     for (let i = 0; i < 64; i++) {
       const el = dom.board.children[i];
       const r = Math.floor(i / 8), c = i % 8;
       el.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
       el.innerHTML = '';
-      if (state.lastMove && (i === state.lastMove.from || i === state.lastMove.to)) el.classList.add('last');
-      if (state.check && state.board[i] === state.turn + 'k') el.classList.add('check');
-      if (i === state.selected) el.classList.add('selected');
-      const legal = state.legal.find(m => m.to === i);
+      if (lastMove && (i === lastMove.from || i === lastMove.to)) el.classList.add('last');
+      if (!reviewing && state.check && state.board[i] === state.turn + 'k') el.classList.add('check');
+      if (!reviewing && i === state.selected) el.classList.add('selected');
+      const legal = reviewing ? null : state.legal.find(m => m.to === i);
       if (legal) el.classList.add(legal.capture ? 'legal-capture' : 'legal');
-      if (state.prediction && state.prediction.reply && state.prediction.reply.to === i) el.classList.add('prediction');
-      const p = state.board[i];
+      if (!reviewing && state.prediction && state.prediction.reply && state.prediction.reply.to === i) el.classList.add('prediction');
+      const p = board[i];
       if (p) {
         const span = document.createElement('span');
         span.className = 'piece ' + p[0];
@@ -1464,16 +1507,71 @@
     c.lineWidth = 1.8;
     c.stroke();
 
+    let swing = null;
+    for (let i = 1; i < n; i++) {
+      const d = series[i].val - series[i - 1].val;
+      if (!swing || Math.abs(d) > Math.abs(swing.d)) swing = { d, i };
+    }
+    if (swing) {
+      c.beginPath();
+      c.arc(px(swing.i), py(series[swing.i].val), 5.6, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(239,139,127,.9)';
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+
+    if (state.review) {
+      const rx = px(state.review.index);
+      c.save();
+      c.setLineDash([4, 3]);
+      c.strokeStyle = 'rgba(232,234,242,.5)';
+      c.beginPath();
+      c.moveTo(rx, y0);
+      c.lineTo(rx, y1);
+      c.stroke();
+      c.restore();
+      c.beginPath();
+      c.arc(rx, py(state.review.val), 5, 0, Math.PI * 2);
+      c.strokeStyle = '#e9b96e';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+
     c.fillStyle = 'rgba(232,234,242,.9)';
     c.font = '700 12px "JetBrains Mono", Consolas, monospace';
     c.textAlign = 'right';
     c.textBaseline = 'bottom';
     c.fillText(`第 ${last.no} 手 · 白 ${fmtEval(last.val)}`, x1, y0 + 2);
 
+    dom.evalBack.hidden = !state.review;
+    if (state.review) {
+      dom.evalNote.textContent = `复盘：第 ${state.review.no} 手 · 白方评估 ${fmtEval(state.review.val)}（胜率估算 ${Math.round(prob(state.review.val) * 100)}%）· 点「回到当前」或按 Esc 返回。`;
+      return;
+    }
     const vals = series.map(p => p.val);
     const hi = Math.max(...vals), lo = Math.min(...vals);
     const wr = Math.round(prob(last.val) * 100);
-    dom.evalNote.textContent = `共 ${n} 手记录 · 当前白方胜率估算 ${wr}% · 评估区间 ${fmtEval(lo)} ~ ${fmtEval(hi)}；白点为白方走子，青点为黑方走子。`;
+    const swingTxt = swing
+      ? ` · 最大波动：第 ${series[swing.i].no} 手（${fmtEval(series[swing.i - 1].val)} → ${fmtEval(series[swing.i].val)}）`
+      : '';
+    dom.evalNote.textContent = `共 ${n} 手记录 · 当前白方胜率估算 ${wr}% · 评估区间 ${fmtEval(lo)} ~ ${fmtEval(hi)}${swingTxt}；点折线可回看。`;
+  }
+
+  function enterReview(i) {
+    const p = state.evalSeries[i];
+    if (!p) return;
+    state.review = { index: i, no: p.no, val: p.val, board: p.board, lastMove: p.lastMove };
+    state.selected = null;
+    state.legal = [];
+    renderBoard();
+    drawEvalChart();
+  }
+
+  function exitReview() {
+    if (!state.review) return;
+    state.review = null;
+    renderBoard();
+    drawEvalChart();
   }
 
   /* ================= Deep Blue 第六局复盘 ================= */
@@ -1679,6 +1777,22 @@
     resetGame();
   });
 
+  dom.evalChart.addEventListener('click', e => {
+    const series = state.evalSeries;
+    if (!series.length) return;
+    const rect = dom.evalChart.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * (dom.evalChart.width / rect.width);
+    const x0 = 40, x1 = dom.evalChart.width - 12;
+    const t = Math.min(1, Math.max(0, (x - x0) / (x1 - x0)));
+    const i = series.length === 1 ? 0 : Math.round(t * (series.length - 1));
+    if (state.review && state.review.index === i) {
+      exitReview();
+      return;
+    }
+    enterReview(i);
+  });
+  dom.evalBack.addEventListener('click', exitReview);
+
   dom.helpBtn.addEventListener('click', openHelp);
   dom.helpClose.addEventListener('click', closeHelp);
   dom.helpOk.addEventListener('click', closeHelp);
@@ -1706,6 +1820,7 @@
     if (dom.promoModal.classList.contains('show')) closePromotion();
     if (dom.helpModal.classList.contains('show')) closeHelp();
     if (dom.dbModal.classList.contains('show')) closeDb();
+    if (state.review) exitReview();
   });
 
   state = freshState();
