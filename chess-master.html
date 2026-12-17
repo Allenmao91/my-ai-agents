@@ -86,6 +86,14 @@
   .ctrl .val{color:var(--accent2);font-family:"JetBrains Mono",Consolas,monospace;font-size:.76rem}
   input[type=range]{width:100%;accent-color:var(--accent)}
   .note{font-size:.72rem;color:#6d7795;margin:.3rem 0 0;line-height:1.55}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.26rem;margin-bottom:.2rem}
+  .seg button{background:transparent;border:none;border-radius:7px;padding:.42rem .3rem;color:var(--muted);font-size:.78rem;font-weight:700;cursor:pointer;transition:.15s}
+  .seg button:hover{color:var(--fg)}
+  .seg button.active{background:var(--accent);color:#fff}
+  .seg button:disabled{opacity:.4;cursor:not-allowed}
+  .review{margin-top:.85rem;border-top:1px solid var(--rule);padding-top:.6rem}
+  .review canvas{display:block;width:100%;height:auto;background:#0a0e16;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem}
+  .review-note{font-size:.66rem;line-height:1.5;color:#6d7795;margin:.32rem 0 0}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.8rem}
   .stat{background:var(--bg3);border:1px solid var(--rule);border-radius:9px;padding:.5rem .6rem}
   .stat .k{font-family:"JetBrains Mono",Consolas,monospace;font-size:.62rem;color:#6d7795;letter-spacing:.05em}
@@ -235,7 +243,7 @@
   <section class="intro">
     <span class="kicker">AI 概论作业 · 国际象棋实验室</span>
     <h1>从围棋到国际象棋，<em>把搜索算深</em></h1>
-    <p class="lead">围棋靠缩小范围，国际象棋靠把搜索算深。这个实验室用完整走子规则和<b>极小极大 + αβ 剪枝</b>，让你执白与 AI 对弈，看到它怎样评估局面、预判两步；也可以复盘 1997 年 Deep Blue 对 Kasparov 的第六局。</p>
+    <p class="lead">围棋靠缩小范围，国际象棋靠把搜索算深。这个实验室用完整走子规则和<b>极小极大 + αβ 剪枝</b>，让你执白或执黑与 AI 对弈，看到它怎样评估局面、预判两步；也可以复盘 1997 年 Deep Blue 对 Kasparov 的第六局。</p>
     <div class="doc-nav">
       <a href="#basics">基本思路</a>
       <a href="#deepblue">Deep Blue</a>
@@ -260,13 +268,22 @@
           <span><i class="sw" style="background:#e9b96e"></i>最近一步</span>
           <span><i class="ring"></i>合法落点 / 预判回应</span>
         </div>
-        <p class="caption">8×8 · 完整规则 · 你执白 · AI 执黑 · 含易位 / 吃过路兵 / 升变</p>
+        <p class="caption" id="boardCaption">8×8 · 完整规则 · 你执白 · AI 执黑 · 含易位 / 吃过路兵 / 升变</p>
         <div class="result-banner" id="resultBanner"></div>
       </div>
     </div>
 
     <aside class="panel">
       <h3><span class="dot"></span>AI 思考设置 <small id="engineLabel">MINIMAX · αβ</small></h3>
+      <div class="ctrl">
+        <label>你执哪一方 <span class="val" id="colorVal">执白 · 先手</span></label>
+        <div class="seg" id="colorSeg">
+          <button type="button" class="active" data-color="w">执白 · 先手</button>
+          <button type="button" data-color="b">执黑 · 后手</button>
+        </div>
+        <p class="note" id="colorNote">你执白先行；若改执黑，AI 执白会用开局库先走。</p>
+      </div>
+
       <div class="ctrl">
         <label>搜索深度 <span class="val" id="depthVal">2 层</span></label>
         <input type="range" id="depth" min="1" max="3" step="1" value="2">
@@ -299,6 +316,12 @@
       <div class="log">
         <div class="log-head">MOVE LOG</div>
         <ol class="move-log" id="moveLog"></ol>
+      </div>
+
+      <div class="review">
+        <div class="log-head">EVAL · 逐手评估</div>
+        <canvas id="evalChart" width="620" height="180"></canvas>
+        <p class="review-note" id="evalNote">每步之后按白方视角记录一次评估分：0 线以上白优，以下黑优。</p>
       </div>
     </aside>
   </section>
@@ -391,7 +414,7 @@
     <div class="modal-body">
       <section>
         <h3><span>01</span>落子</h3>
-        <p>你执白，AI 执黑。点击自己的棋子，棋盘上会出现绿点；点击绿点落子。带蓝圈的目标表示可以吃子。</p>
+        <p>你可以选执白或执黑，AI 执另一方。点击自己的棋子，棋盘上会出现绿点；点击绿点落子。带蓝圈的目标表示可以吃子。</p>
       </section>
       <section>
         <h3><span>02</span>完整走子规则</h3>
@@ -538,6 +561,8 @@
   const dom = {
     board: $('board'), turnPill: $('turnPill'), turnText: $('turnText'), status: $('status'),
     resultBanner: $('resultBanner'), depth: $('depth'), depthVal: $('depthVal'),
+    colorSeg: $('colorSeg'), colorVal: $('colorVal'), colorNote: $('colorNote'),
+    boardCaption: $('boardCaption'), evalChart: $('evalChart'), evalNote: $('evalNote'),
     s1v: $('s1v'), s2v: $('s2v'), s3v: $('s3v'), s4v: $('s4v'),
     predAi: $('predAi'), predReply: $('predReply'), predNote: $('predNote'),
     newBtn: $('newBtn'), undoBtn: $('undoBtn'), autoBtn: $('autoBtn'), moveLog: $('moveLog'),
@@ -554,6 +579,7 @@
     const s = {
       board: START.slice(),
       turn: 'w',
+      humanColor: 'w',
       castling: { wK: true, wQ: true, bK: true, bQ: true },
       ep: null,
       halfmove: 0,
@@ -572,6 +598,7 @@
       depth: 2,
       stats: null,
       moveSeq: [],
+      evalSeries: [],
       openingLine: null,
       openingName: ''
     };
@@ -1042,6 +1069,7 @@
       result: state.result,
       check: state.check,
       moveSeq: state.moveSeq.slice(),
+      evalLen: state.evalSeries.length,
       openingName: state.openingName
     };
   }
@@ -1064,6 +1092,7 @@
     state.thinking = false;
     state.stats = null;
     state.moveSeq = s.moveSeq ? s.moveSeq.slice() : [];
+    state.evalSeries.length = s.evalLen ?? 0;
     state.openingName = s.openingName || '';
     state.openingLine = null;
   }
@@ -1091,6 +1120,7 @@
     });
     const key = positionKey(state);
     state.positionCounts.set(key, (state.positionCounts.get(key) || 0) + 1);
+    state.evalSeries.push({ no: state.moveLog.length, val: evaluate(state.board), color });
     updateGameState();
     if (stats) state.stats = stats;
     updateUI();
@@ -1099,7 +1129,7 @@
 
   function aiTurn() {
     if (state.gameOver || state.thinking) return;
-    if (!state.auto && state.turn !== 'b') return;
+    if (!state.auto && state.turn === state.humanColor) return;
     const color = state.turn;
     state.thinking = true;
     updateUI();
@@ -1132,7 +1162,7 @@
   let promoReturnFocus = null;
 
   function makeHumanMove(m) {
-    commitMove(m, 'w');
+    commitMove(m, state.humanColor);
     if (!state.gameOver) setTimeout(aiTurn, 180);
   }
 
@@ -1165,7 +1195,7 @@
   }
 
   function onSquare(i) {
-    if (state.thinking || state.gameOver || state.auto || state.turn !== 'w') return;
+    if (state.thinking || state.gameOver || state.auto || state.turn !== state.humanColor) return;
     const options = state.legal.filter(m => m.to === i);
     if (state.selected !== null && options.length) {
       if (options.length > 1 && options[0].promotion) {
@@ -1176,9 +1206,9 @@
       return;
     }
     const p = state.board[i];
-    if (p && p[0] === 'w') {
+    if (p && p[0] === state.humanColor) {
       state.selected = i;
-      state.legal = legalMoves(state, 'w', i);
+      state.legal = legalMoves(state, state.humanColor, i);
     } else {
       state.selected = null;
       state.legal = [];
@@ -1188,10 +1218,10 @@
   }
 
   function undo() {
-    if (state.thinking || !state.history.length) return;
+    if (state.thinking || state.history.length < 2) return;
     state.auto = false;
     restore(state.history.pop());
-    if (!state.auto && state.turn === 'b' && state.history.length) {
+    if (state.turn !== state.humanColor && state.history.length) {
       restore(state.history.pop());
     }
     state.selected = null;
@@ -1219,11 +1249,14 @@
 
   function resetGame() {
     const depth = state ? state.depth : 2;
+    const humanColor = state ? state.humanColor : 'w';
     state = freshState();
     state.depth = depth;
+    state.humanColor = humanColor;
     dom.resultBanner.classList.remove('show');
     updateUI();
     renderBoard();
+    if (state.humanColor === 'b') setTimeout(aiTurn, 220);
   }
 
   function fmtEval(v) {
@@ -1273,6 +1306,7 @@
   }
 
   function updateUI() {
+    const humanWhite = state.humanColor === 'w';
     dom.turnPill.className = 'turn-pill ' + (state.turn === 'w' ? 'white' : 'black');
     dom.turnText.textContent = state.gameOver
       ? state.result
@@ -1282,24 +1316,24 @@
           ? '将军！'
           : state.auto
             ? (state.turn === 'w' ? 'AI 自战 · 白方' : 'AI 自战 · 黑方')
-            : state.turn === 'w'
-              ? '轮到你 · 白方'
-              : 'AI 行棋 · 黑方';
+            : state.turn === state.humanColor
+              ? `轮到你 · ${humanWhite ? '白方' : '黑方'}`
+              : `AI 行棋 · ${humanWhite ? '黑方' : '白方'}`;
     dom.status.textContent = state.gameOver
       ? state.result
       : state.thinking
         ? '正在搜索候选走法…'
         : state.auto
           ? '双方都由 AI 落子'
-          : state.turn === 'w'
-            ? '点击白棋，再点绿点落子'
+          : state.turn === state.humanColor
+            ? `点击${humanWhite ? '白' : '黑'}棋，再点绿点落子`
             : 'AI 正在行棋';
     dom.resultBanner.classList.toggle('show', state.gameOver);
     if (state.gameOver) dom.resultBanner.textContent = state.result;
     dom.depth.disabled = state.thinking || state.auto;
     dom.depthVal.textContent = state.depth + ' 层';
     dom.newBtn.disabled = state.thinking;
-    dom.undoBtn.disabled = state.thinking || state.auto || !state.history.length;
+    dom.undoBtn.disabled = state.thinking || state.auto || state.history.length < 2;
     dom.autoBtn.textContent = state.auto ? '停止自战' : 'AI 自战';
     dom.autoBtn.classList.toggle('danger', state.auto);
     if (state.stats) {
@@ -1336,6 +1370,110 @@
       }
       dom.moveLog.append(li);
     }
+    syncColorUI();
+    drawEvalChart();
+  }
+
+  function syncColorUI() {
+    const humanWhite = state.humanColor === 'w';
+    dom.colorVal.textContent = humanWhite ? '执白 · 先手' : '执黑 · 后手';
+    for (const b of dom.colorSeg.querySelectorAll('button')) {
+      b.classList.toggle('active', b.dataset.color === state.humanColor);
+      b.disabled = state.thinking || state.auto;
+    }
+    dom.colorNote.textContent = humanWhite
+      ? '你执白先行；若改执黑，AI 执白会用开局库先走。'
+      : '你执黑后手，AI 执白会用开局库先走；胜负判定仍按白方视角。';
+    dom.boardCaption.textContent = `8×8 · 完整规则 · 你执${humanWhite ? '白' : '黑'} · AI 执${humanWhite ? '黑' : '白'} · 含易位 / 吃过路兵 / 升变`;
+  }
+
+  // 逐手评估：把每步之后的白方评估分换成胜率曲线
+  function drawEvalChart() {
+    const cv = dom.evalChart;
+    if (!cv) return;
+    const c = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    const x0 = 40, x1 = W - 12, y0 = 14, y1 = H - 22;
+    const mid = (y0 + y1) / 2;
+
+    c.strokeStyle = 'rgba(255,255,255,.08)';
+    c.lineWidth = 1;
+    for (const f of [0, .25, .5, .75, 1]) {
+      const y = y1 - f * (y1 - y0);
+      c.beginPath();
+      c.moveTo(x0, y);
+      c.lineTo(x1, y);
+      c.stroke();
+    }
+    c.setLineDash([4, 4]);
+    c.strokeStyle = 'rgba(34,211,238,.4)';
+    c.beginPath();
+    c.moveTo(x0, mid);
+    c.lineTo(x1, mid);
+    c.stroke();
+    c.setLineDash([]);
+
+    c.fillStyle = 'rgba(136,146,176,.85)';
+    c.font = '600 11px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.fillText('白优', x0 - 6, y0);
+    c.fillText('均势', x0 - 6, mid);
+    c.fillText('黑优', x0 - 6, y1);
+
+    const series = state.evalSeries;
+    if (!series.length) {
+      c.fillStyle = 'rgba(136,146,176,.7)';
+      c.font = '600 12px "JetBrains Mono", Consolas, monospace';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('落子后开始记录', (x0 + x1) / 2, mid - 16);
+      return;
+    }
+
+    const prob = v => Math.min(.98, Math.max(.02, 1 / (1 + Math.pow(10, -v / 400))));
+    const n = series.length;
+    const px = i => (n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * (i / (n - 1)));
+    const py = v => y1 - prob(v) * (y1 - y0);
+
+    c.beginPath();
+    series.forEach((p, i) => {
+      const x = px(i), y = py(p.val);
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    });
+    c.strokeStyle = 'rgba(34,211,238,.9)';
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.stroke();
+
+    const step = Math.max(1, Math.ceil(n / 40));
+    series.forEach((p, i) => {
+      if (i % step !== 0 && i !== n - 1) return;
+      c.beginPath();
+      c.arc(px(i), py(p.val), p.color === 'w' ? 2.8 : 2.4, 0, Math.PI * 2);
+      c.fillStyle = p.color === 'w' ? 'rgba(244,239,226,.95)' : 'rgba(34,211,238,.85)';
+      c.fill();
+    });
+
+    const last = series[n - 1];
+    c.beginPath();
+    c.arc(px(n - 1), py(last.val), 4.4, 0, Math.PI * 2);
+    c.strokeStyle = 'rgba(233,185,110,.95)';
+    c.lineWidth = 1.8;
+    c.stroke();
+
+    c.fillStyle = 'rgba(232,234,242,.9)';
+    c.font = '700 12px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'bottom';
+    c.fillText(`第 ${last.no} 手 · 白 ${fmtEval(last.val)}`, x1, y0 + 2);
+
+    const vals = series.map(p => p.val);
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const wr = Math.round(prob(last.val) * 100);
+    dom.evalNote.textContent = `共 ${n} 手记录 · 当前白方胜率估算 ${wr}% · 评估区间 ${fmtEval(lo)} ~ ${fmtEval(hi)}；白点为白方走子，青点为黑方走子。`;
   }
 
   /* ================= Deep Blue 第六局复盘 ================= */
@@ -1532,6 +1670,14 @@
   dom.newBtn.addEventListener('click', resetGame);
   dom.undoBtn.addEventListener('click', undo);
   dom.autoBtn.addEventListener('click', toggleAuto);
+
+  dom.colorSeg.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn || !btn.dataset.color || state.thinking) return;
+    if (btn.dataset.color === state.humanColor) return;
+    state.humanColor = btn.dataset.color;
+    resetGame();
+  });
 
   dom.helpBtn.addEventListener('click', openHelp);
   dom.helpClose.addEventListener('click', closeHelp);

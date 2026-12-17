@@ -323,8 +323,8 @@
         <div class="tooltip" id="tooltip"></div>
       </div>
       <div class="legend">
-        <span><i class="sw" style="background:#0c1018;border:1px solid #4a5170"></i>黑 · 你</span>
-        <span><i class="sw" style="background:#f2f4fb"></i>白 · AI</span>
+        <span><i class="sw" style="background:#0c1018;border:1px solid #4a5170"></i><span id="legendHuman">黑 · 你</span></span>
+        <span><i class="sw" style="background:#f2f4fb"></i><span id="legendAi">白 · AI</span></span>
         <span><i class="sw" style="background:#e05a4f"></i>最后一手</span>
         <span><i class="ring"></i>AI 候选 · 悬停看胜率</span>
       </div>
@@ -334,6 +334,15 @@
 
     <div class="panel">
       <h3><span class="dot" style="background:var(--accent2)"></span>AI 思考设置 <small id="engineLabel">MINIMAX</small></h3>
+
+      <div class="ctrl">
+        <label>你执哪一方 <span class="val" id="colorVal">执黑 · 先手</span></label>
+        <div class="seg" id="colorSeg">
+          <button type="button" class="active" data-color="1">执黑 · 先手</button>
+          <button type="button" data-color="2">执白 · 后手</button>
+        </div>
+        <p class="algo-note" id="colorNote">你执黑先行，AI 执白应手；若改执白，AI 会用开局库先落子。</p>
+      </div>
 
       <div class="ctrl">
         <label>棋盘阶数 <span class="val" id="sizeVal">5 × 5</span></label>
@@ -398,6 +407,7 @@
         <button class="btn ghost" id="passBtn">停一手</button>
         <button class="btn ghost" id="undoBtn">悔棋</button>
         <button class="btn ghost" id="selfBtn">AI 自战</button>
+        <button class="btn ghost wide" id="scoreBtn">数子结算</button>
         <button class="btn ghost wide" id="exampleBtn">载入 19×19 示例棋局</button>
       </div>
 
@@ -409,6 +419,12 @@
       <div class="log">
         <div class="log-head">MOVE LOG</div>
         <ol id="moveLog"></ol>
+      </div>
+
+      <div class="review">
+        <div class="log-head">WIN RATE · 逐手胜率</div>
+        <canvas id="wrChart" width="640" height="190"></canvas>
+        <p class="review-note" id="wrNote">每落一手记录一次白方胜率；折线越靠右，局面越接近终局。</p>
       </div>
     </div>
   </section>
@@ -648,11 +664,13 @@
       <section>
         <h3><span>03</span>怎么看胜率、候选热图和统计</h3>
         <ul>
-          <li><b>胜率条：</b>把搜索得到的评分换算成白方胜率，靠左是黑方、靠右是白方；AI 执白，所以它挑的是让白方胜率最高的一手。</li>
+          <li><b>胜率条：</b>把搜索得到的评分换算成白方胜率，靠左是黑方、靠右是白方；胜率条始终按白方视角，AI 执白时最大化白方胜率，执黑时最小化。</li>
           <li><b>候选点列表：</b>AI 实际比较过的前 5 个落点，百分比是各自的白方胜率，右边一列是原始评分，朱砂色一行就是它的选择。</li>
           <li><b>极小极大模式：</b>棋盘热图上的数字同样是白方胜率；鼠标悬停可以看到原始评分。</li>
           <li><b>MCTS 模式：</b>热图数字是该落点被模拟的次数，越多表示搜索越看好，悬停可看模拟胜率。</li>
           <li>右侧统计依次展示访问节点、αβ 剪枝、搜索用时和胜率；MCTS 则显示模拟次数、白方胜率与候选落点数。搜索在 Worker 中运行，计算时页面仍可滚动。</li>
+          <li><b>打劫：</b>棋盘上出现红色「劫」字方框时，该点不能立即回提，先在别处落子或停一手。</li>
+          <li><b>数子结算：</b>随时点「数子结算」按中国规则数子并给白方贴 0.5 目；双方连续停一手也会自动结算。下方折线记录每一手之后的白方胜率。</li>
         </ul>
       </section>
       <section>
@@ -923,19 +941,20 @@ ce dc cf dg be
     const b = board.slice();
     b[move] = color;
     let captured = 0;
+    const capturedPoints = [];
     const opp = other(color);
     for (const q of ADJ[move]) {
       if (b[q] === opp) {
         const g = groupInfo(b, q);
         if (g.liberties === 0) {
-          for (const s of g.stones) b[s] = EMPTY;
+          for (const s of g.stones) { b[s] = EMPTY; capturedPoints.push(s); }
           captured += g.stones.length;
         }
       }
     }
     const own = groupInfo(b, move);
     if (own.liberties === 0) return null;
-    return { board: b, captured };
+    return { board: b, captured, capturedPoints, ownStones: own.stones.length, ownLiberties: own.liberties };
   }
 
   function legalMoves(board, color) {
@@ -1450,8 +1469,11 @@ ce dc cf dg be
     winLabel: $('winLabel'), winWhite: $('winWhite'), winBlack: $('winBlack'),
     winWhiteVal: $('winWhiteVal'), winBlackVal: $('winBlackVal'),
     candList: $('candList'), verdictNote: $('verdictNote'),
-    newBtn: $('newBtn'), passBtn: $('passBtn'), undoBtn: $('undoBtn'), selfBtn: $('selfBtn'),
+    newBtn: $('newBtn'), passBtn: $('passBtn'), undoBtn: $('undoBtn'), selfBtn: $('selfBtn'), scoreBtn: $('scoreBtn'),
     overlayToggle: $('overlayToggle'), algoSeg: $('algoSeg'), stage: $('stage'),
+    colorSeg: $('colorSeg'), colorVal: $('colorVal'), colorNote: $('colorNote'),
+    legendHuman: $('legendHuman'), legendAi: $('legendAi'),
+    wrChart: $('wrChart'), wrNote: $('wrNote'),
     sizeVal: $('sizeVal'), sizeNote: $('sizeNote'), sizeDots: $('sizeDots'),
     downBtn: $('downBtn'), upBtn: $('upBtn'), exampleBtn: $('exampleBtn'),
     boardCaption: $('boardCaption'), predAi: $('predAi'), predReply: $('predReply'),
@@ -1468,6 +1490,8 @@ ce dc cf dg be
     return {
       board: empty,
       turn: BLACK,
+      humanColor: BLACK,
+      koPoint: null,
       history: [],
       seen: new Set([hashBoard(empty)]),
       passes: 0,
@@ -1485,6 +1509,7 @@ ce dc cf dg be
       hover: -1,
       moveNo: 0,
       logs: [],
+      wrSeries: [],
       progress: 0,
       result: ''
     };
@@ -1673,6 +1698,22 @@ ce dc cf dg be
       ctx.restore();
     }
 
+    // 打劫禁着点
+    if (state.koPoint !== null && state.board[state.koPoint] === EMPTY && !state.gameOver) {
+      const kx = cx(state.koPoint), ky = cy(state.koPoint);
+      const ks = STONE_R * 0.55;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(224,90,79,.9)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(kx - ks, ky - ks, ks * 2, ks * 2);
+      ctx.font = `600 ${N >= 13 ? 8 : 10}px "JetBrains Mono", Consolas, monospace`;
+      ctx.fillStyle = 'rgba(150,60,45,.95)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('劫', kx, ky - ks - 7);
+      ctx.restore();
+    }
+
     // 棋子
     for (let i = 0; i < N * N; i++) {
       if (state.board[i] === BLACK || state.board[i] === WHITE) drawStone(i, state.board[i], 1);
@@ -1692,9 +1733,10 @@ ce dc cf dg be
     // 悬停虚影
     if (state.hover >= 0 &&
         state.board[state.hover] === EMPTY &&
-        state.turn === BLACK &&
+        state.turn === state.humanColor &&
+        state.hover !== state.koPoint &&
         !state.thinking && !state.gameOver && !state.auto) {
-      drawStone(state.hover, BLACK, .3);
+      drawStone(state.hover, state.humanColor, .3);
     }
 
     // AI 最佳落点标记
@@ -1823,6 +1865,8 @@ ce dc cf dg be
 
   function updateUI() {
     const isWhite = state.turn === WHITE;
+    const humanWhite = state.humanColor === WHITE;
+    const myTurn = state.turn === state.humanColor;
     dom.turnPill.className = 'turn-pill' + (isWhite ? ' white' : '') + (state.thinking ? ' ai' : '');
     if (state.gameOver) {
       dom.turnText.textContent = '对局结束';
@@ -1830,8 +1874,10 @@ ce dc cf dg be
       dom.turnText.textContent = state.thinking ? 'AI 自战 · 搜索中' : 'AI 自战';
     } else if (state.thinking) {
       dom.turnText.textContent = 'AI 搜索中';
+    } else if (myTurn) {
+      dom.turnText.textContent = humanWhite ? '轮到你 · 执白' : '轮到你 · 执黑';
     } else {
-      dom.turnText.textContent = isWhite ? 'AI 执白' : '你执黑';
+      dom.turnText.textContent = humanWhite ? 'AI 执黑' : 'AI 执白';
     }
 
     if (state.gameOver) {
@@ -1840,14 +1886,15 @@ ce dc cf dg be
       setStatus('AI 正在搜索候选落点…');
     } else if (state.auto) {
       setStatus('双方均由 AI 落子 · 可随时停止');
-    } else if (isWhite) {
-      setStatus('AI 即将落子…');
+    } else if (myTurn) {
+      setStatus(`点击交叉点落子 · 你执${humanWhite ? '白' : '黑'}`);
     } else {
-      setStatus('点击交叉点落子 · 你执黑');
+      setStatus('AI 即将落子…');
     }
 
-    dom.passBtn.disabled = state.thinking || state.gameOver || state.auto || isWhite;
-    dom.undoBtn.disabled = state.thinking || !state.history.length;
+    dom.passBtn.disabled = state.thinking || state.gameOver || state.auto || !myTurn;
+    dom.scoreBtn.disabled = state.thinking || state.auto || !state.logs.length;
+    dom.undoBtn.disabled = state.thinking || state.history.length < 2;
     dom.newBtn.disabled = state.thinking;
     dom.selfBtn.textContent = state.auto ? '停止自战' : 'AI 自战';
     dom.selfBtn.classList.toggle('danger', state.auto);
@@ -1877,8 +1924,114 @@ ce dc cf dg be
       dom.moveLog.append(li);
     }
     syncSizeUI();
+    syncColorUI();
     updatePredictionUI();
     renderVerdict();
+    drawWinChart();
+  }
+
+  function syncColorUI() {
+    const humanWhite = state.humanColor === WHITE;
+    dom.colorVal.textContent = humanWhite ? '执白 · 后手' : '执黑 · 先手';
+    for (const b of dom.colorSeg.querySelectorAll('button')) {
+      b.classList.toggle('active', +b.dataset.color === state.humanColor);
+      b.disabled = state.thinking || state.auto;
+    }
+    dom.legendHuman.textContent = humanWhite ? '白 · 你' : '黑 · 你';
+    dom.legendAi.textContent = humanWhite ? '黑 · AI' : '白 · AI';
+    dom.colorNote.textContent = humanWhite
+      ? '你执白后手，AI 执黑会用开局库先落子；白方贴 0.5 目。'
+      : '你执黑先行，AI 执白应手；若改执白，AI 会用开局库先落子。';
+  }
+
+  // 逐手胜率复盘：把每手之后的白方胜率连成一条线
+  function drawWinChart() {
+    const cv = dom.wrChart;
+    if (!cv) return;
+    const c = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    c.clearRect(0, 0, W, H);
+    const x0 = 40, x1 = W - 12, y0 = 14, y1 = H - 22;
+    const mid = (y0 + y1) / 2;
+
+    c.strokeStyle = 'rgba(255,255,255,.08)';
+    c.lineWidth = 1;
+    for (const f of [0, .25, .5, .75, 1]) {
+      const y = y1 - f * (y1 - y0);
+      c.beginPath();
+      c.moveTo(x0, y);
+      c.lineTo(x1, y);
+      c.stroke();
+    }
+    c.setLineDash([4, 4]);
+    c.strokeStyle = 'rgba(217,168,148,.45)';
+    c.beginPath();
+    c.moveTo(x0, mid);
+    c.lineTo(x1, mid);
+    c.stroke();
+    c.setLineDash([]);
+
+    c.fillStyle = 'rgba(169,157,135,.85)';
+    c.font = '600 11px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'middle';
+    c.fillText('100%', x0 - 6, y0);
+    c.fillText('50%', x0 - 6, mid);
+    c.fillText('0%', x0 - 6, y1);
+    c.textAlign = 'left';
+    c.textBaseline = 'top';
+    c.fillText('白方胜率', x0, H - 16);
+
+    const series = state.wrSeries;
+    if (!series.length) {
+      c.fillStyle = 'rgba(169,157,135,.7)';
+      c.font = '600 12px "JetBrains Mono", Consolas, monospace';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('落子后开始记录', (x0 + x1) / 2, mid - 16);
+      return;
+    }
+
+    const n = series.length;
+    const px = i => (n === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * (i / (n - 1)));
+    const py = v => y1 - v * (y1 - y0);
+
+    c.beginPath();
+    series.forEach((p, i) => {
+      const x = px(i), y = py(p.wr);
+      if (i === 0) c.moveTo(x, y);
+      else c.lineTo(x, y);
+    });
+    c.strokeStyle = 'rgba(217,168,148,.95)';
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.stroke();
+
+    const step = Math.max(1, Math.ceil(n / 40));
+    series.forEach((p, i) => {
+      if (i % step !== 0 && i !== n - 1) return;
+      c.beginPath();
+      c.arc(px(i), py(p.wr), p.color === BLACK ? 2.6 : 3.1, 0, Math.PI * 2);
+      c.fillStyle = p.color === BLACK ? 'rgba(120,128,152,.95)' : 'rgba(224,112,79,.95)';
+      c.fill();
+    });
+
+    const last = series[n - 1];
+    c.beginPath();
+    c.arc(px(n - 1), py(last.wr), 4.6, 0, Math.PI * 2);
+    c.strokeStyle = '#f1e9da';
+    c.lineWidth = 1.6;
+    c.stroke();
+
+    c.fillStyle = 'rgba(241,233,218,.9)';
+    c.font = '700 12px "JetBrains Mono", Consolas, monospace';
+    c.textAlign = 'right';
+    c.textBaseline = 'bottom';
+    c.fillText(`第 ${last.no} 手 · 白 ${Math.round(last.wr * 100)}%`, x1, y0 + 2);
+
+    const wr = series.map(p => p.wr);
+    const hi = Math.max(...wr), lo = Math.min(...wr);
+    dom.wrNote.textContent = `共 ${n} 手记录 · 当前白方 ${Math.round(last.wr * 100)}% · 区间 ${Math.round(lo * 100)}%–${Math.round(hi * 100)}%；黑点为你落子，红点为 AI 落子。`;
   }
 
   function syncSizeUI() {
@@ -1958,6 +2111,8 @@ ce dc cf dg be
       lastMove: state.lastMove,
       captures: { ...state.captures },
       moveNo: state.moveNo,
+      koPoint: state.koPoint,
+      wrLen: state.wrSeries.length,
       seen: Array.from(state.seen),
       logsLen: state.logs.length
     });
@@ -1973,12 +2128,15 @@ ce dc cf dg be
     const whiteTotal = sc.white + KOMI;
     const winner = whiteTotal > sc.black ? '白方胜' : '黑方胜';
     const diff = Math.abs(whiteTotal - sc.black);
-    state.result = `对局结束（${reason}）：黑 <b>${sc.black}</b> 目 · 白 <b>${whiteTotal.toFixed(1)}</b> 目（含贴目 0.5）· <b>${winner} ${diff.toFixed(1)} 目</b>`;
+    const humanWon = (winner === '白方胜') === (state.humanColor === WHITE);
+    const verdict = state.auto ? '' : ` · <b>${humanWon ? '你胜' : '你负'}</b>`;
+    state.result = `对局结束（${reason}）<br>黑 <b>${sc.black}</b> 目（提 ${state.captures[BLACK]} 子）· 白 <b>${sc.white}</b> 目 + 贴目 ${KOMI} = <b>${whiteTotal.toFixed(1)}</b> 目<br><b>${winner} ${diff.toFixed(1)} 目</b>${verdict}`;
     state.gameOver = true;
     state.thinking = false;
     state.auto = false;
     state.progress = 0;
     state.overlayData = null;
+    state.koPoint = null;
   }
 
   function afterMove() {
@@ -1999,21 +2157,28 @@ ce dc cf dg be
   }
 
   function commitMove(move, color, overlay) {
+    if (state.koPoint !== null && move === state.koPoint) return false;
     const res = tryMove(state.board, move, color);
     if (!res) return false;
     const h = hashBoard(res.board);
-    if (state.seen.has(h)) return false;
+    if (h === hashBoard(state.board)) return false;
     pushHistory();
     state.board = res.board;
     state.seen.add(h);
     state.captures[color] += res.captured;
     state.lastMove = move;
     state.moveNo++;
+    // 打劫：只提一子、且提子后自己也只剩一口气，被提处下一手不能立刻回提
+    state.koPoint = res.captured === 1 && res.ownStones === 1 && res.ownLiberties === 1
+      ? res.capturedPoints[0]
+      : null;
     state.logs.push({ no: state.moveNo, color, move, captured: res.captured, pass: false });
     state.passes = 0;
     state.turn = other(color);
     state.overlayData = overlay || null;
     state.prediction = null;
+    const wr = (overlay ? outWinRate(overlay) : null) ?? winRateOf(evalBoard(res.board));
+    state.wrSeries.push({ no: state.moveNo, wr, color });
     afterMove();
     updateUI();
     draw();
@@ -2026,6 +2191,7 @@ ce dc cf dg be
     state.moveNo++;
     state.logs.push({ no: state.moveNo, color, move: null, captured: 0, pass: true });
     state.turn = other(color);
+    state.koPoint = null;
     state.overlayData = null;
     state.prediction = null;
     afterMove();
@@ -2055,9 +2221,9 @@ ce dc cf dg be
       return out.color === WHITE ? b.value - a.value : a.value - b.value;
     });
     for (const r of sorted) {
+      if (state.koPoint !== null && r.move === state.koPoint) continue;
       const res = tryMove(state.board, r.move, out.color);
       if (!res) continue;
-      if (state.seen.has(hashBoard(res.board))) continue;
       return r;
     }
     return null;
@@ -2084,7 +2250,8 @@ ce dc cf dg be
         : (out.color === WHITE ? best.value - r.value : r.value - best.value) > tol;
       if (tooFar) break;
       const res = tryMove(state.board, r.move, out.color);
-      if (!res || state.seen.has(hashBoard(res.board))) continue;
+      if (!res) continue;
+      if (state.koPoint !== null && r.move === state.koPoint) continue;
       cands.push(r);
     }
     if (!cands.length) return base;
@@ -2200,26 +2367,35 @@ ce dc cf dg be
   }
 
   async function humanMove(move) {
-    if (state.thinking || state.gameOver || state.auto || state.turn !== BLACK) return;
-    const res = tryMove(state.board, move, BLACK);
+    const me = state.humanColor;
+    if (state.thinking || state.gameOver || state.auto || state.turn !== me) return;
+    if (state.koPoint !== null && move === state.koPoint) {
+      setStatus('打劫：这一手不能立即回提，先在别处落子或停一手', true);
+      return;
+    }
+    const res = tryMove(state.board, move, me);
     if (!res) {
       setStatus('这里不能落子：已有棋子，或落子后己方无气', true);
       return;
     }
-    if (state.seen.has(hashBoard(res.board))) {
-      setStatus('全局同形再现，按简化规则禁止落子', true);
+    const ok = commitMove(move, me, null);
+    if (!ok) {
+      setStatus('这一手会立即还原上一局面，按规则禁止', true);
       return;
     }
-    commitMove(move, BLACK, null);
     if (state.gameOver) return;
     await sleep(120);
-    if (!state.gameOver && state.turn === WHITE) await aiMove(WHITE);
+    if (!state.gameOver && state.turn !== state.humanColor) await aiMove(state.turn);
   }
 
   function humanPass() {
-    if (state.thinking || state.gameOver || state.auto || state.turn !== BLACK) return;
-    doPass(BLACK);
-    if (!state.gameOver) setTimeout(() => { if (!state.gameOver && state.turn === WHITE) aiMove(WHITE); }, 140);
+    if (state.thinking || state.gameOver || state.auto || state.turn !== state.humanColor) return;
+    doPass(state.humanColor);
+    if (!state.gameOver) {
+      setTimeout(() => {
+        if (!state.gameOver && state.turn !== state.humanColor && !state.thinking) aiMove(state.turn);
+      }, 140);
+    }
   }
 
   function undo() {
@@ -2235,6 +2411,8 @@ ce dc cf dg be
       state.lastMove = last.lastMove;
       state.captures = { ...last.captures };
       state.moveNo = last.moveNo;
+      state.koPoint = last.koPoint ?? null;
+      state.wrSeries.length = last.wrLen ?? 0;
       state.seen = new Set(last.seen);
       state.logs.length = last.logsLen;
     }
@@ -2250,7 +2428,7 @@ ce dc cf dg be
   function resetGame() {
     const keep = {
       algo: state.algo, depth: state.depth, sims: state.sims,
-      overlay: state.overlay
+      overlay: state.overlay, humanColor: state.humanColor
     };
     state = freshState();
     Object.assign(state, keep);
@@ -2258,6 +2436,18 @@ ce dc cf dg be
     resetStats();
     updateUI();
     draw();
+    maybeAiStarts();
+  }
+
+  // 人类执白时，黑方由 AI 先落子
+  function maybeAiStarts() {
+    if (state.auto || state.gameOver) return;
+    if (state.turn === state.humanColor) return;
+    setTimeout(() => {
+      if (state.auto || state.gameOver || state.thinking) return;
+      if (state.turn === state.humanColor) return;
+      aiMove(state.turn);
+    }, 280);
   }
 
   function setBoardSize(n) {
@@ -2292,7 +2482,7 @@ ce dc cf dg be
     for (const [r, c, color] of preset) state.board[idx(r, c)] = color;
     state.seen.add(hashBoard(state.board));
     state.lastMove = null;
-    state.turn = BLACK;
+    state.turn = state.humanColor;
     updateUI();
     draw();
     setStatus('已载入 19×19 示例棋局 · 轮到你落子');
@@ -2565,6 +2755,21 @@ ce dc cf dg be
   dom.undoBtn.addEventListener('click', undo);
   dom.selfBtn.addEventListener('click', toggleAuto);
   dom.exampleBtn.addEventListener('click', loadExample);
+  dom.scoreBtn.addEventListener('click', () => {
+    if (state.thinking || state.auto || !state.logs.length) return;
+    endGame('手动数子结算');
+    updateUI();
+    draw();
+  });
+
+  dom.colorSeg.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn || !btn.dataset.color || state.thinking) return;
+    const c = +btn.dataset.color;
+    if (c === state.humanColor) return;
+    state.humanColor = c;
+    resetGame();
+  });
 
   dom.downBtn.addEventListener('click', () => {
     const i = SIZES.indexOf(N);
@@ -2696,6 +2901,11 @@ ce dc cf dg be
   .cand li.best .mv,.cand li.best .p{color:var(--accent)}
   .cand li.best .bar i{background:var(--accent);opacity:1}
   .verdict-note{font-size:.66rem;line-height:1.5;color:#8a7c67}
+
+  /* === 逐手胜率复盘 === */
+  .review{margin-top:.8rem;border-top:1px solid var(--rule);padding-top:.62rem}
+  .review canvas{display:block;width:100%;height:auto;background:#16120d;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem}
+  .review-note{font-size:.65rem;line-height:1.5;color:#8a7c67;margin-top:.32rem}
   @media(max-width:680px){
     .top a.back{display:none}
     .top .brand{font-size:.95rem}

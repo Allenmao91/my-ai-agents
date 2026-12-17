@@ -207,9 +207,41 @@
     .aw-crate-band { background: var(--aw-paper-2); padding: 64px 0 56px; border-bottom: 1px solid var(--aw-border); }
     .aw-crate-band .aw-sec-head__meta { color: var(--aw-ink-3); }
     .aw-now {
-      margin: 0 0 22px; padding: 9px 14px; border: 1px solid var(--aw-border);
+      margin: 0 0 14px; padding: 9px 14px; border: 1px solid var(--aw-border);
       border-left: 3px solid var(--aw-primary); background: var(--aw-card);
       font-family: var(--aw-font-mono); font-size: 11px; letter-spacing: 0.1em; color: var(--aw-ink-2);
+    }
+    .aw-player {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      margin: 0 0 20px; padding: 10px 14px;
+      border: 1px solid var(--aw-border); background: var(--aw-card);
+      font-family: var(--aw-font-mono); font-size: 11px; color: var(--aw-ink-2);
+    }
+    .aw-player__btn {
+      width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--aw-border); background: transparent; color: var(--aw-ink-2);
+      border-radius: 999px; cursor: pointer; padding: 0; transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .aw-player__btn svg { width: 14px; height: 14px; }
+    .aw-player__btn:hover { color: var(--aw-primary); border-color: var(--aw-primary); }
+    .aw-player__btn:focus-visible { outline: 2px solid var(--aw-primary); outline-offset: 2px; }
+    .aw-player__time {
+      flex: none; min-width: 40px; text-align: center; font-size: 10.5px;
+      letter-spacing: 0.04em; font-variant-numeric: tabular-nums; color: var(--aw-ink-2);
+    }
+    .aw-player__seek { flex: 1 1 160px; min-width: 120px; height: 18px; accent-color: var(--aw-primary); cursor: pointer; }
+    .aw-player__vol { display: inline-flex; align-items: center; gap: 6px; flex: none; color: var(--aw-ink-3); }
+    .aw-player__vol svg { width: 15px; height: 15px; }
+    .aw-player__vol input { width: 76px; height: 16px; accent-color: var(--aw-primary); cursor: pointer; }
+    .aw-player__auto {
+      display: inline-flex; align-items: center; gap: 6px; flex: none;
+      font-size: 10.5px; letter-spacing: 0.04em; color: var(--aw-ink-2); cursor: pointer;
+    }
+    .aw-player__auto input { accent-color: var(--aw-primary); width: 13px; height: 13px; cursor: pointer; }
+    @media (max-width: 640px) {
+      .aw-player { gap: 10px; padding: 10px 12px; }
+      .aw-player__seek { flex-basis: 100%; order: 2; }
+      .aw-player__auto { order: 3; width: 100%; }
     }
     .aw-crate { display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 20px; scroll-snap-type: x proximity; }
     .aw-rec {
@@ -570,6 +602,23 @@
 
         <p class="aw-now" id="now-playing" aria-live="polite">NOW PLAYING · 点一张唱片，换掉这句</p>
 
+        <div class="aw-player" id="aw-player">
+          <button class="aw-player__btn" type="button" id="aw-prev" aria-label="上一首">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3v10M13 3 5.5 8 13 13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+          </button>
+          <span class="aw-player__time" id="aw-cur">0:00</span>
+          <input class="aw-player__seek" id="aw-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="播放进度">
+          <span class="aw-player__time" id="aw-dur">0:00</span>
+          <button class="aw-player__btn" type="button" id="aw-next" aria-label="下一首">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 3v10M3 3l7.5 5L3 13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path></svg>
+          </button>
+          <span class="aw-player__vol">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path><path d="M11.5 5.5a4 4 0 0 1 0 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path></svg>
+            <input id="aw-vol" type="range" min="0" max="100" step="1" value="78" aria-label="音量">
+          </span>
+          <label class="aw-player__auto"><input type="checkbox" id="aw-auto" checked> 自动接下一首</label>
+        </div>
+
         <audio id="aw-audio" preload="none"></audio>
 
         <div class="aw-crate">
@@ -706,6 +755,69 @@
       var requestId = 0;
       var state = 'idle';
 
+      var seek = document.getElementById('aw-seek');
+      var curEl = document.getElementById('aw-cur');
+      var durEl = document.getElementById('aw-dur');
+      var volEl = document.getElementById('aw-vol');
+      var prevBtn = document.getElementById('aw-prev');
+      var nextBtn = document.getElementById('aw-next');
+      var autoChk = document.getElementById('aw-auto');
+      var STORE_KEY = 'aw-player-v1';
+      var saved = readStore();
+      var activeIndex = -1;
+      var dragging = false;
+      var lastSaved = 0;
+      var restorePending = false;
+
+      function readStore() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          return raw ? JSON.parse(raw) || {} : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function writeStore(patch) {
+        try {
+          for (var k in patch) {
+            if (Object.prototype.hasOwnProperty.call(patch, k)) saved[k] = patch[k];
+          }
+          localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+        } catch (err) { /* 隐私模式下不记忆 */ }
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function setProgressUI() {
+        var dur = audio.duration;
+        var cur = audio.currentTime || 0;
+        curEl.textContent = fmtTime(cur);
+        durEl.textContent = isFinite(dur) && dur > 0 ? fmtTime(dur) : '0:00';
+        if (!dragging) {
+          seek.value = isFinite(dur) && dur > 0 ? String(Math.round(cur / dur * 1000)) : '0';
+        }
+      }
+
+      function savePosition(force) {
+        if (!audio.src) return;
+        var t = Date.now();
+        if (!force && t - lastSaved < 1800) return;
+        lastSaved = t;
+        writeStore({ index: activeIndex, time: audio.currentTime || 0 });
+      }
+
+      function playAt(index) {
+        if (!records.length) return;
+        activeIndex = (index + records.length) % records.length;
+        playRecord(records[activeIndex]);
+      }
+
       function playRecord(rec) {
         if (!rec) return;
         requestId += 1;
@@ -714,6 +826,8 @@
         markActive(rec);
         setNow('正在取碟 …');
         audio.src = rec.getAttribute('data-audio');
+        seek.value = '0';
+        curEl.textContent = '0:00';
         var playing = audio.play();
         if (playing && playing.catch) {
           playing.catch(function (err) {
@@ -730,7 +844,7 @@
       function togglePlay() {
         if (state === 'loading') return;
         if (state === 'idle') {
-          playRecord(records[0]);
+          playAt(activeIndex >= 0 ? activeIndex : 0);
           return;
         }
         if (audio.paused) {
@@ -749,19 +863,88 @@
         sync(true);
         var active = document.querySelector('.aw-rec.is-active');
         if (active) setNow('NOW PLAYING · ' + active.getAttribute('data-now'));
+        setProgressUI();
       });
       audio.addEventListener('waiting', function () {
         if (state === 'ready') setNow('缓冲中 …');
       });
-      audio.addEventListener('pause', function () { sync(false); });
+      audio.addEventListener('pause', function () {
+        sync(false);
+        savePosition(true);
+      });
+      audio.addEventListener('timeupdate', function () {
+        setProgressUI();
+        savePosition(false);
+      });
+      audio.addEventListener('loadedmetadata', function () {
+        setProgressUI();
+        if (restorePending && saved.time > 0) {
+          restorePending = false;
+          var limit = isFinite(audio.duration) ? Math.max(0, audio.duration - 1) : saved.time;
+          audio.currentTime = Math.min(saved.time, limit);
+          setProgressUI();
+        }
+      });
       audio.addEventListener('ended', function () {
+        savePosition(true);
+        if (autoChk.checked && records.length) {
+          playAt(activeIndex + 1);
+          return;
+        }
         sync(false);
         markActive(null);
         setNow(idleText);
         state = 'idle';
+        seek.value = '0';
+        curEl.textContent = '0:00';
       });
 
-      records.forEach(function (rec) {
+      seek.addEventListener('input', function () {
+        dragging = true;
+        var dur = audio.duration;
+        if (isFinite(dur) && dur > 0) {
+          var t = Number(seek.value) / 1000 * dur;
+          curEl.textContent = fmtTime(t);
+        }
+      });
+      seek.addEventListener('change', function () {
+        var dur = audio.duration;
+        if (isFinite(dur) && dur > 0) {
+          audio.currentTime = Number(seek.value) / 1000 * dur;
+          savePosition(true);
+        }
+        dragging = false;
+        setProgressUI();
+      });
+
+      volEl.addEventListener('input', function () {
+        audio.volume = Number(volEl.value) / 100;
+        writeStore({ volume: Number(volEl.value) });
+      });
+      autoChk.addEventListener('change', function () {
+        writeStore({ auto: autoChk.checked });
+      });
+      prevBtn.addEventListener('click', function () { playAt((activeIndex < 0 ? 0 : activeIndex) - 1); });
+      nextBtn.addEventListener('click', function () { playAt((activeIndex < 0 ? -1 : activeIndex) + 1); });
+      window.addEventListener('pagehide', function () { savePosition(true); });
+
+      audio.volume = Number(volEl.value) / 100;
+      if (typeof saved.volume === 'number') {
+        volEl.value = String(saved.volume);
+        audio.volume = saved.volume / 100;
+      }
+      if (saved.auto === false) autoChk.checked = false;
+
+      if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < records.length) {
+        activeIndex = saved.index;
+        markActive(records[activeIndex]);
+        audio.src = records[activeIndex].getAttribute('data-audio');
+        setNow('上次听到 · ' + records[activeIndex].getAttribute('data-now'));
+        restorePending = true;
+        sync(false);
+      }
+
+      records.forEach(function (rec, index) {
         rec.addEventListener('click', function () {
           if (rec.classList.contains('is-active') && state === 'ready') {
             if (audio.paused) {
@@ -771,6 +954,7 @@
             }
             return;
           }
+          activeIndex = index;
           playRecord(rec);
         });
       });
