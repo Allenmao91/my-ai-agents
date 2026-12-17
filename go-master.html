@@ -787,6 +787,24 @@
     return pts;
   }
 
+  // 人类棋谱里的常见开局点：星、小目、三三、高目，按角对称铺开，不含天元
+  function openingPoints(n) {
+    const bases = n >= 19 ? [[3, 3], [3, 4], [2, 2], [4, 5]]
+      : n >= 13 ? [[3, 3], [2, 3], [2, 2], [3, 4]]
+        : n >= 9 ? [[2, 2], [2, 3], [3, 3]]
+          : n >= 7 ? [[2, 2], [2, 3]]
+            : [[1, 1], [1, 2], [2, 2]];
+    const out = new Set();
+    for (const b of bases) {
+      for (const r of [b[0], n - 1 - b[0]]) {
+        for (const c of [b[1], n - 1 - b[1]]) {
+          if (r >= 0 && r < n && c >= 0 && c < n) out.add(idx(r, c));
+        }
+      }
+    }
+    return Array.from(out);
+  }
+
   let ADJ = buildAdj(N);
   let POS = buildPos(N);
 
@@ -1018,8 +1036,9 @@ ce dc cf dg be
     const stones = [];
     for (let i = 0; i < N * N; i++) if (board[i] !== EMPTY) stones.push(i);
     const cand = new Set();
+    const early = stones.length < 4;
     if (!stones.length) {
-      for (const s of starPoints(N)) if (board[s] === EMPTY) cand.add(s);
+      for (const s of openingPoints(N)) if (board[s] === EMPTY) cand.add(s);
     } else {
       for (const p of stones) {
         const r0 = rowOf(p), c0 = colOf(p);
@@ -1032,7 +1051,20 @@ ce dc cf dg be
           }
         }
       }
-      for (const s of starPoints(N)) if (board[s] === EMPTY) cand.add(s);
+      if (early) {
+        for (const s of openingPoints(N)) if (board[s] === EMPTY) cand.add(s);
+      } else {
+        for (const s of starPoints(N)) if (board[s] === EMPTY) cand.add(s);
+      }
+    }
+    if (early) {
+      // 开局先占角：把中腹候选剔掉，别一上来就围着天元下
+      const edgeLimit = Math.max(2, Math.round(N / 4));
+      for (const q of Array.from(cand)) {
+        const rr = rowOf(q), cc = colOf(q);
+        const edge = Math.min(rr, cc, N - 1 - rr, N - 1 - cc);
+        if (edge > edgeLimit) cand.delete(q);
+      }
     }
     const legal = [];
     for (const m of cand) if (tryMove(board, m, color)) legal.push(m);
@@ -1197,6 +1229,7 @@ ce dc cf dg be
       buildAdj.toString(),
       buildPos.toString(),
       starPoints.toString(),
+      openingPoints.toString(),
       groupInfo.toString(),
       tryMove.toString(),
       legalMoves.toString(),
