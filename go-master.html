@@ -39,7 +39,15 @@
   .doc-nav a{font-size:.8rem;font-weight:600;color:var(--muted);background:var(--bg2);border:1px solid var(--rule);border-radius:999px;padding:.3rem .8rem}
   .doc-nav a:hover{color:var(--accent2);border-color:var(--accent2);text-decoration:none}
 
-  .lab{display:grid;grid-template-columns:1fr 370px;gap:1.2rem;margin:1.4rem 0 2.4rem;align-items:start}
+  .lab{display:grid;grid-template-columns:1fr 370px;grid-template-areas:"stage panel" "extras panel";gap:1.2rem;margin:1.4rem 0 2.4rem;align-items:start}
+  .stage{grid-area:stage}
+  #controlsPanel{grid-area:panel}
+  .extras{grid-area:extras}
+  .extras h3{margin-bottom:.55rem}
+  .extras-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:1rem;align-items:start}
+  .extras .log{margin-top:0;border-top:0;padding-top:0}
+  .extras .log ol{max-height:180px}
+  .extras .review{margin-top:0;border-top:0;padding-top:0;border-left:1px solid var(--rule);padding-left:1rem}
   .panel{background:var(--bg2);border:1px solid var(--rule);border-radius:16px;padding:1.1rem}
   .panel h3{font-size:.95rem;margin-bottom:.75rem;display:flex;align-items:center;gap:.45rem}
   .panel h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
@@ -250,8 +258,10 @@
   .modal-foot .btn{min-width:118px}
 
   @media(max-width:980px){
-    .lab{grid-template-columns:1fr}
+    .lab{grid-template-columns:1fr;grid-template-areas:"stage" "panel" "extras"}
     .three-col{grid-template-columns:1fr}
+    .extras-body{grid-template-columns:1fr}
+    .extras .review{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:.7rem;margin-top:.7rem}
   }
   @media(max-width:840px){
     .case-grid{grid-template-columns:1fr}
@@ -329,10 +339,20 @@
         <span><i class="ring"></i>AI 候选 · 悬停看胜率</span>
       </div>
       <p class="caption" id="boardCaption">5×5 · 中国规则数子 · 白贴 0.5 目 · 搜索在后台 Worker 中运行</p>
+      <div class="verdict">
+        <div class="verdict-head"><span>WIN PROBABILITY</span><b id="winLabel">—</b></div>
+        <div class="winbar" aria-hidden="true">
+          <i class="b" id="winBlack" style="width:50%"></i>
+          <i class="w" id="winWhite" style="width:50%"></i>
+        </div>
+        <div class="winbar-legend"><span>黑方 <b id="winBlackVal">—</b></span><span><b id="winWhiteVal">—</b> 白方</span></div>
+        <ol class="cand" id="candList"></ol>
+        <p class="verdict-note" id="verdictNote">AI 落子后，这里显示白方胜率，以及它实际比较过的候选点。</p>
+      </div>
       <div class="result-banner" id="resultBanner"></div>
     </div>
 
-    <div class="panel">
+    <div class="panel" id="controlsPanel">
       <h3><span class="dot" style="background:var(--accent2)"></span>AI 思考设置 <small id="engineLabel">MINIMAX</small></h3>
 
       <div class="ctrl">
@@ -398,17 +418,6 @@
         <div class="stat"><div class="k" id="s4k">白方胜率</div><div class="v" id="s4v">—</div></div>
       </div>
 
-      <div class="verdict">
-        <div class="verdict-head"><span>WIN PROBABILITY</span><b id="winLabel">—</b></div>
-        <div class="winbar" aria-hidden="true">
-          <i class="b" id="winBlack" style="width:50%"></i>
-          <i class="w" id="winWhite" style="width:50%"></i>
-        </div>
-        <div class="winbar-legend"><span>黑方 <b id="winBlackVal">—</b></span><span><b id="winWhiteVal">—</b> 白方</span></div>
-        <ol class="cand" id="candList"></ol>
-        <p class="verdict-note" id="verdictNote">AI 落子后，这里显示白方胜率，以及它实际比较过的候选点。</p>
-      </div>
-
       <div class="predict">
         <div class="predict-head">TWO-PLY PREDICTION</div>
         <div class="predict-row">
@@ -433,18 +442,23 @@
         <span>显示 AI 候选热图</span>
         <input type="checkbox" id="overlayToggle" checked>
       </div>
+    </div>
 
-      <div class="log">
-        <div class="log-head">MOVE LOG</div>
-        <ol id="moveLog"></ol>
-      </div>
+    <div class="panel extras" id="reviewPanel">
+      <h3><span class="dot" style="background:var(--accent)"></span>复盘 · 记录与胜率 <small>REVIEW</small></h3>
+      <div class="extras-body">
+        <div class="log">
+          <div class="log-head">MOVE LOG</div>
+          <ol id="moveLog"></ol>
+        </div>
 
-      <div class="review">
-        <div class="log-head">WIN RATE · 逐手胜率</div>
-        <canvas id="wrChart" width="640" height="190" aria-label="逐手胜率折线，可点击查看该手局面"></canvas>
-        <div class="review-foot">
-          <p class="review-note" id="wrNote">每落一手记录一次白方胜率；点折线上的点可以回看那一手的局面。</p>
-          <button class="btn ghost" id="reviewBack" type="button" hidden>回到当前</button>
+        <div class="review">
+          <div class="log-head">WIN RATE · 逐手胜率</div>
+          <canvas id="wrChart" width="640" height="190" aria-label="逐手胜率折线，可点击查看该手局面"></canvas>
+          <div class="review-foot">
+            <p class="review-note" id="wrNote">每落一手记录一次白方胜率；点折线上的点可以回看那一手的局面。</p>
+            <button class="btn ghost" id="reviewBack" type="button" hidden>回到当前</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3200,6 +3214,7 @@ ce dc cf dg be
 
   /* === 胜率条与候选点列表 === */
   .verdict{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.62rem .75rem .55rem;margin-bottom:.8rem}
+  .stage .verdict{margin-top:.7rem}
   .verdict-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.62rem;letter-spacing:.08em;color:#8a7c67;margin-bottom:.38rem}
   .verdict-head b{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.88rem;letter-spacing:0;color:var(--fg)}
   .winbar{display:flex;height:7px;border-radius:999px;overflow:hidden;border:1px solid var(--rule);background:#14100c}
