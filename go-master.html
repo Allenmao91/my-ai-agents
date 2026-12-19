@@ -142,6 +142,7 @@
   .doc h2{font-size:1.45rem;margin:.2rem 0 .55rem;letter-spacing:-.01em}
   .doc .doc-lead{color:var(--muted);font-size:.9rem;max-width:58em;margin-bottom:1.2rem}
   .doc-card{background:var(--bg2);border:1px solid var(--rule);border-radius:16px;padding:1.4rem 1.5rem}
+  .table-wrap{overflow-x:auto}
   .doc-table{width:100%;border-collapse:collapse;font-size:.84rem}
   .doc-table th,.doc-table td{border-bottom:1px solid var(--rule);padding:.55rem .65rem;text-align:left;vertical-align:top}
   .doc-table tr:last-child td{border-bottom:none}
@@ -166,6 +167,20 @@
   .info-box p{font-size:.84rem;color:var(--muted)}
   .info-box p+p{margin-top:.45rem}
   .info-box p b{color:var(--fg)}
+
+  /* === 零基础入门 === */
+  .learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:.8rem}
+  .rule-card{background:var(--bg2);border:1px solid var(--rule);border-radius:14px;padding:1rem}
+  .rule-card h3{font-size:.88rem;margin:0 0 .35rem;color:var(--fg)}
+  .rule-card p{font-size:.8rem;color:var(--muted);margin:0;line-height:1.65}
+  .mini{display:block;width:100%;max-width:124px;height:auto;margin:0 auto .7rem}
+  .doc-sub{font-size:1rem;margin:1.7rem 0 .55rem;color:var(--fg)}
+  .drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:.7rem;margin-bottom:.8rem}
+  .drill{background:var(--bg2);border:1px solid var(--rule);border-radius:14px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.45rem}
+  .drill h3{font-size:.88rem;margin:0;display:flex;align-items:center;gap:.4rem}
+  .drill p{font-size:.78rem;color:var(--muted);margin:0;flex:1;line-height:1.6}
+  .drill .btn{width:100%;margin-top:.15rem}
+  .drill .tag{font-family:"JetBrains Mono",monospace;font-size:.62rem;color:var(--accent2);background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-radius:5px;padding:.03rem .36rem;font-weight:700}
   .info-box .formula{font-family:"JetBrains Mono",monospace;font-size:.78rem;background:var(--bg3);border:1px solid var(--rule);border-radius:8px;padding:.5rem .65rem;color:#a9b3cf;margin-top:.55rem;overflow-x:auto}
   .note{font-size:.8rem;color:#8b95b2;background:var(--bg3);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:.6rem .85rem;margin-top:1rem}
   .note b{color:var(--fg)}
@@ -314,6 +329,7 @@
     <h1>让 AI 从 5×5 下到<em>19×19</em></h1>
     <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。搜索放在后台 Worker 里跑，落子时页面不会冻住，还能直接看到胜率和它比较过的候选点。</p>
     <div class="doc-nav">
+      <a href="#learn">零基础入门</a>
       <a href="#basics">基本思路</a>
       <a href="#kejie">柯洁 vs AlphaGo</a>
       <a href="#limits">边界说明</a>
@@ -463,6 +479,133 @@
       </div>
     </div>
   </section>
+  <!-- ============ 零基础入门 ============ -->
+  <section class="doc" id="learn">
+    <span class="kicker">00 · 零基础入门</span>
+    <h2>先会下，再看 AI</h2>
+    <p class="doc-lead">围棋的规则只有五条，难的是判断。下面五张卡片是最小规则集，配一张术语表和三个小练习，十分钟就能在这页下完一盘 5×5，再回头看 AI 的胜率和候选点。</p>
+
+    <div class="learn-grid">
+      <div class="rule-card">
+        <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="9" fill="#141a26"></rect>
+          <path d="M20 20H100M20 40H100M20 60H100M20 80H100M20 100H100M20 20V100M40 20V100M60 20V100M80 20V100M100 20V100" stroke="#39435c" stroke-width="1"></path>
+          <circle cx="60" cy="60" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="60" cy="40" r="2.8" fill="#e0704f"></circle>
+          <circle cx="60" cy="80" r="2.8" fill="#e0704f"></circle>
+          <circle cx="40" cy="60" r="2.8" fill="#e0704f"></circle>
+          <circle cx="80" cy="60" r="2.8" fill="#e0704f"></circle>
+        </svg>
+        <h3>01 · 气</h3>
+        <p>棋子紧挨着的空点叫「气」。中间四口，边上三口，角上只有两口；红点就是这枚黑子的气。</p>
+      </div>
+
+      <div class="rule-card">
+        <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="9" fill="#141a26"></rect>
+          <path d="M20 20H100M20 40H100M20 60H100M20 80H100M20 100H100M20 20V100M40 20V100M60 20V100M80 20V100M100 20V100" stroke="#39435c" stroke-width="1"></path>
+          <circle cx="40" cy="40" r="8.5" fill="#f2f4fb" stroke="#c9cee0"></circle>
+          <circle cx="20" cy="40" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="40" cy="60" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="60" cy="40" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="40" cy="20" r="7.5" fill="none" stroke="#e0704f" stroke-width="1.6" stroke-dasharray="3 3"></circle>
+        </svg>
+        <h3>02 · 提子</h3>
+        <p>一块棋的最后一口气被占，整块就从棋盘拿走。红圈处落子，白子没有气，就被提掉。</p>
+      </div>
+
+      <div class="rule-card">
+        <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="9" fill="#141a26"></rect>
+          <path d="M20 20H100M20 40H100M20 60H100M20 80H100M20 100H100M20 20V100M40 20V100M60 20V100M80 20V100M100 20V100" stroke="#39435c" stroke-width="1"></path>
+          <circle cx="40" cy="60" r="8.5" fill="#f2f4fb" stroke="#c9cee0"></circle>
+          <circle cx="60" cy="40" r="8.5" fill="#f2f4fb" stroke="#c9cee0"></circle>
+          <circle cx="80" cy="60" r="8.5" fill="#f2f4fb" stroke="#c9cee0"></circle>
+          <circle cx="60" cy="80" r="8.5" fill="#f2f4fb" stroke="#c9cee0"></circle>
+          <path d="M53 53L67 67M67 53L53 67" stroke="#e0704f" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+        <h3>03 · 禁着点</h3>
+        <p>落子后自己没气、又提不掉对方，这一手不能下。红叉处就是禁着点，除非它能提子。</p>
+      </div>
+
+      <div class="rule-card">
+        <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="9" fill="#141a26"></rect>
+          <path d="M60 34a26 26 0 1 1 0 52" fill="none" stroke="#e0704f" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M60 86a26 26 0 1 1 0-52" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M54 80l7 7 7-7" fill="none" stroke="#e0704f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M66 40l-7-7-7 7" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+          <text x="60" y="66" text-anchor="middle" font-size="18" font-weight="700" fill="#f1e9da">劫</text>
+        </svg>
+        <h3>04 · 打劫</h3>
+        <p>提一子后局面会立刻重复，规则要求先去别处下一手（劫材），下一手才能回提。</p>
+      </div>
+
+      <div class="rule-card">
+        <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" rx="9" fill="#141a26"></rect>
+          <path d="M20 20H100M20 40H100M20 60H100M20 80H100M20 100H100M20 20V100M40 20V100M60 20V100M80 20V100M100 20V100" stroke="#39435c" stroke-width="1"></path>
+          <circle cx="20" cy="20" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="20" cy="40" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="20" cy="60" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="40" cy="20" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="60" cy="20" r="8.5" fill="#0c1018" stroke="#5a6484"></circle>
+          <circle cx="40" cy="40" r="2.8" fill="#22d3ee"></circle>
+          <circle cx="60" cy="40" r="2.8" fill="#22d3ee"></circle>
+          <circle cx="40" cy="60" r="2.8" fill="#22d3ee"></circle>
+          <circle cx="60" cy="60" r="2.8" fill="#22d3ee"></circle>
+        </svg>
+        <h3>05 · 胜负</h3>
+        <p>中国规则数子：棋子加围住的空点。黑棋被墙和棋盘边围住的那片空点，都算黑方的目。</p>
+      </div>
+    </div>
+
+    <h3 class="doc-sub">术语表</h3>
+    <div class="doc-card">
+      <div class="table-wrap">
+        <table class="doc-table">
+        <thead><tr><th>术语</th><th>一句话解释</th></tr></thead>
+        <tbody>
+          <tr><td>气</td><td>棋子上下左右紧挨的空点；一块棋共用气，气尽即被提。</td></tr>
+          <tr><td>打吃</td><td>让对方某块棋只剩一口气，逼它应对。</td></tr>
+          <tr><td>提子</td><td>把没有气的对方棋子从棋盘上拿走，并计入提子数。</td></tr>
+          <tr><td>征子 / 征</td><td>连续打吃，把对方一路追到边线，最后仍然吃掉。</td></tr>
+          <tr><td>眼</td><td>被己方棋子完全围住的空点；有两只真眼的棋块通常杀不死。</td></tr>
+          <tr><td>打劫</td><td>提一子后可以反复回提的局面，规则要求先下一手别处。</td></tr>
+          <tr><td>劫材</td><td>打劫时在别处制造威胁、逼对方应先的那一手。</td></tr>
+          <tr><td>星位 / 小目</td><td>角上常见的开局点：星位在四线交叉，小目在三线与四线各一格；三三指角上横竖各三线的那一点。</td></tr>
+          <tr><td>天元</td><td>棋盘正中心的那一点。</td></tr>
+          <tr><td>定式</td><td>角上双方都不吃亏的常见下法组合。</td></tr>
+          <tr><td>手筋</td><td>局部最巧、最有效率的一手棋。</td></tr>
+          <tr><td>官子</td><td>收尾阶段抢边界、围空的下法，直接决定目数。</td></tr>
+          <tr><td>贴目</td><td>白方后手，终局补偿给白方的目数；本页可在右侧调整。</td></tr>
+          <tr><td>让子</td><td>强者先在星位摆若干黑子，让双方起点接近。</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <h3 class="doc-sub">在棋盘上练三手</h3>
+    <p class="doc-lead">点按钮会切到 9×9 的练习局面，AI 不应手。按提示下一手，规则由页面判定；练完点「新对局」回到正常对局。</p>
+    <div class="drill-grid">
+      <div class="drill">
+        <h3><span class="tag">01</span>提子</h3>
+        <p>白棋角上两子只剩一口气。下在要点，把整块白棋提掉。</p>
+        <button class="btn ghost" type="button" data-lesson="capture">加载提子练习</button>
+      </div>
+      <div class="drill">
+        <h3><span class="tag">02</span>打劫</h3>
+        <p>白棋刚提劫，标记点不能立即回提。点一下试试，规则会拦住你。</p>
+        <button class="btn ghost" type="button" data-lesson="ko">加载打劫练习</button>
+      </div>
+      <div class="drill">
+        <h3><span class="tag">03</span>禁着点</h3>
+        <p>白棋围出一个空点，落子后自己没气。试试点进去，看它为什么被拒绝。</p>
+        <button class="btn ghost" type="button" data-lesson="suicide">加载禁着练习</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 基本思路 ============ -->
   <section class="doc" id="basics">
     <span class="kicker">01 · 基本思路</span>
@@ -1555,6 +1698,7 @@ ce dc cf dg be
       dead: new Set(),
       markMode: false,
       review: null,
+      lesson: null,
       history: [],
       seen: new Set([hashBoard(empty)]),
       passes: 0,
@@ -2554,11 +2698,13 @@ ce dc cf dg be
     if (state.thinking || state.gameOver || state.auto || state.turn !== me) return;
     if (state.koPoint !== null && move === state.koPoint) {
       setStatus('打劫：这一手不能立即回提，先在别处落子或停一手', true);
+      lessonFeedback('ko');
       return;
     }
     const res = tryMove(state.board, move, me);
     if (!res) {
       setStatus('这里不能落子：已有棋子，或落子后己方无气', true);
+      lessonFeedback('illegal');
       return;
     }
     const ok = commitMove(move, me, null);
@@ -2566,7 +2712,12 @@ ce dc cf dg be
       setStatus('这一手会立即还原上一局面，按规则禁止', true);
       return;
     }
-    if (state.gameOver) return;
+    if (state.lesson && state.lesson.id === 'capture' && state.captures[BLACK] > 0) {
+      state.lesson.done = true;
+      setStatus('提子成功：白棋没有气，就被从棋盘上拿走。点「新对局」结束练习。');
+      return;
+    }
+    if (state.gameOver || state.lesson) return;
     await sleep(120);
     if (!state.gameOver && state.turn !== state.humanColor) await aiMove(state.turn);
   }
@@ -2574,7 +2725,7 @@ ce dc cf dg be
   function humanPass() {
     if (state.thinking || state.gameOver || state.auto || state.turn !== state.humanColor) return;
     doPass(state.humanColor);
-    if (!state.gameOver) {
+    if (!state.gameOver && !state.lesson) {
       setTimeout(() => {
         if (!state.gameOver && state.turn !== state.humanColor && !state.thinking) aiMove(state.turn);
       }, 140);
@@ -2646,7 +2797,7 @@ ce dc cf dg be
 
   // 人类执白时，黑方由 AI 先落子
   function maybeAiStarts() {
-    if (state.auto || state.gameOver) return;
+    if (state.auto || state.gameOver || state.lesson) return;
     if (state.turn === state.humanColor) return;
     setTimeout(() => {
       if (state.auto || state.gameOver || state.thinking) return;
@@ -2692,6 +2843,66 @@ ce dc cf dg be
     updateUI();
     draw();
     setStatus('已载入 19×19 示例棋局 · 轮到你落子');
+  }
+
+  const LESSONS = {
+    capture: {
+      hint: '练习：白棋角上两子只剩一口气，下在空点把它们提掉。',
+      stones: [[1, 0, BLACK], [1, 1, BLACK], [0, 0, WHITE], [0, 1, WHITE]]
+    },
+    ko: {
+      hint: '练习：白棋刚在这里提劫，棋盘上标了红色「劫」字。点那个点，规则会拦住你。',
+      stones: [[3, 3, BLACK], [4, 2, BLACK], [5, 3, BLACK], [3, 4, WHITE], [5, 4, WHITE], [4, 5, WHITE], [4, 3, WHITE]],
+      ko: [4, 4]
+    },
+    suicide: {
+      hint: '练习：白棋围住了中间的空点，落子后自己没气。点进去试试。',
+      stones: [[4, 3, WHITE], [3, 4, WHITE], [5, 4, WHITE], [4, 5, WHITE]]
+    }
+  };
+
+  function loadLesson(id) {
+    const L = LESSONS[id];
+    if (!L) return;
+    if (state.thinking) {
+      setStatus('AI 正在计算，稍等一下再开练习', true);
+      return;
+    }
+    setBoardSize(9);
+    state.humanColor = BLACK;
+    state.lesson = { id, done: false };
+    state.board = new Int8Array(N * N);
+    for (const [r, c, color] of L.stones) state.board[idx(r, c)] = color;
+    state.seen = new Set([hashBoard(state.board)]);
+    state.history = [];
+    state.logs = [];
+    state.wrSeries = [];
+    state.moveNo = 0;
+    state.passes = 0;
+    state.lastMove = null;
+    state.koPoint = L.ko ? idx(L.ko[0], L.ko[1]) : null;
+    state.turn = BLACK;
+    state.overlayData = null;
+    state.prediction = null;
+    state.dead.clear();
+    state.markMode = false;
+    state.review = null;
+    updateUI();
+    draw();
+    setStatus(L.hint);
+    dom.stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function lessonFeedback(kind) {
+    const L = state.lesson;
+    if (!L || L.done) return;
+    if (L.id === 'ko' && kind === 'ko') {
+      L.done = true;
+      setStatus('答对了：打劫不能立即回提，要先去别处下一手（劫材）。点「新对局」结束练习。');
+    } else if (L.id === 'suicide' && kind === 'illegal') {
+      L.done = true;
+      setStatus('答对了：落子后自己没气、又提不掉对方，就是禁着点。点「新对局」结束练习。');
+    }
   }
 
   function setAlgo(algo) {
@@ -3038,6 +3249,10 @@ ce dc cf dg be
   dom.undoBtn.addEventListener('click', undo);
   dom.selfBtn.addEventListener('click', toggleAuto);
   dom.exampleBtn.addEventListener('click', loadExample);
+
+  document.querySelectorAll('[data-lesson]').forEach(btn => {
+    btn.addEventListener('click', () => loadLesson(btn.dataset.lesson));
+  });
   dom.scoreBtn.addEventListener('click', () => {
     if (state.thinking || state.auto || !state.logs.length) return;
     endGame('手动数子结算');
