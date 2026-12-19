@@ -219,6 +219,28 @@
     .stats{grid-template-columns:1fr 1fr}
   }
 </style>
+<style>
+  /* === 唱片档案版主题变量：提前到首屏前，避免先闪一下紫黑 === */
+  :root{
+    --bg:#16130f;--bg2:#1f1a15;--bg3:#282019;
+    --fg:#f1e9da;--muted:#a99d87;--rule:#372d23;
+    --accent:#e0704f;--accent2:#d9a894;--accent-soft:rgba(224,112,79,.16);
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif;}
+  h1,h2,h3,h4{font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;letter-spacing:.01em;}
+  code,pre{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;}
+  .aw-backbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--rule);background:var(--bg2);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);}
+  .aw-backbar a{color:var(--fg);text-decoration:none;border-bottom:1px solid transparent;}
+  .aw-backbar a:hover{color:var(--accent);border-color:var(--accent);}
+  .aw-backbar .track{color:var(--accent);}
+  .aw-backbar .sep{flex:1;}
+  @media(max-width:640px){.aw-backbar .sep{display:none;}}
+  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
+  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
+  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(-1.5deg);}
+  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
+  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
+</style>
 </head>
 <body>
 <div class="aw-backbar">
@@ -1830,27 +1852,5 @@
 
 })();
 </script>
-<style>
-  /* === 唱片档案版主题覆盖：纸色 / 墨色 / 朱砂 === */
-  :root{
-    --bg:#16130f;--bg2:#1f1a15;--bg3:#282019;
-    --fg:#f1e9da;--muted:#a99d87;--rule:#372d23;
-    --accent:#e0704f;--accent2:#d9a894;--accent-soft:rgba(224,112,79,.16);
-  }
-  body{background:var(--bg);color:var(--fg);font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif;}
-  h1,h2,h3,h4{font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;letter-spacing:.01em;}
-  code,pre{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;}
-  .aw-backbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--rule);background:var(--bg2);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);}
-  .aw-backbar a{color:var(--fg);text-decoration:none;border-bottom:1px solid transparent;}
-  .aw-backbar a:hover{color:var(--accent);border-color:var(--accent);}
-  .aw-backbar .track{color:var(--accent);}
-  .aw-backbar .sep{flex:1;}
-  @media(max-width:640px){.aw-backbar .sep{display:none;}}
-  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
-  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
-  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(-1.5deg);}
-  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
-  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
-</style>
 </body>
 </html>

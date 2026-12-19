@@ -302,6 +302,64 @@
     .ag-body{padding-left:1rem;padding-right:1rem}
   }
 </style>
+<style>
+  /* === 唱片档案版主题变量：提前到首屏前，避免先闪一下紫黑 === */
+  :root{
+    --bg:#16130f;--bg2:#1f1a15;--bg3:#282019;
+    --fg:#f1e9da;--muted:#a99d87;--rule:#372d23;
+    --accent:#e0704f;--accent2:#d9a894;--accent-soft:rgba(224,112,79,.16);
+  }
+  body{background:var(--bg);color:var(--fg);font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif;}
+  h1,h2,h3,h4{font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;letter-spacing:.01em;}
+  code,pre{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;}
+  .aw-backbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--rule);background:var(--bg2);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);}
+  .aw-backbar a{color:var(--fg);text-decoration:none;border-bottom:1px solid transparent;}
+  .aw-backbar a:hover{color:var(--accent);border-color:var(--accent);}
+  .aw-backbar .track{color:var(--accent);}
+  .aw-backbar .sep{flex:1;}
+  @media(max-width:640px){.aw-backbar .sep{display:none;}}
+  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(-1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
+  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
+  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(1.5deg);}
+  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
+  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
+
+  /* === 胜率条与候选点列表 === */
+  .verdict{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.62rem .75rem .55rem;margin-bottom:.8rem}
+  .stage .verdict{margin-top:.7rem}
+  .verdict-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.62rem;letter-spacing:.08em;color:#8a7c67;margin-bottom:.38rem}
+  .verdict-head b{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.88rem;letter-spacing:0;color:var(--fg)}
+  .winbar{display:flex;height:7px;border-radius:999px;overflow:hidden;border:1px solid var(--rule);background:#14100c}
+  .winbar i{display:block;height:100%;transition:width .35s ease}
+  .winbar .w{background:#efe4cf}
+  .winbar .b{background:#3a3128}
+  .winbar-legend{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin:.28rem 0 .42rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace}
+  .winbar-legend b{color:var(--accent2);font-weight:600}
+  .cand{list-style:none;display:flex;flex-direction:column;gap:.16rem;margin:0 0 .38rem}
+  .cand li{display:flex;align-items:center;gap:.4rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.68rem;color:var(--muted)}
+  .cand .rk{width:1.1em;color:#8a7c67}
+  .cand .mv{width:2.9em;color:var(--fg);font-weight:600}
+  .cand .bar{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+  .cand .bar i{display:block;height:100%;background:var(--accent2);opacity:.75}
+  .cand .p{width:3.1em;text-align:right;color:var(--accent2)}
+  .cand .sc{width:3.6em;text-align:right;color:#8a7c67;font-size:.62rem}
+  .cand li.best .mv,.cand li.best .p{color:var(--accent)}
+  .cand li.best .bar i{background:var(--accent);opacity:1}
+  .verdict-note{font-size:.66rem;line-height:1.5;color:#8a7c67}
+
+  /* === 逐手胜率复盘 === */
+  .review{margin-top:.8rem;border-top:1px solid var(--rule);padding-top:.62rem}
+  .review canvas{display:block;width:100%;height:auto;background:#16120d;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem;cursor:pointer}
+  .review-foot{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between}
+  .review-note{font-size:.65rem;line-height:1.5;color:#8a7c67;margin-top:.32rem;flex:1}
+  .review-foot .btn{flex:none;font-size:.68rem;padding:.3rem .55rem;margin-top:.3rem}
+  #agWr{display:block;width:100%;height:auto;margin-top:.6rem;border-radius:9px;background:rgba(20,16,12,.55);border:1px solid var(--rule)}
+  .ag-wr-note{font-size:.66rem;color:#8a7c67;margin-top:.3rem;line-height:1.5}
+  @media(max-width:680px){
+    .top a.back{display:none}
+    .top .brand{font-size:.95rem}
+  }
+</style>
 </head>
 <body>
 <div class="aw-backbar">
@@ -3403,65 +3461,5 @@ ce dc cf dg be
 
 })();
 </script>
-
-
-<style>
-  /* === 唱片档案版主题覆盖：纸色 / 墨色 / 朱砂 === */
-  :root{
-    --bg:#16130f;--bg2:#1f1a15;--bg3:#282019;
-    --fg:#f1e9da;--muted:#a99d87;--rule:#372d23;
-    --accent:#e0704f;--accent2:#d9a894;--accent-soft:rgba(224,112,79,.16);
-  }
-  body{background:var(--bg);color:var(--fg);font-family:'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif;}
-  h1,h2,h3,h4{font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;letter-spacing:.01em;}
-  code,pre{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;}
-  .aw-backbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px clamp(16px,4vw,40px);border-bottom:1px solid var(--rule);background:var(--bg2);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);}
-  .aw-backbar a{color:var(--fg);text-decoration:none;border-bottom:1px solid transparent;}
-  .aw-backbar a:hover{color:var(--accent);border-color:var(--accent);}
-  .aw-backbar .track{color:var(--accent);}
-  .aw-backbar .sep{flex:1;}
-  @media(max-width:640px){.aw-backbar .sep{display:none;}}
-  .aw-lyric{position:relative;display:block;width:max-content;max-width:300px;margin:26px 0 0 auto;padding:16px 18px 13px;background:#f6eedd;color:#1d2433;border:1px solid rgba(20,28,45,.16);box-shadow:0 16px 30px rgba(0,0,0,.3);transform:rotate(-1.5deg);transition:transform .18s ease;font-family:'Songti SC','STSong','SimSun','Source Han Serif SC',Georgia,serif;font-size:15px;line-height:1.8;}
-  .aw-lyric:hover{transform:rotate(0deg) translateY(-2px);}
-  .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(1.5deg);}
-  .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
-  @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
-
-  /* === 胜率条与候选点列表 === */
-  .verdict{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.62rem .75rem .55rem;margin-bottom:.8rem}
-  .stage .verdict{margin-top:.7rem}
-  .verdict-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.62rem;letter-spacing:.08em;color:#8a7c67;margin-bottom:.38rem}
-  .verdict-head b{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.88rem;letter-spacing:0;color:var(--fg)}
-  .winbar{display:flex;height:7px;border-radius:999px;overflow:hidden;border:1px solid var(--rule);background:#14100c}
-  .winbar i{display:block;height:100%;transition:width .35s ease}
-  .winbar .w{background:#efe4cf}
-  .winbar .b{background:#3a3128}
-  .winbar-legend{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted);margin:.28rem 0 .42rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace}
-  .winbar-legend b{color:var(--accent2);font-weight:600}
-  .cand{list-style:none;display:flex;flex-direction:column;gap:.16rem;margin:0 0 .38rem}
-  .cand li{display:flex;align-items:center;gap:.4rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.68rem;color:var(--muted)}
-  .cand .rk{width:1.1em;color:#8a7c67}
-  .cand .mv{width:2.9em;color:var(--fg);font-weight:600}
-  .cand .bar{flex:1;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
-  .cand .bar i{display:block;height:100%;background:var(--accent2);opacity:.75}
-  .cand .p{width:3.1em;text-align:right;color:var(--accent2)}
-  .cand .sc{width:3.6em;text-align:right;color:#8a7c67;font-size:.62rem}
-  .cand li.best .mv,.cand li.best .p{color:var(--accent)}
-  .cand li.best .bar i{background:var(--accent);opacity:1}
-  .verdict-note{font-size:.66rem;line-height:1.5;color:#8a7c67}
-
-  /* === 逐手胜率复盘 === */
-  .review{margin-top:.8rem;border-top:1px solid var(--rule);padding-top:.62rem}
-  .review canvas{display:block;width:100%;height:auto;background:#16120d;border:1px solid var(--rule);border-radius:8px;margin-top:.35rem;cursor:pointer}
-  .review-foot{display:flex;align-items:flex-start;gap:.5rem;justify-content:space-between}
-  .review-note{font-size:.65rem;line-height:1.5;color:#8a7c67;margin-top:.32rem;flex:1}
-  .review-foot .btn{flex:none;font-size:.68rem;padding:.3rem .55rem;margin-top:.3rem}
-  #agWr{display:block;width:100%;height:auto;margin-top:.6rem;border-radius:9px;background:rgba(20,16,12,.55);border:1px solid var(--rule)}
-  .ag-wr-note{font-size:.66rem;color:#8a7c67;margin-top:.3rem;line-height:1.5}
-  @media(max-width:680px){
-    .top a.back{display:none}
-    .top .brand{font-size:.95rem}
-  }
-</style>
 </body>
 </html>
