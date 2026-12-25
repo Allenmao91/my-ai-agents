@@ -2248,7 +2248,7 @@ ce dc cf dg be
       coachHoldUntil = Date.now() + hold;
       coachLineTimer = setTimeout(function () {
         const i = Math.max(0, SIZES.indexOf(N));
-        dom.coachLine.textContent = idleLine(i);
+        dom.coachLine.textContent = (state.auto && !state.gameOver) ? '两边都由我来想……' : idleLine(i);
       }, hold);
     }
   }
@@ -2277,7 +2277,7 @@ ce dc cf dg be
   function coachThinking(on) {
     if (!dom.coach) return;
     dom.coach.classList.toggle('is-thinking', !!on);
-    if (on) coachSay('让我想想……');
+    if (on) coachSay(state.auto ? '两边都由我来想……' : '让我想想……');
   }
 
   function startCoachIdle() {
@@ -2651,7 +2651,11 @@ ce dc cf dg be
     const verdict = state.auto ? '' : ` · <b>${humanWon ? '你胜' : '你负'}</b>`;
     const deadTxt = state.dead.size ? ` · 已判死 ${state.dead.size} 子` : '';
     state.result = `对局结束（${reason}）<br>黑 <b>${sc.black}</b> 目（提 ${state.captures[BLACK]} 子）· 白 <b>${sc.white}</b> 目 + 贴目 ${komi} = <b>${whiteTotal.toFixed(1)}</b> 目${deadTxt}<br><b>${winner} ${diff.toFixed(1)} 目</b>${verdict}`;
-    if (!state.auto) coachSay(humanWon ? '这盘你赢了，我记下了。' : '这盘我赢了，再来一盘？', 6000);
+    if (state.auto) {
+      coachSay('下完了，这盘是我跟自己下的。', 6000);
+    } else {
+      coachSay(humanWon ? '这盘你赢了，我记下了。' : '这盘我赢了，再来一盘？', 6000);
+    }
     state.gameOver = true;
     state.thinking = false;
     state.auto = false;
@@ -2893,7 +2897,7 @@ ce dc cf dg be
       updateUI();
       draw();
       coachThinking(false);
-      if (!state.gameOver) coachSay('该你了。', 2200);
+      if (!state.gameOver) coachSay(state.auto ? '换另一边。' : '该你了。', 2200);
     } else {
       doPass(color);
     }
@@ -3131,12 +3135,14 @@ ce dc cf dg be
     if (state.auto) {
       state.auto = false;
       updateUI();
+      coachSay('轮到你了。', 2000);
       return;
     }
     if (state.thinking) return;
     resetGame();
     state.auto = true;
     updateUI();
+    coachSay('自战：黑棋白棋都是我。', 3000);
     let guard = 0;
     while (state.auto && !state.gameOver && guard++ < 80) {
       await sleep(300);
@@ -3148,6 +3154,7 @@ ce dc cf dg be
     if (!state.gameOver) {
       state.auto = false;
       updateUI();
+      coachSay('轮到你了。', 2000);
     }
   }
 
