@@ -355,6 +355,25 @@
   .review-foot .btn{flex:none;font-size:.68rem;padding:.3rem .55rem;margin-top:.3rem}
   #agWr{display:block;width:100%;height:auto;margin-top:.6rem;border-radius:9px;background:rgba(20,16,12,.55);border:1px solid var(--rule)}
   .ag-wr-note{font-size:.66rem;color:#8a7c67;margin-top:.3rem;line-height:1.5}
+  /* === 折页内页册 === */
+  .fold{margin:.3rem 0 0}
+  .fold__cover{position:relative;display:block;cursor:pointer;list-style:none;background:#f4ecdc;color:#1c1a17;border:1px solid rgba(28,26,23,.18);border-radius:10px;padding:1.25rem 1.4rem 1.15rem;box-shadow:0 16px 34px rgba(0,0,0,.26);transition:border-radius .25s,box-shadow .25s}
+  .fold__cover::-webkit-details-marker{display:none}
+  .fold__cover::marker{content:""}
+  .fold__cover::after{content:"";position:absolute;top:10px;bottom:10px;left:58%;width:1px;background:linear-gradient(180deg,rgba(28,26,23,0),rgba(28,26,23,.13) 22%,rgba(28,26,23,.13) 78%,rgba(28,26,23,0));pointer-events:none}
+  .fold__cover .kicker{color:#b23a1f}
+  .fold__cover h2{margin:.28rem 0 .4rem;color:#1c1a17}
+  .fold__cover .doc-lead{margin:0;color:#5f5849;max-width:58em}
+  .fold__cue{display:inline-flex;gap:.5rem;margin-top:.75rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.66rem;letter-spacing:.14em;color:#b23a1f}
+  .fold__cue .cue-close{display:none}
+  .fold[open] .fold__cover{border-radius:10px 10px 0 0;border-bottom-style:dashed;box-shadow:none}
+  .fold[open] .fold__cover::after{display:none}
+  .fold[open] .fold__cue .cue-open{display:none}
+  .fold[open] .fold__cue .cue-close{display:inline}
+  .fold__body{padding:.9rem .2rem 0;animation:fold-open .46s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fold-open{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.fold__body{animation:none}}
+
   @media(max-width:680px){
     .top a.back{display:none}
     .top .brand{font-size:.95rem}
@@ -539,10 +558,14 @@
   </section>
   <!-- ============ 零基础入门 ============ -->
   <section class="doc" id="learn">
-    <span class="kicker">00 · 零基础入门</span>
-    <h2>先会下，再看 AI</h2>
-    <p class="doc-lead">围棋的规则只有五条，难的是判断。下面五张卡片是最小规则集，配一张术语表和三个小练习，十分钟就能在这页下完一盘 5×5，再回头看 AI 的胜率和候选点。</p>
-
+    <details class="fold" id="foldLearn">
+      <summary class="fold__cover">
+        <span class="kicker">00 · 零基础入门</span>
+        <h2>先会下，再看 AI</h2>
+        <p class="doc-lead">围棋的规则只有五条，难的是判断。下面五张卡片是最小规则集，配一张术语表和三个小练习，十分钟就能在这页下完一盘 5×5，再回头看 AI 的胜率和候选点。</p>
+        <span class="fold__cue"><span class="cue-open">展开内页</span><span class="cue-close">合上内页</span></span>
+      </summary>
+      <div class="fold__body">
     <div class="learn-grid">
       <div class="rule-card">
         <svg class="mini" viewBox="0 0 120 120" aria-hidden="true">
@@ -662,6 +685,8 @@
         <button class="btn ghost" type="button" data-lesson="suicide">加载禁着练习</button>
       </div>
     </div>
+      </div>
+    </details>
   </section>
 
   <!-- ============ 基本思路 ============ -->
@@ -3460,6 +3485,17 @@ ce dc cf dg be
 
 
 })();
+</script>
+<script>
+  (function () {
+    var fold = document.getElementById('foldLearn');
+    if (!fold) return;
+    function openLearn() {
+      if (location.hash === '#learn') fold.open = true;
+    }
+    openLearn();
+    window.addEventListener('hashchange', openLearn);
+  })();
 </script>
 </body>
 </html>

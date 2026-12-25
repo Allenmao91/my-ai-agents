@@ -163,6 +163,63 @@
       letter-spacing: 0.08em; color: var(--aw-ink-3); text-align: right;
     }
 
+    /* === 唱盘：A/B 翻面与可拖唱针 === */
+    .aw-cover { perspective: 1400px; }
+    .aw-cover__stack { transform-style: preserve-3d; transition: transform 0.72s cubic-bezier(0.22, 0.8, 0.24, 1); }
+    .aw-cover__stack.is-b { transform: rotateY(180deg); }
+    .aw-cover__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .aw-cover__face--back { transform: rotateY(180deg); }
+    .aw-sleeve--back { background: var(--aw-night); border-color: var(--aw-night-line); }
+    .aw-sleeve--back .aw-obi { background: var(--aw-night-brand); }
+    .aw-sleeve--back .aw-sleeve__top { color: var(--aw-night-ink-2); }
+    .aw-sleeve--back .aw-sleeve__big { color: var(--aw-night-ink); }
+    .aw-sleeve--back .aw-sleeve__artist { color: var(--aw-night-ink); font-size: 15px; letter-spacing: 0.06em; }
+    .aw-sleeve--back .aw-sleeve__note { color: var(--aw-night-ink-2); }
+    .aw-sidetoggle {
+      border: 0; padding: 3px 7px; margin: -3px -7px; background: none; color: inherit; font: inherit;
+      letter-spacing: inherit; cursor: pointer; border-bottom: 1px dashed currentColor;
+    }
+    .aw-sidetoggle:hover { color: var(--aw-primary); }
+    .aw-arm {
+      position: absolute; top: 4%; right: 8%; z-index: 6; width: 34px; height: 46%;
+      padding: 0; border: 0; background: none; cursor: grab; touch-action: none;
+      transform-origin: 50% 0; transform: rotate(var(--arm, -10deg));
+      transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .aw-arm::before {
+      content: ""; position: absolute; left: 50%; top: 4px; width: 4px; height: calc(100% - 10px);
+      margin-left: -2px; border-radius: 3px;
+      background: linear-gradient(180deg, #e2dbcc, #8f8676); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+    .aw-arm::after {
+      content: ""; position: absolute; left: 50%; bottom: -4px; width: 18px; height: 24px;
+      margin-left: -9px; border-radius: 3px 3px 6px 6px;
+      background: linear-gradient(160deg, #f0e9db, #b4a992); border: 1px solid #8a8070;
+      transform: rotate(8deg); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+    }
+    .aw-arm__cap {
+      position: absolute; left: 50%; top: -12px; width: 28px; height: 28px; margin-left: -14px;
+      border-radius: 50%; border: 1px solid #5c5447;
+      background: radial-gradient(circle at 35% 30%, #f7f1e5, #9d9380 62%, #6f6657);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
+    }
+    .aw-arm:focus-visible { outline: 2px solid var(--aw-primary); outline-offset: 4px; }
+    .aw-page.is-playing .aw-arm { --arm: 29deg; }
+    .aw-cover__stack.is-cueing .aw-arm { transition: none; cursor: grabbing; }
+
+    .aw-drop {
+      position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center;
+      background: var(--aw-night); color: var(--aw-night-ink);
+      font-family: var(--aw-font-mono); font-size: 12px; letter-spacing: 0.26em;
+      clip-path: circle(0% at 50% 50%); opacity: 0; pointer-events: none;
+    }
+    .aw-page.is-dropping .aw-drop { opacity: 1; animation: aw-drop 0.44s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+    @keyframes aw-drop { to { clip-path: circle(145% at 50% 50%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .aw-cover__stack, .aw-arm { transition: none; }
+      .aw-page.is-dropping .aw-drop { animation: none; opacity: 0; }
+    }
+
     .aw-marquee { overflow: hidden; border-bottom: 1px solid var(--aw-border); background: var(--aw-brand-soft); padding: 10px 0; }
     .aw-marquee__track {
       display: flex; gap: 22px; width: max-content;
@@ -483,21 +540,42 @@
         </div>
 
         <div class="aw-cover">
-          <div class="aw-cover__stack">
-            <div class="aw-disc" aria-hidden="true">
-              <span class="aw-disc__label"></span>
-            </div>
-            <div class="aw-sleeve">
-              <span class="aw-obi" aria-hidden="true">个人作品集 · 2026</span>
-              <div class="aw-sleeve__body">
-                <div class="aw-sleeve__top">
-                  <span>AW-2026-LP</span>
-                  <span>A / B</span>
+          <div class="aw-cover__stack" id="coverStack">
+            <div class="aw-cover__face aw-cover__face--front" id="coverFront">
+              <div class="aw-disc" aria-hidden="true">
+                <span class="aw-disc__label"></span>
+              </div>
+              <div class="aw-sleeve">
+                <span class="aw-obi" aria-hidden="true">个人作品集 · 2026</span>
+                <div class="aw-sleeve__body">
+                  <div class="aw-sleeve__top">
+                    <span>AW-2026-LP</span>
+                    <button class="aw-sidetoggle" type="button" aria-pressed="false" title="翻到 B 面">A / B</button>
+                  </div>
+                  <p class="aw-sleeve__big" aria-hidden="true">A</p>
+                  <div class="aw-sleeve__bottom">
+                    <p class="aw-sleeve__artist">ALLEN MAO</p>
+                    <p class="aw-sleeve__note">三首曲目 · 五张常听</p>
+                  </div>
                 </div>
-                <p class="aw-sleeve__big" aria-hidden="true">A</p>
-                <div class="aw-sleeve__bottom">
-                  <p class="aw-sleeve__artist">ALLEN MAO</p>
-                  <p class="aw-sleeve__note">三首曲目 · 五张常听</p>
+              </div>
+              <button class="aw-arm" id="aw-arm" type="button" aria-label="拖动唱针播放或暂停" aria-pressed="false" title="拖动唱针到唱片上开始播放">
+                <span class="aw-arm__cap" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="aw-cover__face aw-cover__face--back" id="coverBack" aria-hidden="true">
+              <div class="aw-sleeve aw-sleeve--back">
+                <span class="aw-obi" aria-hidden="true">个人作品集 · 2026</span>
+                <div class="aw-sleeve__body">
+                  <div class="aw-sleeve__top">
+                    <span>AW-2026-LP</span>
+                    <button class="aw-sidetoggle" type="button" aria-pressed="false" title="翻回 A 面">B / A</button>
+                  </div>
+                  <p class="aw-sleeve__big" aria-hidden="true">B</p>
+                  <div class="aw-sleeve__bottom">
+                    <p class="aw-sleeve__artist">SIDE B · 四件自动化</p>
+                    <p class="aw-sleeve__note">刷课 · 自动播放 · 待办 · 部署</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -619,6 +697,7 @@
           <label class="aw-player__auto"><input type="checkbox" id="aw-auto" checked> 自动接下一首</label>
         </div>
 
+        <div class="aw-drop" id="aw-drop" aria-hidden="true"><span id="drop-label">A1 · 正在落针</span></div>
         <audio id="aw-audio" preload="none"></audio>
 
         <div class="aw-crate">
@@ -739,6 +818,8 @@
         page.classList.toggle('is-playing', on);
         toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
         label.textContent = on ? '暂停' : '播放';
+        var armBtn = document.getElementById('aw-arm');
+        if (armBtn) armBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
 
       function markActive(rec) {
@@ -856,6 +937,105 @@
 
       toggle.addEventListener('click', togglePlay);
       heroPlay.addEventListener('click', togglePlay);
+
+      /* === 唱盘：A/B 翻面、拖唱针、落针过渡 === */
+      var coverStack = document.getElementById('coverStack');
+      var coverFront = document.getElementById('coverFront');
+      var coverBack = document.getElementById('coverBack');
+      var flipBtns = document.querySelectorAll('.aw-sidetoggle');
+      var arm = document.getElementById('aw-arm');
+      var dropLabel = document.getElementById('drop-label');
+      var sideB = false;
+
+      function setSide(b) {
+        sideB = b;
+        coverStack.classList.toggle('is-b', b);
+        if (coverFront) coverFront.setAttribute('aria-hidden', b ? 'true' : 'false');
+        if (coverBack) coverBack.setAttribute('aria-hidden', b ? 'false' : 'true');
+        Array.prototype.forEach.call(flipBtns, function (btn) {
+          btn.setAttribute('aria-pressed', b ? 'true' : 'false');
+          btn.textContent = b ? 'B / A' : 'A / B';
+        });
+      }
+
+      Array.prototype.forEach.call(flipBtns, function (btn) {
+        btn.addEventListener('click', function () { setSide(!sideB); });
+      });
+
+      if (location.hash === '#side-b') setSide(true);
+      window.addEventListener('hashchange', function () {
+        setSide(location.hash === '#side-b');
+      });
+
+      function armAngle(e) {
+        var r = coverStack.getBoundingClientRect();
+        var px = r.left + r.width * 0.94;
+        var py = r.top + r.height * 0.05;
+        var a = Math.atan2(px - e.clientX, e.clientY - py) * 180 / Math.PI;
+        return Math.max(-16, Math.min(54, a));
+      }
+
+      if (arm) {
+        var armDrag = false;
+        var armMoved = false;
+        var armSX = 0;
+        var armSY = 0;
+        var skipArmClick = false;
+
+        arm.addEventListener('pointerdown', function (e) {
+          if (sideB) return;
+          armDrag = true;
+          armMoved = false;
+          armSX = e.clientX;
+          armSY = e.clientY;
+          coverStack.classList.add('is-cueing');
+          arm.style.setProperty('--arm', armAngle(e) + 'deg');
+          if (arm.setPointerCapture) arm.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+
+        arm.addEventListener('pointermove', function (e) {
+          if (!armDrag) return;
+          if (Math.abs(e.clientX - armSX) + Math.abs(e.clientY - armSY) > 5) armMoved = true;
+          arm.style.setProperty('--arm', armAngle(e) + 'deg');
+        });
+
+        arm.addEventListener('pointerup', function (e) {
+          if (!armDrag) return;
+          armDrag = false;
+          coverStack.classList.remove('is-cueing');
+          arm.style.removeProperty('--arm');
+          if (!armMoved) {
+            skipArmClick = true;
+            setTimeout(function () { skipArmClick = false; }, 350);
+            togglePlay();
+            return;
+          }
+          skipArmClick = true;
+          setTimeout(function () { skipArmClick = false; }, 350);
+          var a = armAngle(e);
+          var playing = page.classList.contains('is-playing');
+          if (a >= 8 && !playing) togglePlay();
+          if (a < 2 && playing) audio.pause();
+        });
+
+        arm.addEventListener('click', function () {
+          if (skipArmClick || sideB || armDrag) return;
+          togglePlay();
+        });
+      }
+
+      var trackLinks = document.querySelectorAll('.aw-track');
+      Array.prototype.forEach.call(trackLinks, function (link, i) {
+        link.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          e.preventDefault();
+          if (dropLabel) dropLabel.textContent = 'A' + (i + 1) + ' · 正在落针';
+          page.classList.add('is-dropping');
+          setTimeout(function () { window.location.href = link.href; }, 430);
+        });
+      });
 
       audio.addEventListener('play', function () { sync(true); });
       audio.addEventListener('playing', function () {

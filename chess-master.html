@@ -240,6 +240,30 @@
   .aw-lyric::before{content:"";position:absolute;top:-9px;left:50%;width:72px;height:17px;margin-left:-36px;background:rgba(224,112,79,.3);transform:rotate(-1.5deg);}
   .aw-lyric cite{display:block;margin-top:9px;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:10px;letter-spacing:.06em;font-style:normal;color:#5a6274;}
   @media(max-width:640px){.aw-lyric{margin-left:0;transform:rotate(0deg);max-width:100%;}}
+
+  /* === 折页内页册：开局手册 === */
+  .fold{margin:.3rem 0 0}
+  .fold__cover{position:relative;display:block;cursor:pointer;list-style:none;background:#f4ecdc;color:#1c1a17;border:1px solid rgba(28,26,23,.18);border-radius:10px;padding:1.25rem 1.4rem 1.15rem;box-shadow:0 16px 34px rgba(0,0,0,.26);transition:border-radius .25s,box-shadow .25s}
+  .fold__cover::-webkit-details-marker{display:none}
+  .fold__cover::marker{content:""}
+  .fold__cover::after{content:"";position:absolute;top:10px;bottom:10px;left:58%;width:1px;background:linear-gradient(180deg,rgba(28,26,23,0),rgba(28,26,23,.13) 22%,rgba(28,26,23,.13) 78%,rgba(28,26,23,0));pointer-events:none}
+  .fold__cover .kicker{color:#b23a1f}
+  .fold__cover h2{margin:.28rem 0 .4rem;color:#1c1a17}
+  .fold__cover .doc-lead{margin:0;color:#5f5849;max-width:58em}
+  .fold__cue{display:inline-flex;gap:.5rem;margin-top:.75rem;font-family:'JetBrains Mono',Consolas,monospace;font-size:.66rem;letter-spacing:.14em;color:#b23a1f}
+  .fold__cue .cue-close{display:none}
+  .fold[open] .fold__cover{border-radius:10px 10px 0 0;border-bottom-style:dashed;box-shadow:none}
+  .fold[open] .fold__cover::after{display:none}
+  .fold[open] .fold__cue .cue-open{display:none}
+  .fold[open] .fold__cue .cue-close{display:inline}
+  .fold__body{padding:.9rem .2rem 0;animation:fold-open .46s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes fold-open{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+  .book-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;margin:.2rem 0 .7rem}
+  .book-item{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:.55rem .7rem}
+  .book-item b{display:block;font-size:.84rem;color:var(--accent2)}
+  .book-item span{display:block;margin-top:.18rem;font-family:'JetBrains Mono',Consolas,monospace;font-size:.7rem;color:var(--muted)}
+  @media(max-width:720px){.book-grid{grid-template-columns:1fr}}
+  @media(prefers-reduced-motion:reduce){.fold__body{animation:none}}
 </style>
 </head>
 <body>
@@ -269,6 +293,7 @@
     <h1>从围棋到国际象棋，<em>把搜索算深</em></h1>
     <p class="lead">围棋靠缩小范围，国际象棋靠把搜索算深。这个实验室用完整走子规则和<b>极小极大 + αβ 剪枝</b>，让你执白或执黑与 AI 对弈，看到它怎样评估局面、预判两步；也可以复盘 1997 年 Deep Blue 对 Kasparov 的第六局。</p>
     <div class="doc-nav">
+      <a href="#openings">开局手册</a>
       <a href="#basics">基本思路</a>
       <a href="#deepblue">Deep Blue</a>
       <a href="#limits">边界说明</a>
@@ -351,6 +376,21 @@
         </div>
       </div>
     </aside>
+  </section>
+
+  <section class="doc" id="openings">
+    <details class="fold" id="foldOpenings">
+      <summary class="fold__cover">
+        <span class="kicker">00 · 开局手册</span>
+        <h2>AI 的起手，是从人类棋谱里学来的</h2>
+        <p class="doc-lead">开局库收录 14 条常见线路，从意大利、西班牙到伦敦体系与王印度防御。对局开始时 AI 会随机挑一条，避免每盘都下成同一个样子；展开内页可以对照每一步的坐标。</p>
+        <span class="fold__cue"><span class="cue-open">展开内页</span><span class="cue-close">合上内页</span></span>
+      </summary>
+      <div class="fold__body">
+        <div class="book-grid" id="bookGrid"></div>
+        <p class="note">坐标记法：起点→终点，例如 e2–e4 表示 e2 的兵走到 e4；不含升变与吃子标记。</p>
+      </div>
+    </details>
   </section>
 
   <section class="doc" id="basics">
@@ -1016,6 +1056,31 @@
     { name: '列蒂开局', moves: ['g1f3','d7d5','c2c4','e7e6'] }
   ];
   const recentOpenings = [];
+
+  (function initBookFold() {
+    const grid = document.getElementById('bookGrid');
+    if (grid) {
+      OPENINGS.forEach(function (o) {
+        const item = document.createElement('div');
+        item.className = 'book-item';
+        const name = document.createElement('b');
+        name.textContent = o.name;
+        const line = document.createElement('span');
+        line.textContent = o.moves.map(function (m) {
+          return m.slice(0, 2) + '–' + m.slice(2);
+        }).join('  ');
+        item.appendChild(name);
+        item.appendChild(line);
+        grid.appendChild(item);
+      });
+    }
+    const fold = document.getElementById('foldOpenings');
+    function openIt() {
+      if (fold && location.hash === '#openings') fold.open = true;
+    }
+    openIt();
+    window.addEventListener('hashchange', openIt);
+  })();
 
   function uciOf(m) {
     return sqName(m.from) + sqName(m.to) + (m.promotion || '');
