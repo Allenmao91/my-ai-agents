@@ -165,9 +165,12 @@
 
     /* === 唱盘：A/B 翻面与可拖唱针 === */
     .aw-cover { perspective: 1400px; }
+    .aw-cover__plate { position: relative; }
     .aw-cover__stack { transform-style: preserve-3d; transition: transform 0.72s cubic-bezier(0.22, 0.8, 0.24, 1); }
     .aw-cover__stack.is-b { transform: rotateY(180deg); }
-    .aw-cover__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .aw-cover__face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; pointer-events: none; }
+    .aw-cover__stack:not(.is-b) .aw-cover__face--front,
+    .aw-cover__stack.is-b .aw-cover__face--back { pointer-events: auto; }
     .aw-cover__face--back { transform: rotateY(180deg); }
     .aw-sleeve--back { background: var(--aw-night); border-color: var(--aw-night-line); }
     .aw-sleeve--back .aw-obi { background: var(--aw-night-brand); }
@@ -175,11 +178,17 @@
     .aw-sleeve--back .aw-sleeve__big { color: var(--aw-night-ink); }
     .aw-sleeve--back .aw-sleeve__artist { color: var(--aw-night-ink); font-size: 15px; letter-spacing: 0.06em; }
     .aw-sleeve--back .aw-sleeve__note { color: var(--aw-night-ink-2); }
-    .aw-sidetoggle {
-      border: 0; padding: 3px 7px; margin: -3px -7px; background: none; color: inherit; font: inherit;
-      letter-spacing: inherit; cursor: pointer; border-bottom: 1px dashed currentColor;
+    .aw-flip {
+      position: absolute; bottom: 14px; right: 15.5%; z-index: 8;
+      display: inline-flex; align-items: baseline;
+      padding: 4px 10px; border: 1px solid var(--aw-border); border-radius: 999px;
+      background: var(--aw-paper-3); color: var(--aw-ink-2);
+      font-family: var(--aw-font-mono); font-size: 10px; letter-spacing: 0.12em;
+      cursor: pointer; transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
     }
-    .aw-sidetoggle:hover { color: var(--aw-primary); }
+    .aw-flip:hover { border-color: var(--aw-primary); color: var(--aw-primary); background: var(--aw-brand-soft); }
+    .aw-flip .st-sep { margin: 0 3px; opacity: 0.55; }
+    .aw-flip .st-on { font-weight: 700; color: var(--aw-primary); }
     .aw-arm {
       position: absolute; top: 4%; right: 8%; z-index: 6; width: 34px; height: 46%;
       padding: 0; border: 0; background: none; cursor: grab; touch-action: none;
@@ -540,6 +549,7 @@
         </div>
 
         <div class="aw-cover">
+          <div class="aw-cover__plate">
           <div class="aw-cover__stack" id="coverStack">
             <div class="aw-cover__face aw-cover__face--front" id="coverFront">
               <div class="aw-disc" aria-hidden="true">
@@ -550,7 +560,7 @@
                 <div class="aw-sleeve__body">
                   <div class="aw-sleeve__top">
                     <span>AW-2026-LP</span>
-                    <button class="aw-sidetoggle" type="button" aria-pressed="false" title="翻到 B 面">A / B</button>
+                    <span>A / B</span>
                   </div>
                   <p class="aw-sleeve__big" aria-hidden="true">A</p>
                   <div class="aw-sleeve__bottom">
@@ -569,7 +579,7 @@
                 <div class="aw-sleeve__body">
                   <div class="aw-sleeve__top">
                     <span>AW-2026-LP</span>
-                    <button class="aw-sidetoggle" type="button" aria-pressed="false" title="翻回 A 面">B / A</button>
+                    <span>B / A</span>
                   </div>
                   <p class="aw-sleeve__big" aria-hidden="true">B</p>
                   <div class="aw-sleeve__bottom">
@@ -579,6 +589,8 @@
                 </div>
               </div>
             </div>
+          </div>
+          <button class="aw-flip" id="aw-flip" type="button" aria-pressed="false" aria-label="当前 A 面，点击翻到 B 面" title="翻到 B 面"><span class="st-a st-on">A</span><span class="st-sep">/</span><span class="st-b">B</span></button>
           </div>
           <blockquote class="aw-lyric aw-lyric--on-cover">谁能凭爱意要富士山私有<cite>陈奕迅《富士山下》</cite></blockquote>
           <p class="aw-cover__credits">最爱的歌手：方大同 / 陈奕迅 / 周杰伦 / 陶喆 / 孙燕姿</p>
@@ -942,7 +954,7 @@
       var coverStack = document.getElementById('coverStack');
       var coverFront = document.getElementById('coverFront');
       var coverBack = document.getElementById('coverBack');
-      var flipBtns = document.querySelectorAll('.aw-sidetoggle');
+      var flipBtn = document.getElementById('aw-flip');
       var arm = document.getElementById('aw-arm');
       var dropLabel = document.getElementById('drop-label');
       var sideB = false;
@@ -952,15 +964,19 @@
         coverStack.classList.toggle('is-b', b);
         if (coverFront) coverFront.setAttribute('aria-hidden', b ? 'true' : 'false');
         if (coverBack) coverBack.setAttribute('aria-hidden', b ? 'false' : 'true');
-        Array.prototype.forEach.call(flipBtns, function (btn) {
-          btn.setAttribute('aria-pressed', b ? 'true' : 'false');
-          btn.textContent = b ? 'B / A' : 'A / B';
-        });
+        if (!flipBtn) return;
+        flipBtn.setAttribute('aria-pressed', b ? 'true' : 'false');
+        flipBtn.setAttribute('aria-label', b ? '当前 B 面，点击翻到 A 面' : '当前 A 面，点击翻到 B 面');
+        flipBtn.title = b ? '翻回 A 面' : '翻到 B 面';
+        var stA = flipBtn.querySelector('.st-a');
+        var stB = flipBtn.querySelector('.st-b');
+        if (stA) stA.classList.toggle('st-on', !b);
+        if (stB) stB.classList.toggle('st-on', b);
       }
 
-      Array.prototype.forEach.call(flipBtns, function (btn) {
-        btn.addEventListener('click', function () { setSide(!sideB); });
-      });
+      if (flipBtn) {
+        flipBtn.addEventListener('click', function () { setSide(!sideB); });
+      }
 
       if (location.hash === '#side-b') setSide(true);
       window.addEventListener('hashchange', function () {
