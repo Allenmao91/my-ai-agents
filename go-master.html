@@ -53,6 +53,36 @@
   .panel h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
   .panel h3 small{color:var(--muted);font-size:.72rem;font-weight:400;margin-left:auto;font-family:"JetBrains Mono",monospace}
 
+  /* === 成长型 AI 棋手 === */
+  .coach{display:flex;align-items:center;gap:.75rem;margin-bottom:.9rem;padding:.6rem .7rem;border:1px solid var(--rule);border-radius:12px;background:linear-gradient(155deg,rgba(233,185,110,.10),rgba(124,92,255,.07));position:relative;overflow:hidden}
+  .coach::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 80%,rgba(233,185,110,.16),transparent 55%);pointer-events:none}
+  .coach__ava{width:58px;height:66px;flex:none;display:flex;align-items:flex-end;justify-content:center;position:relative;z-index:1}
+  .coach__scale{width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+  .coach__ava svg{width:100%;height:100%;animation:coach-bob 3.6s ease-in-out infinite}
+  @keyframes coach-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+  .coach--s1 .coach__scale{transform:scale(.82)}
+  .coach--s2 .coach__scale{transform:scale(.89)}
+  .coach--s3 .coach__scale{transform:scale(.96)}
+  .coach--s4 .coach__scale{transform:scale(1.03)}
+  .coach--s5 .coach__scale{transform:scale(1.1)}
+  .coach__book,.coach__fan,.coach__crown,.coach__cloak,.eyes-shut{display:none}
+  .coach--s2 .coach__book,.coach--s3 .coach__book,.coach--s4 .coach__book,.coach--s5 .coach__book{display:block}
+  .coach--s3 .coach__fan,.coach--s4 .coach__fan,.coach--s5 .coach__fan{display:block}
+  .coach--s4 .coach__crown,.coach--s5 .coach__crown{display:block}
+  .coach--s5 .coach__cloak{display:block}
+  .coach.is-thinking .eyes-open{display:none}
+  .coach.is-thinking .eyes-shut{display:block}
+  .coach.is-thinking .coach__ava svg{animation-duration:1.1s}
+  .coach__meta{position:relative;z-index:1;min-width:0;flex:1}
+  .coach__name{font-size:.82rem;font-weight:700;display:flex;align-items:center;gap:.4rem}
+  .coach__rank{font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.6rem;letter-spacing:.08em;color:var(--gold);border:1px solid rgba(233,185,110,.45);border-radius:999px;padding:.08rem .4rem}
+  .coach__line{font-size:.72rem;color:var(--muted);margin:.18rem 0 .35rem;min-height:1.9em;line-height:1.4}
+  .coach__pips{display:flex;gap:3px}
+  .coach__pips i{height:3px;flex:1;border-radius:2px;background:rgba(255,255,255,.08)}
+  .coach__pips i.on{background:linear-gradient(90deg,var(--gold),var(--accent2))}
+  .coach.levelup{animation:coach-pop .8s ease}
+  @keyframes coach-pop{0%{box-shadow:0 0 0 0 rgba(233,185,110,.5)}60%{box-shadow:0 0 0 6px rgba(233,185,110,0)}100%{box-shadow:none}}
+
   .stage{position:relative}
   .stage-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.65rem;flex-wrap:wrap}
   .turn-pill{display:inline-flex;align-items:center;gap:.42rem;font-size:.8rem;color:var(--fg);background:var(--bg3);border:1px solid var(--rule);border-radius:999px;padding:.26rem .7rem}
@@ -221,6 +251,8 @@
   .case-facts small{display:block;font-size:.7rem;color:var(--muted);margin-top:.15rem}
   .case-actions{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem}
   .case-actions p{font-size:.7rem;color:#6d7795;max-width:230px;text-align:right;line-height:1.5}
+  .case-card--short{margin-top:1rem}
+  .case-card--short .case-facts{grid-template-columns:repeat(2,1fr)}
   .case-explain{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.9rem}
   .case-explain div{background:var(--bg3);border:1px solid var(--rule);border-radius:10px;padding:.6rem .7rem}
   .case-explain b{display:block;color:var(--accent2);font-size:.78rem;margin-bottom:.2rem}
@@ -355,6 +387,15 @@
   .review-foot .btn{flex:none;font-size:.68rem;padding:.3rem .55rem;margin-top:.3rem}
   #agWr{display:block;width:100%;height:auto;margin-top:.6rem;border-radius:9px;background:rgba(20,16,12,.55);border:1px solid var(--rule)}
   .ag-wr-note{font-size:.66rem;color:#8a7c67;margin-top:.3rem;line-height:1.5}
+  /* === 更多设置（折叠） === */
+  .adv{margin-bottom:.85rem;border:1px solid var(--rule);border-radius:10px;background:rgba(255,255,255,.015)}
+  .adv summary{list-style:none;display:flex;justify-content:space-between;gap:.6rem;align-items:baseline;padding:.52rem .75rem;cursor:pointer;font-size:.76rem;color:var(--muted);font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary span{font-size:.62rem;letter-spacing:.08em;color:#6d7795}
+  .adv[open] summary{border-bottom:1px dashed var(--rule)}
+  .adv>.ctrl{padding:.6rem .75rem 0;margin-bottom:.7rem}
+  .adv>.ctrl:last-child{padding-bottom:.7rem}
+
   /* === 折页内页册 === */
   .fold{margin:.3rem 0 0}
   .fold__cover{position:relative;display:block;cursor:pointer;list-style:none;background:#f4ecdc;color:#1c1a17;border:1px solid rgba(28,26,23,.18);border-radius:10px;padding:1.25rem 1.4rem 1.15rem;box-shadow:0 16px 34px rgba(0,0,0,.26);transition:border-radius .25s,box-shadow .25s}
@@ -404,12 +445,11 @@
   <section class="intro">
     <span class="kicker">AI 概论作业 · 搜索与评估可视化</span>
     <h1>让 AI 从 5×5 下到<em>19×19</em></h1>
-    <p class="lead">围棋难的不是规则，而是选择太多。这页把「下一步下哪」拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算。搜索放在后台 Worker 里跑，落子时页面不会冻住，还能直接看到胜率和它比较过的候选点。</p>
+    <p class="lead">围棋最大的难点不在规则，而在选择太多，难以计算。我们把对「下一步下哪」的判断拆成三步：<b>先挑出几个候选，再判断局势，最后在时间预算内往前推演几步</b>。你可以从 5×5 一路升到 19×19 的现实棋盘，也可以打开柯洁对 AlphaGo 的经典一局，看看机器怎样分配计算，曾经的世界第一为什么会被 AI 打的毫无还手之力。搜索放在后台进行，落子时页面不会冻住，还能直接看到胜率和它比较过的候选点。</p>
     <div class="doc-nav">
       <a href="#learn">零基础入门</a>
-      <a href="#basics">基本思路</a>
-      <a href="#kejie">柯洁 vs AlphaGo</a>
-      <a href="#limits">边界说明</a>
+      <a href="#how">它怎么选点</a>
+      <a href="#limits">边界与局限</a>
       <a href="chess-master.html">国际象棋实验室 →</a>
     </div>
     <blockquote class="aw-lyric">天黑黑，欲落雨<cite>孙燕姿《天黑黑》</cite></blockquote>
@@ -446,6 +486,35 @@
     </div>
 
     <div class="panel" id="controlsPanel">
+      <div class="coach coach--s1" id="coach">
+        <div class="coach__ava" role="img" aria-label="AI 棋手 小九">
+          <div class="coach__scale">
+          <svg viewBox="0 0 100 112" aria-hidden="true">
+            <g class="coach__cloak"><path d="M18 76 Q50 66 82 76 L90 110 Q50 102 10 110 Z" fill="#7c5cff" opacity=".22"/></g>
+            <rect x="44" y="58" width="12" height="16" fill="#f6eddc"/>
+            <path d="M28 72 Q50 64 72 72 L78 108 Q50 100 22 108 Z" fill="#efe4cf"/>
+            <path d="M28 72 Q50 64 72 72 L74 82 Q50 74 26 82 Z" fill="#e2d4b8"/>
+            <rect x="30" y="88" width="40" height="5" rx="2.5" fill="#b23a1f"/>
+            <circle cx="50" cy="44" r="21" fill="#f6eddc"/>
+            <path d="M29 42 Q31 22 50 20 Q69 22 71 42 Q61 33 50 33 Q39 33 29 42" fill="#1c1a17"/>
+            <circle cx="50" cy="18" r="5.5" fill="#1c1a17"/>
+            <g class="eyes-open"><circle cx="42.5" cy="46" r="2.1" fill="#1c1a17"/><circle cx="57.5" cy="46" r="2.1" fill="#1c1a17"/></g>
+            <g class="eyes-shut"><path d="M39.5 46 Q42.5 49 45.5 46" stroke="#1c1a17" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M54.5 46 Q57.5 49 60.5 46" stroke="#1c1a17" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+            <path d="M45 54 Q50 58 55 54" stroke="#1c1a17" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <g class="coach__book"><rect x="17" y="80" width="13" height="9" rx="2" fill="#22d3ee" opacity=".85"/></g>
+            <g class="coach__fan"><path d="M70 76 L88 58 L93 65 L75 83 Z" fill="#e9b96e"/><circle cx="72" cy="79" r="3" fill="#b98a4a"/></g>
+            <g class="coach__crown"><path d="M38 15 H62 L58 8 H54 L50 13 L46 8 H42 Z" fill="#b23a1f"/></g>
+            <circle cx="73" cy="86" r="4.2" fill="#0c1018" stroke="#5a6484"/>
+          </svg>
+          </div>
+        </div>
+        <div class="coach__meta">
+          <div class="coach__name">小九 <span class="coach__rank" id="coachRank">蒙童</span></div>
+          <p class="coach__line" id="coachLine">5×5 的棋盘，刚好够我站稳。</p>
+          <div class="coach__pips" id="coachPips" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
       <h3><span class="dot" style="background:var(--accent2)"></span>AI 思考设置 <small id="engineLabel">MINIMAX</small></h3>
 
       <div class="ctrl">
@@ -456,6 +525,19 @@
         </div>
         <p class="algo-note" id="colorNote">你执黑先行，AI 执白应手；若改执白，AI 会用开局库先落子。</p>
       </div>
+
+      <div class="ctrl">
+        <label>棋盘阶数 <span class="val" id="sizeVal">5 × 5</span></label>
+        <div class="size-row">
+          <button type="button" class="btn ghost" id="downBtn">降阶 −</button>
+          <div class="size-dots" id="sizeDots" aria-hidden="true"></div>
+          <button type="button" class="btn ghost" id="upBtn">升阶 +</button>
+        </div>
+        <p class="algo-note" id="sizeNote"></p>
+      </div>
+
+      <details class="adv">
+        <summary>更多设置 <span>贴目 · 让子 · 算法</span></summary>
 
       <div class="ctrl">
         <label>贴目（白方补偿） <span class="val" id="komiVal">0.5 目</span></label>
@@ -475,22 +557,13 @@
       </div>
 
       <div class="ctrl">
-        <label>棋盘阶数 <span class="val" id="sizeVal">5 × 5</span></label>
-        <div class="size-row">
-          <button type="button" class="btn ghost" id="downBtn">降阶 −</button>
-          <div class="size-dots" id="sizeDots" aria-hidden="true"></div>
-          <button type="button" class="btn ghost" id="upBtn">升阶 +</button>
-        </div>
-        <p class="algo-note" id="sizeNote"></p>
-      </div>
-
-      <div class="ctrl">
         <div class="seg" id="algoSeg">
           <button type="button" class="active" data-algo="minimax">极小极大 + αβ</button>
           <button type="button" data-algo="mcts">MCTS</button>
         </div>
         <p class="algo-note" id="algoNote">向前展开所有走法，到达深度上限后给局面打分，再按「白方最大化、黑方最小化」回传；αβ 会剪掉已不可能改变结论的分支。</p>
       </div>
+      </details>
 
       <div class="ctrl" id="depthCtrl">
         <label>搜索深度 <span class="val" id="depthVal">4 层</span></label>
@@ -689,59 +762,46 @@
     </details>
   </section>
 
-  <!-- ============ 基本思路 ============ -->
-  <section class="doc" id="basics">
-    <span class="kicker">01 · 基本思路</span>
-    <h2>先把三件事分开看</h2>
-    <p class="doc-lead">围棋 AI 不神秘，主要在解决三个问题：去哪里找、怎么判断、算多深。把这三件事分开，后面的数字就都能对上。</p>
+  <!-- ============ 它怎么选点 ============ -->
+  <section class="doc" id="how">
+    <span class="kicker">01 · 它怎么选点</span>
+    <h2>把「下一步下哪」拆成三步</h2>
+    <p class="doc-lead">棋盘太大，穷举不可能。AI 只做三件事：挑候选、判断局势、在预算内推演。棋盘上的青色圆圈、胜率条和搜索统计，分别对应这三步。</p>
     <div class="three-col">
       <div class="info-box">
-        <h3><span class="tag">范围</span>变化太多，先缩小范围</h3>
-        <p>19×19 的合法变化是天文数字。像查地图先看主干道，AI 不会把每条分支都走一遍，而是先挑出少数值得算的落点。</p>
+        <h3><span class="tag">候选</span>先决定看哪里</h3>
+        <p>像查地图先看主干道：AI 不会把每条分支都走一遍，只挑少数值得算的落点。</p>
       </div>
       <div class="info-box">
-        <h3><span class="tag">深度</span>预算内尽量算深</h3>
-        <p>先评估自己这一手，再推演对手的回应。搜索按时间预算逐层加深：算得动就多推一层，超时就退回上一层的结果，不追求把整盘棋算完。</p>
+        <h3><span class="tag">判断</span>给局面打分</h3>
+        <p>估值函数判断当前谁占优，胜率条就是它的输出；没有分数，搜索不知道该往哪多花时间。</p>
       </div>
       <div class="info-box">
-        <h3><span class="tag">评估</span>估值负责判断好坏</h3>
-        <p>光会搜还不够，还要知道局面谁占优。估值函数给每个局面打分，搜索才知道该往哪个方向多花时间。</p>
+        <h3><span class="tag">推演</span>预算内算深一点</h3>
+        <p>按时间预算逐层加深，超时就退回上一层。AlphaGo 用策略网络给候选、价值网络估形势、MCTS 做推演；本页用搜索分数和手写估值代替神经网络。</p>
       </div>
     </div>
-  </section>
 
-  <!-- ============ 经典对局 ============ -->
-  <section class="doc" id="kejie">
-    <span class="kicker">02 · 经典对局</span>
-    <h2>柯洁 vs AlphaGo：它为什么能赢</h2>
-    <p class="doc-lead">2017 年 5 月 25 日，乌镇。AlphaGo 执黑，柯洁执白。DeepMind 评价这一局双方下出了极高水准：前 100 手是当时人类对 Master 版 AlphaGo 的最好表现之一。最终柯洁在第 155 手认负。</p>
-    <div class="case-card">
+    <div class="case-card case-card--short">
       <div class="case-grid">
         <div class="case-facts">
-          <div><span>时间 / 地点</span><b>2017-05-25</b><small>中国乌镇 · 第二局</small></div>
-          <div><span>对局结果</span><b>AlphaGo 中盘胜</b><small>执黑 · 155 手 · 柯洁认负</small></div>
+          <div><span>2017-05-25 · 乌镇</span><b>柯洁 vs AlphaGo</b><small>第二局 · AlphaGo 执黑 · 155 手中盘胜</small></div>
           <div><span>系列赛</span><b>AlphaGo 3 : 0</b><small>三番棋全胜</small></div>
         </div>
         <div class="case-actions">
-          <button class="btn" id="alphaGoBtn" type="button">▶ 模拟这盘棋</button>
-          <p>用真实棋谱逐手复盘，并看看 AlphaGo 怎样找候选、估形势、做推演。</p>
+          <button class="btn js-ag-open" id="alphaGoBtn" type="button">▶ 逐手复盘这盘棋</button>
+          <p>看机器怎样分配计算；中后盘的复杂战斗里，更稳定的计算把优势兑现成胜势。</p>
         </div>
       </div>
-      <div class="case-explain">
-        <div><b>01 · 找候选</b><span>策略网络根据当前局面，给每个落点一个概率，先把范围缩小到少数几个点。</span></div>
-        <div><b>02 · 估形势</b><span>价值网络直接估计当前局面的胜率，不必把变化算到终局。</span></div>
-        <div><b>03 · 做推演</b><span>MCTS 在少数候选上反复模拟，把计算集中到更有希望的分支。</span></div>
-      </div>
-      <p class="note" style="margin-top:.9rem">这盘棋里，AlphaGo 并不追求每一处都赢；它会主动放弃局部，换取全局主动。柯洁前 100 手被 AlphaGo 评估为势均力敌，但中后盘复杂战斗里，AlphaGo 更稳定的计算把优势兑现成了胜势。这些判断来自自我对弈，而不是人类棋谱标注。</p>
     </div>
   </section>
 
   <details class="more-theory">
-    <summary>展开：Alpha-Beta 剪枝与更多原理</summary>
+    <summary>细节：Alpha-Beta 剪枝怎么省计算</summary>
 
   <!-- ============ 剪枝示例 ============ -->
   <section class="doc" id="pruning">
-    <span class="kicker">03 · 原理</span>
+    <span class="kicker">02 · 细节</span>
     <h2>Alpha-Beta 剪枝：为什么可以少看一些</h2>
     <p class="doc-lead">极小极大假设双方都走最有利的一手：白方（MAX）挑最大值，黑方（MIN）挑最小值。Alpha-Beta 在展开时维护两个边界 α 和 β，一旦某个分支不可能改变上层结论，就立即停止。</p>
     <div class="doc-card">
@@ -813,74 +873,28 @@
 
   <!-- ============ AlphaGo ============ -->
   <section class="doc" id="alphago">
-    <span class="kicker">04 · 方法</span>
-    <h2>从 Alpha-Beta 到 AlphaGo：计算该花在哪里</h2>
-    <p class="doc-lead">书里指出：围棋的合法落点太多，浅层评价又不可靠，暴力枚举没有出路。AlphaGo 用「策略网络 + 价值网络 + 蒙特卡洛树搜索」把计算集中到少数关键走法。</p>
-    <div class="doc-card">
-      <div class="three-col">
-        <div class="info-box">
-          <h3><span class="tag">POLICY</span>策略网络</h3>
-          <p><b>回答：先试哪里？</b>输入当前局面，输出每个落点的概率，作为搜索的先验，把有限的计算预算集中到更可能成为好棋的方向。</p>
-          <p>书中的说法是「策略网络输出落子概率以缩小搜索范围」。本页的候选热图对应这个位置，只是用搜索分数代替了神经网络先验。</p>
-        </div>
-        <div class="info-box">
-          <h3><span class="tag">VALUE</span>价值网络</h3>
-          <p><b>回答：局面大致多好？</b>直接估计当前局面的胜率，减少「必须模拟到终局」的依赖，让搜索在有限深度内也能判断形势。</p>
-          <p>本页的「最佳评分」来自手写评价函数，是价值网络思想的简化替身。</p>
-        </div>
-        <div class="info-box">
-          <h3><span class="tag">SELF-PLAY</span>自我对弈</h3>
-          <p><b>回答：训练数据从哪里来？</b>让 AI 与自己不断下棋，用胜负结果改进策略与价值网络，再把新模型放回搜索中，形成循环。</p>
-          <p>点「AI 自战」可以直接看到双方都由同一套搜索落子——这正是自我对弈的骨架，只是这里没有神经网络参与训练。</p>
-        </div>
-      </div>
-
-      <h3 style="font-size:.95rem;margin:1.5rem 0 .6rem">MCTS 的四个步骤</h3>
-      <div class="two-col">
-        <div class="info-box"><h3><span class="tag">01</span>选择 Selection</h3><p>从根节点出发，按「胜率 + 探索奖励」选择子节点，优先走当前表现好的分支，同时保留少量探索机会。</p></div>
-        <div class="info-box"><h3><span class="tag">02</span>扩展 Expansion</h3><p>遇到还有未尝试走法的节点，随机或按先验展开一个新子节点，把新局面加入搜索树。</p></div>
-        <div class="info-box"><h3><span class="tag">03</span>模拟 Simulation</h3><p>从新节点开始快速随机走子到终局，得到这一局的胜负；模拟不必很聪明，只要足够快、数量足够多。</p></div>
-        <div class="info-box"><h3><span class="tag">04</span>回传 Backpropagation</h3><p>把胜负结果沿路径回传，更新每个节点的访问次数和胜率；被验证有效的分支下一轮会得到更多计算。</p></div>
-      </div>
-      <p class="note">本页的 MCTS 用随机模拟和数子规则估计胜负，没有策略网络与价值网络。它展示的是<b>搜索框架</b>；AlphaGo 的强度来自「这个框架 + 从海量棋谱和自我对弈中学到的先验与估值」。</p>
-    </div>
+    <span class="kicker">附 · 方法</span>
+    <h2>从 Alpha-Beta 到 AlphaGo</h2>
+    <p class="doc-lead">书里指出：合法落点太多、浅层评价又不可靠，暴力枚举没有出路。AlphaGo 用策略网络给候选、价值网络估形势、MCTS 做推演，把计算集中到少数关键走法。</p>
+    <p class="note">本页的 MCTS 用随机模拟和数子规则估计胜负，没有神经网络；它展示的是搜索框架。AlphaGo 的强度来自「框架 + 海量棋谱与自我对弈学到的先验和估值」。</p>
   </section>
 
-  <!-- ============ 效果评估 ============ -->
-  <section class="doc" id="eval">
-    <span class="kicker">05 · 评估</span>
-    <h2>怎样判断一个围棋程序「更强」</h2>
-    <p class="doc-lead">书中「效果评估」强调：一手棋的好坏要经过整盘对弈检验，单看预测像不像人类棋谱不足以判断棋力。比较时至少固定这些条件。</p>
-    <div class="doc-card">
-      <table class="compare">
-        <thead><tr><th>评估维度</th><th>必须固定 / 说明什么</th><th>本页对应</th></tr></thead>
-        <tbody>
-          <tr><td>胜率</td><td>固定对手版本、棋盘大小、先后手、用时和搜索次数，多盘对弈后统计获胜比例。换个对手或换种用时，结论可能完全不同。</td><td>你与 AI 的单局对弈只能当作演示，不能当作棋力结论</td></tr>
-          <tr><td>计算成本</td><td>同样胜率下，搜索模拟次数、节点数和硬件开销也重要；给一方更多思考时间会改变比较。</td><td>右上角的节点 / 剪枝 / 用时 / 模拟次数就是计算预算</td></tr>
-          <tr><td>迁移</td><td>9×9 小棋盘上的改进，不等于 19×19 标准棋盘也同样改进；不同棋盘、不同预算、不同对手都要重新比较。</td><td>5×5 上的搜索深度和评价函数，不能直接搬到 19×19</td></tr>
-        </tbody>
-      </table>
-
-      <h3 style="font-size:.95rem;margin:1.4rem 0 .6rem">书中的近期案例：把训练放在「容易后悔」的局面</h3>
-      <p style="font-size:.86rem;color:var(--muted)">2026 年 RGSC 研究让自我对弈更关注高遗憾值局面，把训练计算集中到更能改变策略的关键步骤。在论文的 9×9 围棋、KataGo 对手实验中，某一已训练模型的胜率从 <b style="color:var(--fg)">69.3%</b> 提高到 <b style="color:var(--good)">78.2%</b>。</p>
-      <table class="compare" style="margin-top:.8rem">
-        <thead><tr><th>训练局面选择</th><th>对手</th><th>棋盘</th><th>报告胜率</th></tr></thead>
-        <tbody>
-          <tr><td>常规自我对弈</td><td>KataGo</td><td>9×9</td><td>69.3%</td></tr>
-          <tr><td>关注高遗憾值局面（RGSC）</td><td>KataGo</td><td>9×9</td><td><b style="color:var(--good)">78.2%</b></td></tr>
-        </tbody>
-      </table>
-      <p class="note">这是论文在特定 9×9 设置下的实验结果，<b>不是职业棋手比赛成绩</b>，也不能直接外推到 19×19。书中特别提醒：下一步还要比较不同棋盘、不同计算预算和不同对手。</p>
-    </div>
-  </section>
+  <!-- ============ 效果评估（要点已并入边界） ============ -->
 
   </details>
 
   <!-- ============ 局限 ============ -->
   <section class="doc" id="limits">
+    <span class="kicker">03 · 边界</span>
+    <h2>它不算什么</h2>
     <div class="compact-note">
-      <b>一句话边界：</b>这页是教学演示，不是 AlphaGo。19×19 受时间预算限制、只看棋子附近；真实棋力要靠固定条件的多盘对弈来评估。想深入看剪枝和 MCTS，展开上面的「更多原理」即可。
+      <b>一句话：</b>这页是教学演示，不是 AlphaGo。19×19 受时间预算限制，而且只看棋子附近。
     </div>
+    <ul class="steps" style="margin-top:.8rem">
+      <li><b>胜率要固定条件：</b>同一对手、同一棋盘、同一用时下的多盘统计才算数，单局只能当演示。</li>
+      <li><b>计算也是成本：</b>同样胜率下，节点数、模拟次数和用时越少越好。</li>
+      <li><b>小棋盘不能直接外推：</b>5×5 上的改进，不等于 19×19 也一样。</li>
+    </ul>
     <p class="ref">棋谱来源：CWI AlphaGo archive（2017-05-25，AlphaGo vs Ke Jie，B+R，155 手）；对局背景：DeepMind Future of Go Summit。页面实现为纯 JavaScript。</p>
   </section>
 
@@ -1740,6 +1754,7 @@ ce dc cf dg be
   const dom = {
     turnPill: $('turnPill'), turnText: $('turnText'), status: $('status'),
     resultBanner: $('resultBanner'), moveLog: $('moveLog'),
+    coach: $('coach'), coachRank: $('coachRank'), coachLine: $('coachLine'), coachPips: $('coachPips'),
     engineLabel: $('engineLabel'), algoNote: $('algoNote'),
     depthCtrl: $('depthCtrl'), simsCtrl: $('simsCtrl'),
     depth: $('depth'), depthVal: $('depthVal'), sims: $('sims'), simsVal: $('simsVal'),
@@ -1763,7 +1778,7 @@ ce dc cf dg be
     boardCaption: $('boardCaption'), predAi: $('predAi'), predReply: $('predReply'),
     predNote: $('predNote'),
     helpModal: $('helpModal'), helpBtn: $('helpBtn'), helpClose: $('helpClose'), helpOk: $('helpOk'),
-    alphaGoBtn: $('alphaGoBtn'), agModal: $('agModal'), agClose: $('agClose'), agClose2: $('agClose2'),
+    agModal: $('agModal'), agClose: $('agClose'), agClose2: $('agClose2'),
     agCanvas: $('agCanvas'), agPrev: $('agPrev'), agNext: $('agNext'), agPlay: $('agPlay'),
     agJump37: $('agJump37'), agEnd: $('agEnd'), agMoveLabel: $('agMoveLabel'),
     agLast: $('agLast'), agProgressBar: $('agProgressBar'), agComment: $('agComment')
@@ -2173,6 +2188,108 @@ ce dc cf dg be
     dom.status.classList.toggle('bad', !!bad);
   }
 
+  const COACH_STAGES = [
+    { rank: '蒙童', lines: [
+      '5×5 的棋盘，刚好够我站稳。',
+      '先学会数气，再谈大局。',
+      '别急，我还在认路。',
+      '小棋盘也有小棋盘的门道。',
+      '你落子，我跟着学。'
+    ] },
+    { rank: '棋童', lines: [
+      '七路棋盘，我开始看得远一点了。',
+      '这本书里记着几种定式。',
+      '角上先站稳，再去抢边。',
+      '我数气比你快一点点了。',
+      '再来一盘，我记得刚才那手。'
+    ] },
+    { rank: '棋士', lines: [
+      '九路是我的主场，小心征子。',
+      '折扇一开，先算三步。',
+      '别让我连成一片。',
+      '打劫之前，先找劫材。',
+      '这手棋，你想清楚了吗？'
+    ] },
+    { rank: '高手', lines: [
+      '十三路，得学会取舍了。',
+      '大场很多，急所只有一个。',
+      '冠冕不白戴，我算得更多了。',
+      '弃几颗子，换一条边，值。',
+      '你走厚了，我就走快。'
+    ] },
+    { rank: '国手', lines: [
+      '十九路，我们下一盘真的。',
+      '披风一披，输赢都得认。',
+      '天下大场，先占四角。',
+      '你看全局，我算全盘。',
+      '这盘棋，够我们下很久。'
+    ] }
+  ];
+  let coachStage = -1;
+  let coachLineTimer = 0;
+  let coachHoldUntil = 0;
+  let coachIdleTimer = 0;
+
+  function idleLine(i) {
+    const arr = COACH_STAGES[i] && COACH_STAGES[i].lines;
+    if (!arr || !arr.length) return '';
+    let t = arr[Math.floor(Math.random() * arr.length)];
+    if (arr.length > 1 && dom.coachLine && dom.coachLine.textContent === t) {
+      t = arr[(arr.indexOf(t) + 1) % arr.length];
+    }
+    return t;
+  }
+
+  function coachSay(text, hold) {
+    if (!dom.coachLine) return;
+    dom.coachLine.textContent = text;
+    clearTimeout(coachLineTimer);
+    if (hold) {
+      coachHoldUntil = Date.now() + hold;
+      coachLineTimer = setTimeout(function () {
+        const i = Math.max(0, SIZES.indexOf(N));
+        dom.coachLine.textContent = idleLine(i);
+      }, hold);
+    }
+  }
+
+  function syncCoach(grown) {
+    if (!dom.coach) return;
+    const i = Math.max(0, SIZES.indexOf(N));
+    const changed = i !== coachStage;
+    const thinking = dom.coach.classList.contains('is-thinking');
+    dom.coach.className = 'coach coach--s' + (i + 1) + (thinking ? ' is-thinking' : '');
+    dom.coachRank.textContent = COACH_STAGES[i].rank;
+    Array.prototype.forEach.call(dom.coachPips.children, function (pip, k) {
+      pip.classList.toggle('on', k <= i);
+    });
+    if (grown) {
+      dom.coach.classList.add('levelup');
+      setTimeout(function () { dom.coach.classList.remove('levelup'); }, 900);
+      coachSay('换了大棋盘，我也得换身行头。', 3200);
+    } else if (changed) {
+      coachSay(idleLine(i), 2600);
+    }
+    coachStage = i;
+    if (!coachIdleTimer) startCoachIdle();
+  }
+
+  function coachThinking(on) {
+    if (!dom.coach) return;
+    dom.coach.classList.toggle('is-thinking', !!on);
+    if (on) coachSay('让我想想……');
+  }
+
+  function startCoachIdle() {
+    clearInterval(coachIdleTimer);
+    coachIdleTimer = setInterval(function () {
+      if (!dom.coachLine || state.thinking || state.gameOver || state.auto) return;
+      if (Date.now() < coachHoldUntil) return;
+      const i = Math.max(0, SIZES.indexOf(N));
+      dom.coachLine.textContent = idleLine(i);
+    }, 24000);
+  }
+
   function updateUI() {
     const isWhite = state.turn === WHITE;
     const humanWhite = state.humanColor === WHITE;
@@ -2242,6 +2359,7 @@ ce dc cf dg be
     updatePredictionUI();
     renderVerdict();
     drawWinChart();
+    syncCoach(false);
   }
 
   function syncSettingsUI() {
@@ -2533,6 +2651,7 @@ ce dc cf dg be
     const verdict = state.auto ? '' : ` · <b>${humanWon ? '你胜' : '你负'}</b>`;
     const deadTxt = state.dead.size ? ` · 已判死 ${state.dead.size} 子` : '';
     state.result = `对局结束（${reason}）<br>黑 <b>${sc.black}</b> 目（提 ${state.captures[BLACK]} 子）· 白 <b>${sc.white}</b> 目 + 贴目 ${komi} = <b>${whiteTotal.toFixed(1)}</b> 目${deadTxt}<br><b>${winner} ${diff.toFixed(1)} 目</b>${verdict}`;
+    if (!state.auto) coachSay(humanWon ? '这盘你赢了，我记下了。' : '这盘我赢了，再来一盘？', 6000);
     state.gameOver = true;
     state.thinking = false;
     state.auto = false;
@@ -2721,6 +2840,7 @@ ce dc cf dg be
     state.progress = 0;
     updateUI();
     draw();
+    coachThinking(true);
     await sleep(50);
 
     const budget = timeBudgetForSize();
@@ -2757,6 +2877,8 @@ ce dc cf dg be
     state.thinking = false;
     state.progress = 0;
     if (!chosen) {
+      coachThinking(false);
+      coachSay('我停一手。', 1800);
       doPass(color);
       return false;
     }
@@ -2770,6 +2892,8 @@ ce dc cf dg be
       state.prediction = { aiMove: chosen.move, reply, color };
       updateUI();
       draw();
+      coachThinking(false);
+      if (!state.gameOver) coachSay('该你了。', 2200);
     } else {
       doPass(color);
     }
@@ -2907,6 +3031,7 @@ ce dc cf dg be
     applyAlgoUI();
     updateUI();
     draw();
+    syncCoach(true);
   }
 
   function loadExample() {
@@ -3455,7 +3580,8 @@ ce dc cf dg be
     if (e.key === 'Escape' && dom.helpModal.classList.contains('show')) closeHelp();
   });
 
-  dom.alphaGoBtn.addEventListener('click', openAg);
+  var agOpenBtns = document.querySelectorAll('.js-ag-open');
+  Array.prototype.forEach.call(agOpenBtns, function (b) { b.addEventListener('click', openAg); });
   dom.agClose.addEventListener('click', closeAg);
   dom.agClose2.addEventListener('click', closeAg);
   dom.agModal.addEventListener('click', e => {
