@@ -62,6 +62,7 @@
 
   .lab{display:grid;grid-template-columns:1fr 370px;grid-template-areas:"stage panel" "extras panel";gap:1.2rem;margin:1.4rem 0 2.4rem;align-items:start}
   .stage{grid-area:stage;min-width:0}
+  #stage{scroll-margin-top:82px}
   #controlsPanel{grid-area:panel;min-width:0}
   .extras{grid-area:extras;min-width:0}
   .extras h3{margin-bottom:.55rem}
@@ -281,6 +282,26 @@
   .case-explain span{font-size:.77rem;line-height:1.55;color:var(--muted)}
   .compact-note{font-size:.86rem;line-height:1.7;color:var(--muted);background:var(--bg2);border:1px solid var(--rule);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:.8rem 1rem}
   .compact-note b{color:var(--fg)}
+
+  /* === 终局 === */
+  .ending-hero{display:grid;grid-template-columns:auto 1fr;gap:1.6rem;align-items:center;margin-top:1rem;padding:1.15rem 1.3rem;border:1px solid var(--rule);border-radius:16px;background:linear-gradient(135deg,rgba(224,112,79,.08),rgba(233,185,110,.04))}
+  .ending-num{text-align:center;padding-right:1.5rem;border-right:1px solid var(--rule)}
+  .ending-num b{display:block;font-family:'Songti SC','STSong','SimSun',serif;font-size:3.4rem;line-height:.95;color:var(--accent);font-weight:700}
+  .ending-num span{display:block;margin-top:.4rem;font-family:'JetBrainsMono','Cascadia Code',Consolas,monospace;font-size:.6rem;letter-spacing:.12em;color:var(--muted)}
+  .ending-copy p{font-size:.9rem;line-height:1.75;color:var(--muted);margin-bottom:.55rem}
+  .ending-copy p:last-child{margin-bottom:0}
+  .ending-copy b{color:var(--fg);font-weight:600}
+  .ending-echo{margin-top:.9rem;padding:.62rem .8rem;border:1px dashed var(--rule);border-radius:10px;font-size:.8rem;line-height:1.65;color:var(--muted)}
+  .ending-echo b{color:var(--accent2);font-weight:600}
+  .ending-close{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+  .ending-close p{font-family:'Songti SC','STSong','SimSun',serif;font-size:1.04rem;color:var(--fg)}
+  .ending-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+  .ending-actions .btn{display:inline-flex;align-items:center;justify-content:center;padding:.55rem 1rem;font-size:.8rem;text-decoration:none}
+  @media(max-width:680px){
+    .ending-hero{grid-template-columns:1fr;gap:.9rem}
+    .ending-num{display:flex;align-items:baseline;gap:.6rem;text-align:left;padding:0 0 .7rem;border-right:0;border-bottom:1px solid var(--rule)}
+    .ending-num b{font-size:2.6rem}
+  }
 
   /* === AlphaGo 复盘弹窗 === */
   .ag-modal{width:min(1020px,100%)}
@@ -602,6 +623,7 @@
     <div class="doc-nav">
       <a href="#learn">零基础入门</a>
       <a href="#how">它怎么选点</a>
+      <a href="#ending">结局</a>
       <a href="#limits">边界与局限</a>
       <a href="chess-master.html">国际象棋实验室 →</a>
     </div>
@@ -668,7 +690,7 @@
         </div>
       </div>
 
-      <h3><span class="dot" style="background:var(--accent2)"></span>AI 思考设置 <small id="engineLabel">MINIMAX</small></h3>
+      <h3><span class="dot" style="background:var(--accent2)"></span>AlphaGo 思考设置 <small id="engineLabel">MINIMAX</small></h3>
 
       <div class="ctrl">
         <label>你执哪一方 <span class="val" id="colorVal">执白 · 后手</span></label>
@@ -954,7 +976,7 @@
 
   <!-- ============ 剪枝示例 ============ -->
   <section class="doc" id="pruning">
-    <span class="kicker">02 · 细节</span>
+    <span class="kicker">附 · 细节</span>
     <h2>Alpha-Beta 剪枝：为什么可以少看一些</h2>
     <p class="doc-lead">极小极大假设双方都走最有利的一手：白方（MAX）挑最大值，黑方（MIN）挑最小值。Alpha-Beta 在展开时维护两个边界 α 和 β，一旦某个分支不可能改变上层结论，就立即停止。</p>
     <div class="doc-card">
@@ -1036,6 +1058,27 @@
 
   </details>
 
+  <!-- ============ 终局 ============ -->
+  <section class="doc" id="ending">
+    <span class="kicker">02 · 终局</span>
+    <h2>历史没有改写，但棋还可以再下</h2>
+    <div class="ending-hero">
+      <div class="ending-num"><b>155</b><span>手 · 白棋认负</span></div>
+      <div class="ending-copy">
+        <p>2017 年 5 月 25 日，乌镇，第二局。你执<b>白</b>，AlphaGo 执<b>黑</b>；第 155 手后，你认负。三番棋最终 <b>0 : 3</b>。</p>
+        <p>重生没有把比分改掉，它只是把你放回棋盘前，让你把每一手重新想一遍：先挑候选，再判断局势，最后在预算内推演。机器可以算得更深，但坐下来、把棋下完，仍然是人做的决定。</p>
+      </div>
+    </div>
+    <p class="ending-echo" id="endingEcho" hidden></p>
+    <div class="ending-close">
+      <p>结局写在第 155 手；故事停在你下一次落子之前。</p>
+      <div class="ending-actions">
+        <a class="btn" id="endingNewGame" href="#stage">再坐回去，下一盘</a>
+        <button class="btn ghost js-ag-open" type="button">复盘这 155 手</button>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ 局限 ============ -->
   <section class="doc" id="limits">
     <span class="kicker">03 · 边界</span>
@@ -1047,7 +1090,7 @@
       <li><b>方法缩水：</b>没有策略网络、价值网络和自我对弈，只有手写估值、候选筛选与搜索。</li>
       <li><b>算力缩水：</b>19×19 上只看棋子附近，时间预算以毫秒计，不可能算遍全盘。</li>
       <li><b>条件不同：</b>默认贴目 0.5、可让子，不是当年乌镇三番棋的 7.5 目与用时。</li>
-      <li><b>结论只对这里有效：</b>小棋盘上的输赢，不能直接外推到真实比赛。</li>
+      <li><b>结论只对这里有效：</b>小棋盘上的输赢，不能外推到真实比赛，也不能改写第 155 手。</li>
     </ul>
     <p class="ref">棋谱来源：CWI AlphaGo archive（2017-05-25，AlphaGo vs Ke Jie，B+R，155 手）；对局背景：DeepMind Future of Go Summit。页面实现为纯 JavaScript。</p>
   </section>
@@ -1907,7 +1950,7 @@ ce dc cf dg be
 
   const dom = {
     turnPill: $('turnPill'), turnText: $('turnText'), status: $('status'),
-    resultBanner: $('resultBanner'), moveLog: $('moveLog'),
+    resultBanner: $('resultBanner'), endingEcho: $('endingEcho'), endingNewGame: $('endingNewGame'), moveLog: $('moveLog'),
     coach: $('coach'), coachRank: $('coachRank'), coachLine: $('coachLine'), coachPips: $('coachPips'),
     engineLabel: $('engineLabel'), algoNote: $('algoNote'),
     depthCtrl: $('depthCtrl'), simsCtrl: $('simsCtrl'),
@@ -2808,7 +2851,13 @@ ce dc cf dg be
     if (state.auto) {
       coachSay('下完了，这盘是我跟自己下的。', 6000);
     } else {
-      coachSay(humanWon ? '这盘你赢了，我记下了。' : '这盘我赢了，再来一盘？', 6000);
+      coachSay(humanWon ? '这一盘你赢了。历史没改，这一手算数。' : '这盘我赢了。可棋，还没下完。', 6000);
+      if (dom.endingEcho) {
+        dom.endingEcho.hidden = false;
+        dom.endingEcho.textContent = humanWon
+          ? '这一世，你刚赢下简化版 AlphaGo 一盘。历史没有改写，但这一盘留在了这里。'
+          : '这一世，你刚输给简化版 AlphaGo 一盘。历史没有改写，但棋还可以再下。';
+      }
     }
     state.gameOver = true;
     state.thinking = false;
@@ -3138,6 +3187,7 @@ ce dc cf dg be
     if (state.handicap > 0) state.humanColor = BLACK;
     applyHandicap();
     dom.resultBanner.classList.remove('show');
+    if (dom.endingEcho) dom.endingEcho.hidden = true;
     resetStats();
     updateUI();
     draw();
@@ -3614,6 +3664,9 @@ ce dc cf dg be
   });
 
   dom.newBtn.addEventListener('click', resetGame);
+  if (dom.endingNewGame) dom.endingNewGame.addEventListener('click', () => {
+    if (!dom.newBtn.disabled) dom.newBtn.click();
+  });
   dom.passBtn.addEventListener('click', humanPass);
   dom.undoBtn.addEventListener('click', undo);
   dom.selfBtn.addEventListener('click', toggleAuto);
